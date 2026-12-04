@@ -1,0 +1,31 @@
+/* Estilos propios de cada sección: torta, variación del día, IBIT, aportes y plan de compra. */
+.pie-grid { display: grid; grid-template-columns: minmax(220px, 320px) 1fr; gap: 12px 28px; align-items: center; padding: 4px 18px 14px; }
+@media (max-width: 720px) { .pie-grid { grid-template-columns: 1fr; } .pie-box { max-width: 300px; margin: 0 auto; } }
+.pie-box { position: relative; }
+.pie-box svg { width: 100%; height: auto; display: block; }
+.pie-box .tip { top: auto; bottom: 100%; left: 50%; transform: translateX(-50%); }
+.pie-box path { transition: opacity .12s; cursor: default; }
+.pie-grid table th:first-child, .pie-grid table td:first-child { padding-left: 4px; }
+.pie-grid tbody tr.dim { opacity: .45; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
+.ibit-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1px; background: var(--line); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: -1px; }
+.ibit-stats .stat .v { font-size: 20px; }
+.day-bar { position: relative; width: 100%; min-width: 160px; max-width: 420px; height: 10px; }
+.day-bar::before { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; border-left: 1px solid var(--line); }
+.day-bar span { position: absolute; top: 0; height: 10px; border-radius: 2px; }
+.day-bar span.up { left: 50%; background: var(--gain); }
+.day-bar span.down { right: 50%; background: var(--loss); }
+td.bar-cell { vertical-align: middle; }
+.legend .sw { margin-right: 6px; }
+#a-legend { flex-wrap: wrap; gap: 6px 14px; }
+.goal-key { display: inline-block; width: 18px; height: 0; border-top: 2px dashed var(--ink); vertical-align: middle; margin-right: 6px; }
+.plan-grid { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(320px, 1.3fr); gap: 8px 28px; padding: 8px 18px 16px; align-items: start; }
+@media (max-width: 760px) { .plan-grid { grid-template-columns: 1fr; } }
+.plan-grid table th:first-child, .plan-grid table td:first-child { padding-left: 4px; }
+.plan-grid .form-foot { padding: 12px 0 0; }
+.plan-h { margin: 6px 0 6px 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.plan-grid td input.num { width: 76px; }
+.refbar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 12px 18px; }
+.refbar label { flex-direction: row; align-items: center; gap: 8px; font-size: 13px; }
+.refbar select { width: auto; }
+.refbar p { margin: 0; font-size: 12.5px; color: var(--muted); flex: 1 1 320px; }

@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartera CEDEARs y BTC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/views.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Cartera</h1>
+      <p>CEDEARs y Bitcoin en dólares. Cada operación guarda el dólar de su fecha.</p>
+    </div>
+    <div class="filebox">
+      <div class="row">
+        <button id="btn-refresh" type="button" class="primary">Actualizar precios</button>
+        <button id="btn-reconnect" type="button" class="primary" hidden>Reconectar carpeta de datos</button>
+        <button id="btn-hide" type="button" aria-pressed="false">Ocultar montos</button>
+        <button id="btn-folder" type="button">Elegir carpeta de datos</button>
+        <button id="btn-export" type="button">Exportar</button>
+        <button id="btn-import" type="button">Importar</button>
+        <input id="import-input" type="file" accept=".json,application/json" hidden>
+      </div>
+      <div id="price-status" aria-live="polite">Precios: sin actualizar.</div>
+      <div id="file-status" aria-live="polite"></div>
+    </div>
+  </header>
+
+  <div id="confirm" class="notice" hidden>
+    <span id="confirm-text"></span>
+    <span><button id="confirm-yes" type="button">Reemplazar</button> <button id="confirm-no" type="button">Cancelar</button></span>
+  </div>
+
+  <div class="navbar">
+  <nav class="tabs" role="tablist" aria-label="Secciones">
+    <button type="button" role="tab" id="tab-total" aria-controls="view-total" aria-selected="true">Total</button>
+    <button type="button" role="tab" id="tab-cedears" aria-controls="view-cedears" aria-selected="false" tabindex="-1">CEDEARs</button>
+    <button type="button" role="tab" id="tab-crypto" aria-controls="view-crypto" aria-selected="false" tabindex="-1">Bitcoin</button>
+    <button type="button" role="tab" id="tab-aportes" aria-controls="view-aportes" aria-selected="false" tabindex="-1">Aportes</button>
+  </nav>
+  <div class="menu">
+    <button type="button" id="btn-splits" class="quiet" aria-expanded="false" aria-controls="split-pop">Splits <span id="split-badge" class="badge" hidden></span></button>
+    <div id="split-pop" class="panel pop" role="dialog" aria-labelledby="h-split" hidden>
+    <div class="panel-head"><h2 id="h-split">Splits y cambios de ratio</h2><button type="button" class="quiet" id="split-close" aria-label="Cerrar">Cerrar</button></div>
+      <p class="pop-intro">Cuando cambia el ratio, el precio baja y tu cantidad sube. Cargá tus compras como las hiciste y registrá el cambio acá.</p>
+    <div id="sugg"></div>
+    <form id="split-form" autocomplete="off" novalidate>
+      <div class="form">
+        <label for="s-ticker">Ticker<input id="s-ticker" type="text" maxlength="10" placeholder="SPY" style="text-transform:uppercase"></label>
+        <label for="s-date">Fecha del cambio<input id="s-date" type="date"></label>
+        <label for="s-factor">CEDEARs nuevos por cada 1<input id="s-factor" class="num" type="text" inputmode="decimal" placeholder="2"></label>
+      </div>
+      <div class="form-foot"><button class="primary" type="submit">Registrar cambio</button><span id="s-err" class="err" role="alert"></span></div>
+    </form>
+    <div class="scroll">
+      <table id="split-table" hidden>
+        <thead><tr><th>Fecha</th><th class="l">Ticker</th><th>Cambio</th><th></th></tr></thead>
+        <tbody id="split-body"></tbody>
+      </table>
+    </div>
+    </div>
+  </div>
+  </div>
+
+  <div id="view-total" class="view" role="tabpanel" aria-labelledby="tab-total">
+  <section class="stats five" aria-label="Resumen de toda la cartera">
+    <div class="stat"><span class="k">Valor total</span><span class="v" id="t-value">—</span><span class="s" id="t-value-sub"></span></div>
+    <div class="stat"><span class="k">Costo de lo que tenés</span><span class="v" id="t-cost">—</span><span class="s" id="t-cost-sub"></span></div>
+    <div class="stat"><span class="k">Resultado en USD</span><span class="v" id="t-pnl">—</span><span class="s" id="t-pnl-sub"></span></div>
+    <div class="stat"><span class="k">Rendimiento anual (TIR)</span><span class="v" id="t-irr">—</span><span class="s" id="t-irr-sub"></span></div>
+    <div class="stat"><span class="k">Bitcoin en la cartera</span><span class="v" id="t-mix">—</span><span class="s" id="t-mix-sub"></span></div>
+  </section>
+  <section class="panel" aria-labelledby="h-t-chart">
+    <div class="panel-head">
+      <h2 id="h-t-chart">Evolución de toda la cartera</h2>
+      <div class="legend"><span><i></i>Valor de la cartera</span><span><i class="dash"></i>Aportado neto</span></div>
+    </div>
+    <div class="chart-wrap"><div id="t-chart" class="chart"></div><div id="t-tip" class="tip"></div></div>
+    <div id="t-chart-note" class="note"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-pie">
+    <div class="panel-head"><h2 id="h-pie">Composición actual</h2><p>Peso de cada activo sobre el valor de hoy, en dólares CCL.</p></div>
+    <div class="pie-grid">
+      <div class="pie-box"><div id="pie"></div><div id="pie-tip" class="tip"></div></div>
+      <div class="scroll">
+        <table id="pie-table">
+          <thead><tr><th class="l">Activo</th><th>Valor USD</th><th>Valor ARS</th><th>Peso</th></tr></thead>
+          <tbody id="pie-body"></tbody>
+          <tfoot id="pie-foot"></tfoot>
+        </table>
+      </div>
+    </div>
+    <div id="pie-note" class="note"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-day">
+    <div class="panel-head"><h2 id="h-day">Variación del día</h2><p>CEDEARs: variación de la rueda en pesos (la última, si hoy no abrió). Bitcoin: últimas 24 h.</p></div>
+    <div class="scroll">
+      <table id="day-table">
+        <thead><tr><th class="l">Activo</th><th>Precio</th><th>Variación</th><th class="l day-bar-h" aria-hidden="true"></th></tr></thead>
+        <tbody id="day-body"></tbody>
+        <tfoot id="day-foot"></tfoot>
+      </table>
+    </div>
+    <div id="day-note" class="note"></div>
+  </section>
+  </div>
+
+  <div id="view-aportes" class="view" role="tabpanel" aria-labelledby="tab-aportes" hidden>
+  <section class="stats" aria-label="Resumen de aportes">
+    <div class="stat"><span class="k">Este mes</span><span class="v" id="a-month">—</span><span class="s" id="a-month-sub"></span></div>
+    <div class="stat"><span class="k">Promedio mensual desde la meta</span><span class="v" id="a-avg">—</span><span class="s" id="a-avg-sub"></span></div>
+    <div class="stat"><span class="k">Meses con la meta cumplida</span><span class="v" id="a-hit">—</span><span class="s" id="a-hit-sub"></span></div>
+    <div class="stat"><span class="k">Total aportado</span><span class="v" id="a-total">—</span><span class="s" id="a-total-sub"></span></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-plan">
+    <div class="panel-head"><h2 id="h-plan">¿Qué compro este mes?</h2><p>Primero compra los mínimos que pusiste; el resto lo reparte para acercarte a tus objetivos. Nunca te dice que vendas.</p></div>
+    <div class="form">
+      <label for="p-ars">Monto a invertir (pesos)<input id="p-ars" class="num" type="text" inputmode="decimal" placeholder="1.000.000"></label>
+      <label for="p-via">La parte de Bitcoin la compro como<select id="p-via"><option value="IBIT">IBIT (CEDEAR)</option><option value="BTC">BTC directo</option></select></label>
+    </div>
+    <div class="plan-grid">
+      <div>
+        <h3 class="plan-h">Tus objetivos</h3>
+        <table>
+          <thead><tr><th class="l">Activo</th><th>Objetivo</th><th title="Compra mínima obligatoria cada mes: en nominales (para BTC directo, en pesos)">Mínimo</th><th>Hoy</th></tr></thead>
+          <tbody id="t-body"></tbody>
+          <tfoot id="t-foot"></tfoot>
+        </table>
+        <div class="form-foot"><button type="button" class="primary" id="t-save">Guardar objetivos</button><button type="button" class="quiet" id="t-excel">Usar los de tu Excel</button><span id="t-msg" class="muted" style="font-size:12.5px"></span></div>
+      </div>
+      <div>
+        <h3 class="plan-h">Para comprar</h3>
+        <table id="plan-table">
+          <thead><tr><th class="l">Activo</th><th>Comprar</th><th>Pesos</th><th>Queda en</th></tr></thead>
+          <tbody id="plan-body"></tbody>
+          <tfoot id="plan-foot"></tfoot>
+        </table>
+        <div id="plan-note" class="note" style="padding:8px 0 0"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-a-chart">
+    <div class="panel-head">
+      <h2 id="h-a-chart">Aportes por mes en dólares</h2>
+      <div class="legend" id="a-legend"></div>
+    </div>
+    <div class="chart-wrap"><div id="a-chart" class="chart"></div><div id="a-tip" class="tip"></div></div>
+    <div id="a-chart-note" class="note"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-a-goal">
+    <div class="panel-head"><h2 id="h-a-goal">Meta mensual</h2><p>Se guarda en tu cartera.json. Si la cambiás, cargá la nueva desde el mes en que empieza.</p></div>
+    <form id="goal-form" autocomplete="off" novalidate>
+      <div class="form">
+        <label for="g-usd">Meta por mes (USD)<input id="g-usd" class="num" type="text" inputmode="decimal" placeholder="600"></label>
+        <label for="g-from">Desde el mes<input id="g-from" type="month"></label>
+      </div>
+      <div class="form-foot"><button class="primary" type="submit">Guardar meta</button><span id="g-err" class="err" role="alert"></span></div>
+    </form>
+    <div class="scroll">
+      <table id="goal-table" hidden>
+        <thead><tr><th class="l">Desde</th><th>Meta por mes</th><th></th></tr></thead>
+        <tbody id="goal-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-a-table">
+    <div class="panel-head"><h2 id="h-a-table">Detalle por mes</h2><p>Solo compras, cada una al CCL de su día.</p></div>
+    <div class="scroll">
+      <table id="a-table">
+        <thead id="a-head"></thead>
+        <tbody id="a-body"></tbody>
+      </table>
+    </div>
+    <p id="a-empty" class="empty" hidden>Cuando cargues compras, acá vas a ver cuánto aportaste cada mes.</p>
+  </section>
+  </div>
+
+  <div id="view-cedears" class="view" role="tabpanel" aria-labelledby="tab-cedears" hidden>
+  <section class="stats" aria-label="Resumen en dólares">
+    <div class="stat"><span class="k">Valor actual</span><span class="v" id="s-value">—</span><span class="s" id="s-value-sub"></span></div>
+    <div class="stat"><span class="k">Costo de lo que tenés</span><span class="v" id="s-cost">—</span><span class="s" id="s-cost-sub"></span></div>
+    <div class="stat"><span class="k">Resultado en USD</span><span class="v" id="s-pnl">—</span><span class="s" id="s-pnl-sub"></span></div>
+    <div class="stat"><label for="ccl-now" class="k" style="font-size:12px;text-transform:uppercase;letter-spacing:.04em">Dólar CCL hoy</label><input id="ccl-now" class="v num" type="text" inputmode="decimal" placeholder="—" autocomplete="off"><span class="s" id="ccl-sub"></span></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-chart">
+    <div class="panel-head">
+      <h2 id="h-chart">Evolución en dólares</h2>
+      <div class="legend"><span><i></i>Valor de la cartera</span><span><i class="dash"></i>Aportado neto</span></div>
+    </div>
+    <div class="chart-wrap"><div id="chart"></div><div id="tip" class="tip"></div></div>
+    <div id="chart-note" class="note"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-pos">
+    <div class="panel-head">
+      <h2 id="h-pos">Posiciones</h2>
+      <p>Costo por método de precio promedio, en dólares al CCL de cada compra.</p>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Ticker</th><th>Cantidad</th><th>Costo prom.</th><th>Precio actual</th><th>Valor</th><th>Resultado</th><th>Rend. USD</th><th title="Rendimiento anual en dólares, teniendo en cuenta cuándo compraste">TIR anual</th><th>Peso</th></tr></thead>
+        <tbody id="pos-body"></tbody>
+        <tfoot id="pos-foot"></tfoot>
+      </table>
+    </div>
+    <p id="pos-empty" class="empty" hidden>Todavía no hay posiciones. Registrá tu primera operación abajo.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="h-add">
+    <div class="panel-head"><h2 id="h-add">Registrar operación</h2><p>El precio y el CCL se completan solos según la fecha. Podés corregirlos.</p></div>
+    <form id="form" autocomplete="off" novalidate>
+      <div class="form">
+        <label for="f-type">Tipo<select id="f-type"><option value="buy">Compra</option><option value="sell">Venta</option></select></label>
+        <label for="f-date">Fecha<input id="f-date" type="date"></label>
+        <label for="f-ticker">Ticker<input id="f-ticker" type="text" maxlength="10" placeholder="AAPL" style="text-transform:uppercase"></label>
+        <label for="f-qty">Cantidad<input id="f-qty" class="num" type="text" inputmode="numeric" placeholder="10"></label>
+        <label for="f-price">Precio por CEDEAR (ARS)<input id="f-price" class="num" type="text" inputmode="decimal" placeholder="Se completa solo"></label>
+        <label for="f-ccl">CCL de esa fecha<input id="f-ccl" class="num" type="text" inputmode="decimal" placeholder="Se completa solo"></label>
+      </div>
+      <div id="f-hint" class="hint"></div>
+      <div id="f-preview" class="preview num"></div>
+      <div class="form-foot">
+        <button class="primary" type="submit">Guardar operación</button>
+        <span id="f-err" class="err" role="alert"></span>
+      </div>
+    </form>
+  </section>
+
+
+  <section class="panel" aria-labelledby="h-tx">
+    <div class="panel-head"><h2 id="h-tx">Operaciones</h2><p id="tx-count"></p></div>
+    <div class="scroll">
+      <table id="tx-table">
+        <thead><tr><th>Fecha</th><th class="l">Tipo</th><th class="l">Ticker</th><th>Cantidad</th><th>Precio ARS</th><th>CCL</th><th>Precio USD</th><th>Total USD</th><th></th></tr></thead>
+        <tbody id="tx-body"></tbody>
+      </table>
+    </div>
+    <p id="tx-empty" class="empty" hidden>Acá van a aparecer tus compras y ventas.</p>
+  </section>
+  </div>
+
+  <div id="view-crypto" class="view" role="tabpanel" aria-labelledby="tab-crypto" hidden>
+  <section class="panel refbar">
+    <label for="c-ref">Medir en<select id="c-ref"><option value="cripto">Dólar cripto (USDT)</option><option value="ccl">Dólar CCL (como los CEDEARs)</option></select></label>
+    <p id="c-ref-note"></p>
+  </section>
+
+  <section class="stats five" aria-label="Resumen de Bitcoin">
+    <div class="stat"><span class="k">Valor actual</span><span class="v" id="c-value">—</span><span class="s" id="c-value-sub"></span></div>
+    <div class="stat"><span class="k">Costo de lo que tenés</span><span class="v" id="c-cost">—</span><span class="s" id="c-cost-sub"></span></div>
+    <div class="stat"><span class="k">Resultado en USD</span><span class="v" id="c-pnl">—</span><span class="s" id="c-pnl-sub"></span></div>
+    <div class="stat"><label for="btc-now" class="k" style="font-size:12px;text-transform:uppercase;letter-spacing:.04em">BTC hoy (USD)</label><input id="btc-now" class="v num" type="text" inputmode="decimal" placeholder="—" autocomplete="off"><span class="s" id="btc-sub"></span></div>
+    <div class="stat"><label for="cripto-now" class="k" style="font-size:12px;text-transform:uppercase;letter-spacing:.04em">Dólar cripto hoy</label><input id="cripto-now" class="v num" type="text" inputmode="decimal" placeholder="—" autocomplete="off"><span class="s" id="cripto-sub"></span></div>
+  </section>
+
+  <section class="panel" id="ibit-panel" aria-labelledby="h-ibit" hidden>
+    <div class="panel-head"><h2 id="h-ibit">BTC directo y vía IBIT</h2><p>Las compras de IBIT cuentan como el BTC que comprabas con esos pesos ese día.</p></div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th class="l">Vía</th><th>BTC equivalente</th><th>Precio de entrada</th><th>Costo USD</th><th>Valor USD</th><th>Rend. USD</th></tr></thead>
+        <tbody id="ibit-body"></tbody>
+        <tfoot id="ibit-foot"></tfoot>
+      </table>
+    </div>
+    <div id="ibit-note" class="note"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-c-chart">
+    <div class="panel-head">
+      <h2 id="h-c-chart">Evolución de BTC e IBIT en dólares</h2>
+      <div class="legend"><span><i></i>Valor de BTC + IBIT</span><span><i class="dash"></i>Aportado neto</span></div>
+    </div>
+    <div class="chart-wrap"><div id="c-chart" class="chart"></div><div id="c-tip" class="tip"></div></div>
+    <div id="c-chart-note" class="note"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-c-add">
+    <div class="panel-head"><h2 id="h-c-add">Registrar compra o venta de BTC</h2><p>Cargá lo que te muestra la app: cuántos BTC y cuántos pesos. Las compras de IBIT se cargan en la pestaña CEDEARs.</p></div>
+    <form id="c-form" autocomplete="off" novalidate>
+      <div class="form">
+        <label for="c-type">Tipo<select id="c-type"><option value="buy">Compra</option><option value="sell">Venta</option></select></label>
+        <label for="c-date">Fecha<input id="c-date" type="date"></label>
+        <label for="c-qty">Cantidad de BTC<input id="c-qty" class="num" type="text" inputmode="decimal" placeholder="0,0015"></label>
+        <label for="c-ars"><span id="c-ars-label">Pesos pagados (total)</span><input id="c-ars" class="num" type="text" inputmode="decimal" placeholder="Lo que dice la app"></label>
+        <label for="c-cripto">Dólar cripto de esa fecha<input id="c-cripto" class="num" type="text" inputmode="decimal" placeholder="Se completa solo"></label>
+        <label for="c-ccl">CCL de esa fecha<input id="c-ccl" class="num" type="text" inputmode="decimal" placeholder="Se completa solo"></label>
+      </div>
+      <div id="c-hint" class="hint"></div>
+      <div id="c-preview" class="preview num"></div>
+      <div class="form-foot">
+        <button class="primary" type="submit">Guardar operación</button>
+        <span id="c-err" class="err" role="alert"></span>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="h-c-tx">
+    <div class="panel-head"><h2 id="h-c-tx">Operaciones de BTC e IBIT</h2><p id="c-tx-count"></p></div>
+    <div class="scroll">
+      <table id="c-tx-table">
+        <thead><tr><th>Fecha</th><th class="l">Tipo</th><th class="l">Vía</th><th>Cantidad</th><th>Pesos</th><th>Precio ARS</th><th id="c-th-rate">Dólar cripto</th><th>Precio USD</th><th>Total USD</th><th></th></tr></thead>
+        <tbody id="c-tx-body"></tbody>
+      </table>
+    </div>
+    <p id="c-tx-empty" class="empty" hidden>Acá van a aparecer tus compras y ventas de BTC.</p>
+  </section>
+  </div>
+
+</div>
+
+<!--
+  Scripts clásicos (no módulos) para que funcione abriendo el archivo con doble clic, sin servidor.
+  El orden importa: cada archivo usa lo que cargaron los anteriores. Ver js/app.js.
+-->
+<!-- Base: no dependen de la cartera -->
+<script src="js/app.js"></script>
+<script src="js/lib/dom.js"></script>
+<script src="js/lib/format.js"></script>
+<script src="js/lib/storage.js"></script>
+<script src="js/lib/calc.js"></script>
+<script src="js/lib/chart.js"></script>
+<!-- Datos: estado, carpeta de datos, precios -->
+<script src="js/data/state.js"></script>
+<script src="js/data/folder.js"></script>
+<script src="js/data/file.js"></script>
+<script src="js/data/market.js"></script>
+<script src="js/data/quotes.js"></script>
+<script src="js/data/history.js"></script>
+<!-- Cálculos de la cartera -->
+<script src="js/model/cedears.js"></script>
+<script src="js/model/bitcoin.js"></script>
+<script src="js/model/returns.js"></script>
+<script src="js/model/total.js"></script>
+<script src="js/model/aportes.js"></script>
+<script src="js/model/plan.js"></script>
+<!-- Pantallas -->
+<script src="js/views/header.js"></script>
+<script src="js/views/tabs.js"></script>
+<script src="js/views/cedears.js"></script>
+<script src="js/views/splits.js"></script>
+<script src="js/views/bitcoin.js"></script>
+<script src="js/views/total.js"></script>
+<script src="js/views/aportes.js"></script>
+<script src="js/views/plan.js"></script>
+<!-- Arranque -->
+<script src="js/main.js"></script>
+</body>
+</html>

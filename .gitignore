@@ -1,0 +1,10 @@
+# Datos personales: la carpeta datos/ se versiona vacía, sus JSON no se suben.
+datos/*
+!datos/.gitkeep
+
+# Sistema y editores
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/

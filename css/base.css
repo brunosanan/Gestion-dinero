@@ -1,0 +1,28 @@
+/* Base: variables de color y tipografía, reset y utilidades. */
+:root {
+  --bg: #F3F6F8; --surface: #FFFFFF; --line: #DCE3E9; --ink: #14212D; --muted: #5A6A79;
+  --accent: #1A6BA5; --on-accent: #FFFFFF; --accent-soft: #E4F0F8;
+  --gain: #12795A; --loss: #BC3A2C; --warn-bg: #FFF4D9; --warn-ink: #5C4300;
+  --font-text: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-num: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647; --s-other: #8C99A6;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0E151B; --surface: #151E26; --line: #26323D; --ink: #E6EDF3; --muted: #93A2B1;
+    --accent: #5BA8DC; --on-accent: #0B1218; --accent-soft: #19303F;
+    --gain: #4CC9A0; --loss: #F08373; --warn-bg: #3A2F10; --warn-ink: #F3DDA0;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; --s-other: #6B7A88;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-text); font-size: 14px; line-height: 1.5; padding: 28px 16px 56px; }
+.wrap { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+h1, h2 { margin: 0; text-wrap: balance; }
+h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
+h2 { font-size: 15px; font-weight: 600; }
+.muted { color: var(--muted); }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.gain { color: var(--gain); } .loss { color: var(--loss); }

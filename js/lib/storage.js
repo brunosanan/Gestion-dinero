@@ -1,0 +1,37 @@
+/* Almacenamiento en el navegador: localStorage para datos chicos e IndexedDB para el
+   permiso de la carpeta de datos (que no se puede guardar en localStorage).
+   Las claves NO se deben cambiar: con ellas se encuentran los datos que ya están guardados. */
+(function (App) {
+  var KEY = {
+    doc: 'cartera-cedears-doc-v2',      // copia de la cartera (lo mismo que va al cartera.json)
+    tx: 'cartera-cedears-tx-v1',        // formato viejo, solo para migrar
+    cache: 'cartera-cedears-cache-v1',  // precios y cotizaciones traídos de las APIs
+    manual: 'cartera-cedears-manual-v1',// precios cargados a mano
+    tab: 'cartera-cedears-tab-v1',      // última pestaña abierta
+    hide: 'cartera-cedears-hide-v1'     // "Ocultar montos"
+  };
+
+  function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  function idb() {
+    return new Promise(function (res, rej) {
+      var r = indexedDB.open('cartera-cedears', 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('kv'); };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+    });
+  }
+  function kvGet(k) {
+    return idb().then(function (db) {
+      return new Promise(function (res, rej) { var q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = function () { res(q.result); }; q.onerror = function () { rej(q.error); }; });
+    });
+  }
+  function kvSet(k, v) {
+    return idb().then(function (db) {
+      return new Promise(function (res, rej) { var q = db.transaction('kv', 'readwrite').objectStore('kv').put(v, k); q.onsuccess = function () { res(); }; q.onerror = function () { rej(q.error); }; });
+    });
+  }
+
+  App.storage = { KEY: KEY, lsGet: lsGet, lsSet: lsSet, kvGet: kvGet, kvSet: kvSet };
+})(window.App);
