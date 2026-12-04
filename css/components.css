@@ -54,3 +54,12 @@ td input.num { width: 110px; padding: 4px 8px; min-height: 30px; }
 .preview { padding: 2px 18px 0; font-size: 13px; min-height: 22px; }
 .form-foot { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 10px 18px 18px; }
 .err { color: var(--loss); font-size: 13px; }
+
+/* Etiqueta de advertencia (impuestos) y filtros de una tabla. */
+.tag.warn { background: var(--warn-bg); color: var(--warn-ink); }
+.filters { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 0 18px 12px; }
+.filters label { flex-direction: row; align-items: center; gap: 8px; font-size: 13px; }
+.filters select { width: auto; min-height: 34px; padding: 4px 8px; }
+@media (min-width: 560px) { .form .wide { grid-column: span 2; } }
+td.desc { white-space: normal; min-width: 220px; }
+.filters[hidden] { display: none; }

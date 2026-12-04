@@ -195,7 +195,7 @@
     if (!err && C.calcCrypto(S.crypto.concat([o]), function (x) { return x.cripto; }).bad) err = 'Con esa venta tendrías BTC negativo al ' + dateAr(date) + '.';
     $('c-err').textContent = err;
     if (err) return;
-    S.crypto.push(o); confirmId = null; App.file.persist();
+    S.crypto.push(o); confirmId = null; App.state.save();
     $('c-qty').value = ''; $('c-ars').value = ''; $('c-preview').textContent = '';
     App.paintAll(); App.market.refreshPrices(false);
     $('c-qty').focus();
@@ -204,7 +204,7 @@
   function init() {
     $('c-date').value = todayIso(); $('c-date').max = todayIso();
 
-    $('c-ref').addEventListener('change', function (e) { S.cryptoRef = e.target.value === 'ccl' ? 'ccl' : 'cripto'; App.file.persist(); App.paintAll(); });
+    $('c-ref').addEventListener('change', function (e) { S.cryptoRef = e.target.value === 'ccl' ? 'ccl' : 'cripto'; App.state.save(); App.paintAll(); });
     $('btc-now').addEventListener('change', function (e) { var n = parseNum(e.target.value); Q.manual.btc = n > 0 ? n : null; Q.saveManual(); App.paintAll(); });
     $('cripto-now').addEventListener('change', function (e) { var n = parseNum(e.target.value); Q.manual.cripto = n > 0 ? n : null; Q.saveManual(); App.paintAll(); });
 
@@ -218,7 +218,7 @@
         confirmId = null;
         var bad = C.calcCrypto(next, function (o) { return o.cripto; }).bad;
         if (bad) { $('c-err').textContent = 'No se puede borrar esa compra: la venta del ' + dateAr(bad.date) + ' quedaría sin BTC suficiente.'; paintTx(); return; }
-        S.crypto = next; App.file.persist(); App.paintAll();
+        S.crypto = next; App.state.save(); App.paintAll();
       }
     });
 

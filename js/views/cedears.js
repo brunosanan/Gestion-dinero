@@ -140,7 +140,7 @@
     }
     $('f-err').textContent = err;
     if (err) return;
-    S.tx.push(t); confirmId = null; App.file.persist();
+    S.tx.push(t); confirmId = null; App.state.save();
     $('f-qty').value = ''; $('f-price').value = ''; $('f-ccl').value = ''; $('f-ticker').value = '';
     touched.price = false; touched.ccl = false; setHint(''); $('f-preview').textContent = '';
     App.paintAll(); App.market.refreshPrices(false);
@@ -173,7 +173,7 @@
         var bad = App.calc.calcPositions(next, S.splits).bad;
         confirmId = null;
         if (bad) { $('f-err').textContent = 'No se puede borrar esa compra: después hay una venta de ' + bad.ticker + ' que quedaría sin respaldo.'; paintTx(); return; }
-        S.tx = next; App.file.persist(); App.paintAll();
+        S.tx = next; App.state.save(); App.paintAll();
       }
     });
     // Formulario

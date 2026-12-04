@@ -89,8 +89,22 @@
     return d.sort()[0] || null;
   }
 
+  /* ---------- Guardado ---------- */
+  var FILE = 'cartera.json';
+  // Guarda la cartera (en la carpeta de datos y en el navegador). Llamarlo después de cada cambio.
+  function save() { App.file.persist(FILE); }
+  App.file.register({
+    name: FILE, key: App.storage.KEY.doc, toDoc: toDoc, applyDoc: applyDoc,
+    // Copia del navegador, o el formato viejo que solo tenía transacciones.
+    loadLocal: function () {
+      var ST = App.storage, d0 = ST.lsGet(ST.KEY.doc);
+      if (d0) applyDoc(d0); else S.tx = cleanTx(ST.lsGet(ST.KEY.tx));
+    }
+  });
+
   App.state = {
     data: S,
+    FILE: FILE, save: save,
     TICKER_RE: TICKER_RE,
     IBIT: IBIT,
     cleanTx: cleanTx, cleanCrypto: cleanCrypto, cleanGoals: cleanGoals, cleanTargets: cleanTargets, cleanMins: cleanMins,

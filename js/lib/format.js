@@ -32,6 +32,36 @@
     return isFinite(n) ? n : NaN;
   }
 
+  // Monto que puede ser una cuenta, como en la planilla: "7.500 + 11.200", "=1.702.080 - 42.552", "69.000 * 4".
+  // Acepta +, - y * (o ×); la multiplicación va primero, como en Excel.
+  // Devuelve { value, text }: value es NaN si algo no se entiende; text es la cuenta escrita prolija
+  // ("69.000 × 4") o '' si era un número solo.
+  function parseSum(s) {
+    var toks = String(s == null ? '' : s).trim().replace(/^=/, '').split(/([+\-*×])/)
+      .map(function (t) { return t.trim(); }).filter(Boolean);
+    var i = 0, sign = 1, total = 0, parts = [], ok = toks.length > 0, ops = 0;
+    if (toks[0] === '-' || toks[0] === '+') { sign = toks[0] === '-' ? -1 : 1; i = 1; ops++; }
+    while (ok && i < toks.length) {
+      var n = parseNum(toks[i]); i++;
+      if (!(n >= 0)) { ok = false; break; }
+      var prod = n, txt = plain(n);
+      while (toks[i] === '*' || toks[i] === '×') {
+        var f = parseNum(toks[i + 1]);
+        if (!(f >= 0)) { ok = false; break; }
+        prod *= f; txt += ' × ' + plain(f); i += 2; ops++;
+      }
+      if (!ok) break;
+      total += sign * prod;
+      parts.push((parts.length ? (sign < 0 ? ' − ' : ' + ') : (sign < 0 ? '−' : '')) + txt);
+      if (i < toks.length) {
+        if (toks[i] !== '+' && toks[i] !== '-') { ok = false; break; }
+        sign = toks[i] === '-' ? -1 : 1; i++; ops++;
+        if (i >= toks.length) ok = false;
+      }
+    }
+    return { value: ok ? total : NaN, text: ok && ops ? parts.join('') : '' };
+  }
+
   /* Fechas */
   var dateAr = function (iso) { var p = String(iso).split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : iso; };
   var todayIso = function () { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -47,7 +77,7 @@
     usd0R: usd0R, usd2R: usd2R, ars0R: ars0R, ars2R: ars2R,
     usd0: usd0, usd2: usd2, ars0: ars0, ars2: ars2,
     signed: signed, pct: pct, plain: plain, usdA: usdA, btcFmt: btcFmt, qtyH: qtyH, btcH: btcH, cls: cls,
-    parseBtc: parseBtc, parseNum: parseNum,
+    parseBtc: parseBtc, parseNum: parseNum, parseSum: parseSum,
     dateAr: dateAr, todayIso: todayIso, daysBetween: daysBetween, monthLabel: monthLabel
   };
 })(window.App);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cartera CEDEARs y BTC</title>
+<title>Gestión de dinero</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -13,23 +13,36 @@
 <link rel="stylesheet" href="css/views.css">
 </head>
 <body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand">Gestión de dinero</div>
+  <nav class="side-nav" aria-label="Módulos">
+    <button type="button" id="nav-inversiones" data-module="inversiones" aria-current="page">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16h14M4 13l4-4 3 3 5-6"/></svg>Inversiones
+    </button>
+    <button type="button" id="nav-gastos" data-module="gastos">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="5" width="14" height="11" rx="2"/><path d="M3 9h14M13 12.5h1.5"/></svg>Gastos
+    </button>
+  </nav>
+</aside>
+<main class="main">
 <div class="wrap">
   <header>
     <div>
-      <h1>Cartera</h1>
-      <p>CEDEARs y Bitcoin en dólares. Cada operación guarda el dólar de su fecha.</p>
+      <h1 id="page-title">Inversiones</h1>
+      <p id="page-sub">CEDEARs y Bitcoin en dólares. Cada operación guarda el dólar de su fecha.</p>
     </div>
     <div class="filebox">
       <div class="row">
-        <button id="btn-refresh" type="button" class="primary">Actualizar precios</button>
+        <button id="btn-refresh" type="button" class="primary" data-only="inversiones">Actualizar precios</button>
         <button id="btn-reconnect" type="button" class="primary" hidden>Reconectar carpeta de datos</button>
         <button id="btn-hide" type="button" aria-pressed="false">Ocultar montos</button>
         <button id="btn-folder" type="button">Elegir carpeta de datos</button>
-        <button id="btn-export" type="button">Exportar</button>
-        <button id="btn-import" type="button">Importar</button>
+        <button id="btn-export" type="button" data-only="inversiones" title="Descarga cartera.json">Exportar</button>
+        <button id="btn-import" type="button" data-only="inversiones" title="Reemplaza la cartera con un cartera.json">Importar</button>
         <input id="import-input" type="file" accept=".json,application/json" hidden>
       </div>
-      <div id="price-status" aria-live="polite">Precios: sin actualizar.</div>
+      <div id="price-status" aria-live="polite" data-only="inversiones">Precios: sin actualizar.</div>
       <div id="file-status" aria-live="polite"></div>
     </div>
   </header>
@@ -39,8 +52,10 @@
     <span><button id="confirm-yes" type="button">Reemplazar</button> <button id="confirm-no" type="button">Cancelar</button></span>
   </div>
 
+  <!-- ==================== Módulo Inversiones ==================== -->
+  <div id="module-inversiones" class="module">
   <div class="navbar">
-  <nav class="tabs" role="tablist" aria-label="Secciones">
+  <nav class="tabs" role="tablist" aria-label="Secciones de inversiones">
     <button type="button" role="tab" id="tab-total" aria-controls="view-total" aria-selected="true">Total</button>
     <button type="button" role="tab" id="tab-cedears" aria-controls="view-cedears" aria-selected="false" tabindex="-1">CEDEARs</button>
     <button type="button" role="tab" id="tab-crypto" aria-controls="view-crypto" aria-selected="false" tabindex="-1">Bitcoin</button>
@@ -320,43 +335,166 @@
     <p id="c-tx-empty" class="empty" hidden>Acá van a aparecer tus compras y ventas de BTC.</p>
   </section>
   </div>
+  </div>
 
+  <!-- ==================== Módulo Gastos ==================== -->
+  <div id="module-gastos" class="module" hidden>
+  <div class="navbar">
+    <nav class="tabs" role="tablist" aria-label="Secciones de gastos">
+      <button type="button" role="tab" id="tab-g-resumen" aria-controls="view-g-resumen" aria-selected="true">Resumen</button>
+      <button type="button" role="tab" id="tab-g-ingresos" aria-controls="view-g-ingresos" aria-selected="false" tabindex="-1">Ingresos</button>
+      <button type="button" role="tab" id="tab-g-egresos" aria-controls="view-g-egresos" aria-selected="false" tabindex="-1">Egresos</button>
+    </nav>
+  </div>
+
+  <div id="view-g-resumen" class="view" role="tabpanel" aria-labelledby="tab-g-resumen">
+  <section class="stats" aria-label="Balances">
+    <div class="stat"><span class="k">Balance líquido</span><span class="v" id="g-liquid">—</span><span class="s" id="g-liquid-sub"></span></div>
+    <div class="stat"><span class="k">Reservado para impuestos</span><span class="v" id="g-reserved">—</span><span class="s" id="g-reserved-sub"></span></div>
+    <div class="stat"><span class="k">Balance total</span><span class="v" id="g-total">—</span><span class="s" id="g-total-sub"></span></div>
+    <div class="stat"><span class="k">Gastos de este mes</span><span class="v" id="g-month">—</span><span class="s" id="g-month-sub"></span></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-g-chart">
+    <div class="panel-head">
+      <h2 id="h-g-chart">Gastos por mes</h2>
+      <div class="legend" id="g-legend"></div>
+    </div>
+    <div class="chart-wrap"><div id="g-chart" class="chart"></div><div id="g-tip" class="tip"></div></div>
+    <div id="g-chart-note" class="note"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-g-months">
+    <div class="panel-head"><h2 id="h-g-months">Detalle por mes</h2><p>Ingresos y egresos de cada mes, en pesos. Cada mes empieza el día que cobrás el sueldo.</p></div>
+    <div class="scroll">
+      <table id="g-months-table">
+        <thead><tr><th class="l">Mes</th><th>Ingresos</th><th>Gastos</th><th>Inversiones</th><th>Impuestos</th><th>Balance</th></tr></thead>
+        <tbody id="g-months-body"></tbody>
+        <tfoot id="g-months-foot"></tfoot>
+      </table>
+    </div>
+    <p id="g-months-empty" class="empty" hidden>Cuando cargues ingresos y egresos, acá vas a ver el resumen de cada mes.</p>
+  </section>
+  </div>
+
+  <div id="view-g-ingresos" class="view" role="tabpanel" aria-labelledby="tab-g-ingresos" hidden>
+  <section class="panel" aria-labelledby="h-gi-add">
+    <div class="panel-head"><h2 id="h-gi-add">Registrar ingreso</h2><p>En pesos. Podés escribir una cuenta como en la planilla: 69.000 * 4 o 7.500 + 11.200.</p></div>
+    <form id="gi-form" autocomplete="off" novalidate>
+      <div class="form">
+        <label for="gi-type">Tipo<select id="gi-type"></select></label>
+        <label for="gi-date">Fecha<input id="gi-date" type="date"></label>
+        <label for="gi-desc" class="wide">Descripción<input id="gi-desc" type="text" maxlength="120" list="gi-desc-list" placeholder="Sueldo Noviembre"></label>
+        <label for="gi-amount">Monto (pesos)<input id="gi-amount" class="num" type="text" inputmode="decimal" placeholder="2.014.000"></label>
+      </div>
+      <datalist id="gi-desc-list"></datalist>
+      <div id="gi-hint" class="hint"></div>
+      <div id="gi-preview" class="preview num"></div>
+      <div class="form-foot"><button class="primary" type="submit">Guardar ingreso</button><span id="gi-err" class="err" role="alert"></span></div>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="h-gi-list">
+    <div class="panel-head"><h2 id="h-gi-list">Ingresos</h2><p id="gi-count"></p></div>
+    <div class="filters">
+      <label for="gi-f-month">Mes<select id="gi-f-month"></select></label>
+      <label for="gi-f-type">Tipo<select id="gi-f-type"></select></label>
+    </div>
+    <div class="scroll">
+      <table id="gi-table">
+        <thead><tr><th>Fecha</th><th class="l">Tipo</th><th class="l">Descripción</th><th>Monto</th><th></th></tr></thead>
+        <tbody id="gi-body"></tbody>
+        <tfoot id="gi-foot"></tfoot>
+      </table>
+    </div>
+    <p id="gi-empty" class="empty" hidden>Acá van a aparecer tus ingresos.</p>
+    <div id="gi-auto" class="note"></div>
+  </section>
+  </div>
+
+  <div id="view-g-egresos" class="view" role="tabpanel" aria-labelledby="tab-g-egresos" hidden>
+  <section class="panel" aria-labelledby="h-ge-add">
+    <div class="panel-head"><h2 id="h-ge-add">Registrar egreso</h2><p>En pesos. Podés escribir una cuenta como en la planilla: 7.500 + 11.200 o 69.000 * 4.</p></div>
+    <form id="ge-form" autocomplete="off" novalidate>
+      <div class="form">
+        <label for="ge-type">Tipo<select id="ge-type"></select></label>
+        <label for="ge-date">Fecha<input id="ge-date" type="date"></label>
+        <label for="ge-desc" class="wide">Descripción<input id="ge-desc" type="text" maxlength="120" list="ge-desc-list" placeholder="Compra supermercado"></label>
+        <label for="ge-amount">Monto (pesos)<input id="ge-amount" class="num" type="text" inputmode="decimal" placeholder="25.000"></label>
+      </div>
+      <datalist id="ge-desc-list"></datalist>
+      <div id="ge-hint" class="hint"></div>
+      <div id="ge-preview" class="preview num"></div>
+      <div class="form-foot"><button class="primary" type="submit">Guardar egreso</button><span id="ge-err" class="err" role="alert"></span></div>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="h-ge-list">
+    <div class="panel-head"><h2 id="h-ge-list">Egresos</h2><p id="ge-count"></p></div>
+    <div class="filters">
+      <label for="ge-f-month">Mes<select id="ge-f-month"></select></label>
+      <label for="ge-f-type">Tipo<select id="ge-f-type"></select></label>
+    </div>
+    <div class="scroll">
+      <table id="ge-table">
+        <thead><tr><th>Fecha</th><th class="l">Tipo</th><th class="l">Descripción</th><th>Monto</th><th></th></tr></thead>
+        <tbody id="ge-body"></tbody>
+        <tfoot id="ge-foot"></tfoot>
+      </table>
+    </div>
+    <p id="ge-empty" class="empty" hidden>Acá van a aparecer tus egresos.</p>
+    <div id="ge-auto" class="note"></div>
+  </section>
+  </div>
+  </div>
+
+</div>
+</main>
 </div>
 
 <!--
   Scripts clásicos (no módulos) para que funcione abriendo el archivo con doble clic, sin servidor.
   El orden importa: cada archivo usa lo que cargaron los anteriores. Ver js/app.js.
 -->
-<!-- Base: no dependen de la cartera -->
+<!-- Base: no dependen de ningún módulo -->
 <script src="js/app.js"></script>
 <script src="js/lib/dom.js"></script>
 <script src="js/lib/format.js"></script>
 <script src="js/lib/storage.js"></script>
 <script src="js/lib/calc.js"></script>
 <script src="js/lib/chart.js"></script>
-<!-- Datos: estado, carpeta de datos, precios -->
-<script src="js/data/state.js"></script>
+<!-- Datos: carpeta de datos y guardado (antes que los documentos, que se registran ahí) -->
 <script src="js/data/folder.js"></script>
 <script src="js/data/file.js"></script>
+<!-- Datos de Inversiones: cartera.json y precios -->
+<script src="js/data/state.js"></script>
 <script src="js/data/market.js"></script>
 <script src="js/data/quotes.js"></script>
 <script src="js/data/history.js"></script>
-<!-- Cálculos de la cartera -->
+<!-- Datos de Gastos: gastos.json -->
+<script src="js/data/gastos.js"></script>
+<!-- Cálculos de Inversiones -->
 <script src="js/model/cedears.js"></script>
 <script src="js/model/bitcoin.js"></script>
 <script src="js/model/returns.js"></script>
 <script src="js/model/total.js"></script>
 <script src="js/model/aportes.js"></script>
 <script src="js/model/plan.js"></script>
-<!-- Pantallas -->
+<!-- Cálculos de Gastos -->
+<script src="js/model/gastos.js"></script>
+<!-- Pantallas comunes -->
 <script src="js/views/header.js"></script>
+<script src="js/views/modules.js"></script>
 <script src="js/views/tabs.js"></script>
+<!-- Pantallas de Inversiones -->
 <script src="js/views/cedears.js"></script>
 <script src="js/views/splits.js"></script>
 <script src="js/views/bitcoin.js"></script>
 <script src="js/views/total.js"></script>
 <script src="js/views/aportes.js"></script>
 <script src="js/views/plan.js"></script>
+<!-- Pantallas de Gastos -->
+<script src="js/views/gastos.js"></script>
 <!-- Arranque -->
 <script src="js/main.js"></script>
 </body>

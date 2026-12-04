@@ -113,12 +113,12 @@
       $('g-err').textContent = err;
       if (err) return;
       S.goals = State.cleanGoals(S.goals.filter(function (g) { return g.from !== m; }).concat([{ from: m, usd: v }]));
-      $('g-usd').value = ''; App.file.persist(); App.paintAll();
+      $('g-usd').value = ''; App.state.save(); App.paintAll();
     });
     $('goal-body').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-gdel]'); if (!b) return;
       var m = b.getAttribute('data-gdel');
-      S.goals = S.goals.filter(function (g) { return g.from !== m; }); App.file.persist(); App.paintAll();
+      S.goals = S.goals.filter(function (g) { return g.from !== m; }); App.state.save(); App.paintAll();
     });
   }
 

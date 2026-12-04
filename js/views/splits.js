@@ -24,7 +24,7 @@
   }
   function addSplit(t, d, f) {
     S.splits.push({ id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), ticker: t, date: d, factor: f });
-    App.file.persist(); App.paintAll();
+    App.state.save(); App.paintAll();
   }
 
   function paint() {
@@ -71,7 +71,7 @@
       var c = lastSugg[Number(b.getAttribute('data-acc') != null ? b.getAttribute('data-acc') : b.getAttribute('data-dis'))];
       if (!c) return;
       if (b.hasAttribute('data-acc')) addSplit(c.ticker, c.date, c.factor);
-      else { S.dismissed.push({ ticker: c.ticker, date: c.date }); App.file.persist(); App.paintAll(); }
+      else { S.dismissed.push({ ticker: c.ticker, date: c.date }); App.state.save(); App.paintAll(); }
     });
     // Borrar un split (con confirmación)
     $('split-body').addEventListener('click', function (e) {
@@ -84,7 +84,7 @@
         confirmSplit = null;
         var bad = C.calcPositions(S.tx, next).bad;
         if (bad) { $('s-err').textContent = 'No se puede borrar: sin ese cambio, la venta de ' + bad.ticker + ' del ' + dateAr(bad.date) + ' quedaría sin respaldo.'; paint(); return; }
-        S.splits = next; App.file.persist(); App.paintAll();
+        S.splits = next; App.state.save(); App.paintAll();
       }
     });
     // Cargar un split a mano

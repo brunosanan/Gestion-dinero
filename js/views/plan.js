@@ -49,7 +49,7 @@
 
   function init() {
     $('p-ars').addEventListener('input', function () { paintResult(P.planGroups(targets())); });
-    $('p-via').addEventListener('change', function () { S.btcVia = $('p-via').value === 'BTC' ? 'BTC' : 'IBIT'; App.file.persist(); paint(); });
+    $('p-via').addEventListener('change', function () { S.btcVia = $('p-via').value === 'BTC' ? 'BTC' : 'IBIT'; App.state.save(); paint(); });
     $('t-body').addEventListener('change', function (e) {
       var mk = e.target.getAttribute && e.target.getAttribute('data-min');
       if (mk) {
@@ -65,7 +65,7 @@
     $('t-save').addEventListener('click', function () {
       S.targets = State.cleanTargets(draftTargets || S.targets); draftTargets = null;
       S.minBuy = State.cleanMins(draftMins || S.minBuy); draftMins = null;
-      App.file.persist(); $('t-msg').textContent = 'Guardado en tu cartera'; paint();
+      App.state.save(); $('t-msg').textContent = 'Guardado en tu cartera'; paint();
     });
     $('t-excel').addEventListener('click', function () { draftTargets = Object.assign({}, P.EXCEL_TARGETS); $('t-msg').textContent = 'Sin guardar'; paint(); });
   }

@@ -5,8 +5,8 @@
    IndexedDB. Al volver a abrir, la carpeta se recupera sola; si el navegador pide confirmar el
    permiso, aparece el botón "Reconectar".
 
-   Este módulo no sabe qué hay en cada JSON: solo lee y escribe archivos de la carpeta. Para un JSON
-   nuevo alcanza con App.folder.readJSON('otro.json') y App.folder.writeJSON('otro.json', datos). */
+   Este módulo no sabe qué hay en cada JSON: solo lee y escribe archivos de la carpeta. Los datos
+   de cada módulo no lo usan directo: se registran en data/file.js, que los carga y los guarda. */
 (function (App) {
   var ST = App.storage;
   var SUPPORTED = typeof window.showDirectoryPicker === 'function';

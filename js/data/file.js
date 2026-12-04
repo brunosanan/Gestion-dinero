@@ -1,17 +1,29 @@
-/* Guardado de la cartera: datos/cartera.json dentro de la carpeta de datos (ver data/folder.js),
-   con una copia en el navegador (localStorage) por si la carpeta no está disponible.
-   También los botones "Carpeta de datos", "Reconectar", "Importar" y "Exportar". */
-(function (App) {
-  var $ = App.dom.$, ST = App.storage, State = App.state, S = State.data, Folder = App.folder;
+/* Guardado de los datos de la app: un JSON por módulo dentro de la carpeta de datos
+   (datos/cartera.json, datos/gastos.json, ...), cada uno con una copia en el navegador
+   (localStorage) por si la carpeta no está disponible. También los botones "Carpeta de datos"
+   y "Reconectar".
 
-  var FILE = 'cartera.json';
-  var pendingImport = null, wTimer = null;
+   Cada módulo registra su documento con App.file.register({...}) (ver data/state.js o
+   data/gastos.js) y, después de cada cambio, llama a App.file.persist('<archivo>.json').
+   Este archivo no sabe qué hay adentro de cada JSON. */
+(function (App) {
+  var $ = App.dom.$, ST = App.storage, Folder = App.folder;
+
+  /* ---------- Documentos registrados ---------- */
+  // { name: 'gastos.json', key: clave de localStorage, toDoc(): objeto a guardar, applyDoc(objeto), loadLocal()? }
+  var docs = [], timers = {};
+  function register(d) { docs.push(d); }
+  function byName(name) { for (var i = 0; i < docs.length; i++) if (docs[i].name === name) return docs[i]; throw new Error('Documento no registrado: ' + name); }
+  function names() {
+    var n = docs.map(function (d) { return d.name; });
+    return n.length > 1 ? n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1] : n.join('');
+  }
 
   /* ---------- Estado visible ---------- */
   function setFileStatus(t) { $('file-status').textContent = t; }
   function fileStatusIdle() {
     var d = Folder.current(), p = Folder.pending();
-    if (d) setFileStatus('Datos en la carpeta «' + d.name + '». ' + FILE + ' se guarda con cada cambio.');
+    if (d) setFileStatus('Datos en la carpeta «' + d.name + '». ' + names() + ' se guardan con cada cambio.');
     else if (p) setFileStatus('Falta reconectar la carpeta «' + p.name + '». Mientras tanto se guarda en este navegador.');
     else setFileStatus(Folder.supported()
       ? 'Sin carpeta de datos. Elegí la carpeta datos (junto a index.html). Mientras tanto se guarda en este navegador.'
@@ -21,63 +33,82 @@
     $('btn-reconnect').hidden = !p;
     if (p) $('btn-reconnect').textContent = 'Reconectar carpeta «' + p.name + '»';
   }
+  function createdNote(dirName, created) {
+    if (!created.length) return;
+    setFileStatus('En la carpeta «' + dirName + '» no estaba ' + created.join(' ni ') + ': se creó con tus datos actuales. Todo se guarda con cada cambio.');
+  }
 
   /* ---------- Guardar y cargar ---------- */
-  // Guarda el estado actual. Se llama después de cada cambio en la cartera.
-  function persist() {
-    ST.lsSet(ST.KEY.doc, State.toDoc());
+  // Guarda un documento. Se llama después de cada cambio, con el nombre de su archivo.
+  function persist(name) {
+    var doc = byName(name);
+    ST.lsSet(doc.key, doc.toDoc());
     if (!Folder.current()) { fileStatusIdle(); return; }
-    clearTimeout(wTimer);
-    wTimer = setTimeout(function () {
+    clearTimeout(timers[name]);
+    timers[name] = setTimeout(function () {
       var d = Folder.current(); if (!d) return;
-      Folder.writeJSON(FILE, State.toDoc()).then(fileStatusIdle).catch(function () {
-        setFileStatus('No se pudo escribir ' + FILE + ' en «' + d.name + '». Los datos quedan en este navegador; probá elegir la carpeta de nuevo o Exportar.');
+      Folder.writeJSON(name, doc.toDoc()).then(fileStatusIdle).catch(function () {
+        setFileStatus('No se pudo escribir ' + name + ' en «' + d.name + '». Los datos quedan en este navegador; probá elegir la carpeta de nuevo.');
       });
     }, 250);
   }
-  // Pasa a la app lo leído de cartera.json. Si no existe o está vacío, lo crea con lo que hay ahora.
-  async function useData(data) {
-    if (data == null) { await Folder.writeJSON(FILE, State.toDoc()); return 'created'; }
-    State.applyDoc(data);
-    ST.lsSet(ST.KEY.doc, State.toDoc());
-    return 'loaded';
-  }
-  // Carga lo guardado en el navegador (o el formato viejo, solo con transacciones). Es lo primero que se muestra.
+  function cancelPending() { Object.keys(timers).forEach(function (k) { clearTimeout(timers[k]); }); }
+  // Carga las copias del navegador. Es lo primero que se muestra al abrir.
   function loadLocal() {
-    var d0 = ST.lsGet(ST.KEY.doc);
-    if (d0) State.applyDoc(d0); else S.tx = State.cleanTx(ST.lsGet(ST.KEY.tx));
+    docs.forEach(function (doc) {
+      if (doc.loadLocal) { doc.loadLocal(); return; }
+      var v = ST.lsGet(doc.key); if (v) doc.applyDoc(v);
+    });
   }
-  // Al abrir la página: recupera la carpeta de la vez anterior y lee su cartera.json.
+  // Lee todos los documentos de una carpeta, sin aplicar nada. Si alguno es inválido, el error dice cuál (e.file).
+  async function readAll(dir) {
+    var out = {};
+    for (var i = 0; i < docs.length; i++) {
+      try { out[docs[i].name] = await Folder.readJSON(docs[i].name, dir); }
+      catch (e) { e.file = docs[i].name; throw e; }
+    }
+    return out;
+  }
+  // Usa lo leído: aplica los que existen y crea los que faltan (o están vacíos) con lo que hay ahora.
+  // Devuelve los nombres de los que se crearon.
+  async function useAll(data) {
+    var created = [];
+    for (var i = 0; i < docs.length; i++) {
+      var doc = docs[i], v = data[doc.name];
+      if (v == null) { await Folder.writeJSON(doc.name, doc.toDoc()); created.push(doc.name); }
+      else { doc.applyDoc(v); ST.lsSet(doc.key, doc.toDoc()); }
+    }
+    return created;
+  }
+  // Al abrir la página: recupera la carpeta de la vez anterior y lee sus JSON.
   async function restore() {
     await Folder.restore();
     var d = Folder.current();
-    if (d) {
-      try { await useData(await Folder.readJSON(FILE)); }
-      catch (e) {
-        Folder.drop(); fileStatusIdle();
-        setFileStatus('No se pudo leer ' + FILE + ' en la carpeta «' + d.name + '». ¿La moviste o la borraste? Elegila de nuevo. Mientras tanto se usa la copia del navegador.');
-        return;
-      }
+    if (!d) { fileStatusIdle(); return; }
+    try {
+      var created = await useAll(await readAll());
+      fileStatusIdle(); createdNote(d.name, created);
+    } catch (e) {
+      Folder.drop(); fileStatusIdle();
+      setFileStatus('No se pudo leer ' + (e.file || 'los datos') + ' en la carpeta «' + d.name + '». ¿La moviste, la borraste o el archivo está roto? Elegila de nuevo. Mientras tanto se usa la copia del navegador.');
     }
-    fileStatusIdle();
   }
   function afterReplace() { App.paintAll(); App.market.refreshPrices(false); }
 
   /* ---------- Botones ---------- */
-  // Elegir o cambiar la carpeta. Primero lee y valida su cartera.json; recién entonces la vincula.
+  // Elegir o cambiar la carpeta. Primero lee y valida todos sus JSON; recién entonces la vincula.
   async function chooseFolder() {
-    if (!Folder.supported()) { setFileStatus('Este navegador no permite elegir una carpeta de datos. Usá Chrome o Edge, o Importar y Exportar.'); return; }
+    if (!Folder.supported()) { setFileStatus('Este navegador no permite elegir una carpeta de datos. Usá Chrome o Edge.'); return; }
     var h, data;
     try { h = await Folder.pick(); } catch (e) { setFileStatus('No se pudo abrir esa carpeta.'); return; }
     if (!h) return;
-    try { data = await Folder.readJSON(FILE, h); }
-    catch (e) { setFileStatus('El ' + FILE + ' de la carpeta «' + h.name + '» no es un JSON válido. Se sigue usando la carpeta anterior.'); return; }
-    clearTimeout(wTimer); // no escribir en la carpeta nueva algo pendiente de la anterior
+    try { data = await readAll(h); }
+    catch (e) { setFileStatus('El ' + e.file + ' de la carpeta «' + h.name + '» no es un JSON válido. Se sigue usando la carpeta anterior.'); return; }
+    cancelPending(); // no escribir en la carpeta nueva algo pendiente de la anterior
     Folder.use(h);
     try {
-      var how = await useData(data);
-      fileStatusIdle();
-      if (how === 'created') setFileStatus('La carpeta «' + h.name + '» no tenía ' + FILE + ': se creó con tus datos actuales. Se guarda con cada cambio.');
+      var created = await useAll(data);
+      fileStatusIdle(); createdNote(h.name, created);
     } catch (e) {
       Folder.drop(); fileStatusIdle();
       setFileStatus('No se pudo escribir en la carpeta «' + h.name + '».');
@@ -88,35 +119,15 @@
   async function reconnect() {
     try {
       if (!(await Folder.reconnect())) return;
-      await useData(await Folder.readJSON(FILE));
-      fileStatusIdle(); afterReplace();
+      var d = Folder.current(), created = await useAll(await readAll());
+      fileStatusIdle(); createdNote(d.name, created); afterReplace();
     } catch (e) { Folder.drop(); fileStatusIdle(); setFileStatus('No se pudo reconectar la carpeta. Elegila de nuevo.'); }
   }
 
   function init() {
     $('btn-folder').addEventListener('click', chooseFolder);
     $('btn-reconnect').addEventListener('click', reconnect);
-    $('btn-export').addEventListener('click', function () {
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(State.toDoc(), null, 2)], { type: 'application/json' }));
-      a.download = FILE;
-      document.body.appendChild(a); a.click(); a.remove();
-    });
-    $('btn-import').addEventListener('click', function () { $('import-input').click(); });
-    $('import-input').addEventListener('change', function (e) {
-      var f = e.target.files[0]; e.target.value = '';
-      if (!f) return;
-      f.text().then(function (text) {
-        var data = JSON.parse(text), list = State.cleanTx(data.transactions), clist = State.cleanCrypto(data.crypto);
-        if (!S.tx.length && !S.crypto.length) { State.applyDoc(data); persist(); afterReplace(); return; }
-        pendingImport = data;
-        $('confirm-text').textContent = 'Importar reemplaza tus ' + S.tx.length + ' operaciones de CEDEARs y ' + S.crypto.length + ' de BTC por ' + list.length + ' y ' + clist.length + ' del archivo.';
-        $('confirm').hidden = false;
-      }).catch(function () { setFileStatus('Ese archivo no es un JSON de cartera válido.'); });
-    });
-    $('confirm-yes').addEventListener('click', function () { if (pendingImport) { State.applyDoc(pendingImport); pendingImport = null; persist(); afterReplace(); } $('confirm').hidden = true; });
-    $('confirm-no').addEventListener('click', function () { pendingImport = null; $('confirm').hidden = true; });
   }
 
-  App.file = { init: init, persist: persist, loadLocal: loadLocal, restore: restore, fileStatusIdle: fileStatusIdle };
+  App.file = { register: register, init: init, persist: persist, loadLocal: loadLocal, restore: restore, fileStatusIdle: fileStatusIdle, setFileStatus: setFileStatus };
 })(window.App);

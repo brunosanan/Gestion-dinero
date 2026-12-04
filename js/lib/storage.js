@@ -7,8 +7,11 @@
     tx: 'cartera-cedears-tx-v1',        // formato viejo, solo para migrar
     cache: 'cartera-cedears-cache-v1',  // precios y cotizaciones traídos de las APIs
     manual: 'cartera-cedears-manual-v1',// precios cargados a mano
-    tab: 'cartera-cedears-tab-v1',      // última pestaña abierta
-    hide: 'cartera-cedears-hide-v1'     // "Ocultar montos"
+    tab: 'cartera-cedears-tab-v1',      // última pestaña abierta de Inversiones
+    hide: 'cartera-cedears-hide-v1',    // "Ocultar montos"
+    module: 'cartera-module-v1',        // último módulo abierto (Inversiones, Gastos)
+    gastos: 'cartera-gastos-doc-v1',    // copia de gastos.json
+    gtab: 'cartera-gastos-tab-v1'       // última pestaña abierta de Gastos
   };
 
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
