@@ -344,6 +344,7 @@
       <button type="button" role="tab" id="tab-g-resumen" aria-controls="view-g-resumen" aria-selected="true">Resumen</button>
       <button type="button" role="tab" id="tab-g-ingresos" aria-controls="view-g-ingresos" aria-selected="false" tabindex="-1">Ingresos</button>
       <button type="button" role="tab" id="tab-g-egresos" aria-controls="view-g-egresos" aria-selected="false" tabindex="-1">Egresos</button>
+      <button type="button" role="tab" id="tab-g-mejoras" aria-controls="view-g-mejoras" aria-selected="false" tabindex="-1">Mejoras</button>
     </nav>
   </div>
 
@@ -365,12 +366,12 @@
   </section>
 
   <section class="panel" aria-labelledby="h-g-months">
-    <div class="panel-head"><h2 id="h-g-months">Detalle por mes</h2><p>Ingresos y egresos de cada mes, en pesos. Cada mes empieza el día que cobrás el sueldo.</p></div>
+    <div class="panel-head"><h2 id="h-g-months">Detalle por mes</h2><p>En pesos. Cada mes empieza el día que cobrás el sueldo. Tocá un mes para ver en qué gastaste.</p></div>
     <div class="scroll">
       <table id="g-months-table">
         <thead><tr><th class="l">Mes</th><th>Ingresos</th><th>Gastos</th><th>Inversiones</th><th>Impuestos</th><th>Balance</th></tr></thead>
+        <tbody id="g-months-total" class="totals"></tbody>
         <tbody id="g-months-body"></tbody>
-        <tfoot id="g-months-foot"></tfoot>
       </table>
     </div>
     <p id="g-months-empty" class="empty" hidden>Cuando cargues ingresos y egresos, acá vas a ver el resumen de cada mes.</p>
@@ -419,6 +420,7 @@
       <div class="form">
         <label for="ge-type">Tipo<select id="ge-type"></select></label>
         <label for="ge-date">Fecha<input id="ge-date" type="date"></label>
+        <label for="ge-cat">Categoría<select id="ge-cat"></select></label>
         <label for="ge-desc" class="wide">Descripción<input id="ge-desc" type="text" maxlength="120" list="ge-desc-list" placeholder="Compra supermercado"></label>
         <label for="ge-amount">Monto (pesos)<input id="ge-amount" class="num" type="text" inputmode="decimal" placeholder="25.000"></label>
       </div>
@@ -429,11 +431,24 @@
     </form>
   </section>
 
+  <section class="panel" id="ge-pend" aria-labelledby="h-ge-pend" hidden>
+    <div class="panel-head"><h2 id="h-ge-pend">Pendientes</h2><p id="ge-pend-count"></p></div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Fecha</th><th class="l">Tipo</th><th class="l">Descripción</th><th>Monto</th><th></th></tr></thead>
+        <tbody id="ge-pend-body"></tbody>
+        <tfoot id="ge-pend-foot"></tfoot>
+      </table>
+    </div>
+    <div class="note">Egresos con fecha posterior a hoy. En los balances y en los gastos del mes ya cuentan como gastados, porque esa plata queda apartada. El día de su fecha pasan solos a la lista de egresos.</div>
+  </section>
+
   <section class="panel" aria-labelledby="h-ge-list">
     <div class="panel-head"><h2 id="h-ge-list">Egresos</h2><p id="ge-count"></p></div>
     <div class="filters">
       <label for="ge-f-month">Mes<select id="ge-f-month"></select></label>
       <label for="ge-f-type">Tipo<select id="ge-f-type"></select></label>
+      <label for="ge-f-cat">Categoría<select id="ge-f-cat"></select></label>
     </div>
     <div class="scroll">
       <table id="ge-table">
@@ -445,6 +460,40 @@
     <p id="ge-empty" class="empty" hidden>Acá van a aparecer tus egresos.</p>
     <div id="ge-auto" class="note"></div>
   </section>
+  </div>
+
+  <div id="view-g-mejoras" class="view" role="tabpanel" aria-labelledby="tab-g-mejoras" hidden>
+  <p id="mj-empty" class="panel empty" hidden></p>
+  <div id="mj-body" class="view">
+  <p id="mj-range" class="mj-range"></p>
+  <section class="stats" aria-label="Tus gastos en los últimos 12 meses">
+    <div class="stat"><span class="k">Gasto por mes</span><span class="v" id="mj-avg">—</span><span class="s" id="mj-avg-sub"></span></div>
+    <div class="stat"><span class="k">Últimos 3 meses</span><span class="v" id="mj-recent">—</span><span class="s" id="mj-recent-sub"></span></div>
+    <div class="stat"><span class="k">Te quedó</span><span class="v" id="mj-save">—</span><span class="s" id="mj-save-sub"></span></div>
+    <div class="stat"><span class="k">Meses en rojo</span><span class="v" id="mj-red">—</span><span class="s" id="mj-red-sub"></span></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-mj-tips">
+    <div class="panel-head"><h2 id="h-mj-tips">Dónde estás gastando de más</h2><p>Primero, lo que más plata te ahorraría.</p></div>
+    <ul id="mj-tips" class="mj-tips"></ul>
+  </section>
+
+  <section class="panel" id="mj-better-panel" aria-labelledby="h-mj-better" hidden>
+    <div class="panel-head"><h2 id="h-mj-better">Lo que mejoraste</h2></div>
+    <ul id="mj-better" class="mj-better"></ul>
+  </section>
+
+  <section class="panel" aria-labelledby="h-mj-cats">
+    <div class="panel-head"><h2 id="h-mj-cats">Categorías en los últimos 12 meses</h2><p id="mj-cats-sub"></p></div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th class="l">Categoría</th><th class="l">Mes a mes</th><th>Total</th><th>Por mes</th><th id="mj-cats-head-ref">% de lo cobrado</th><th>Antes → últimos 3</th></tr></thead>
+        <tbody id="mj-cats-body"></tbody>
+      </table>
+    </div>
+    <div class="note">Las comparaciones usan qué parte de lo que cobrás (sueldo, ganancias y otros ingresos) se fue en cada categoría, no los pesos: así la inflación no hace parecer que todo sube. En rojo, lo que subió; en verde, lo que bajó.</div>
+  </section>
+  </div>
   </div>
   </div>
 
@@ -482,6 +531,7 @@
 <script src="js/model/plan.js"></script>
 <!-- Cálculos de Gastos -->
 <script src="js/model/gastos.js"></script>
+<script src="js/model/mejoras.js"></script>
 <!-- Pantallas comunes -->
 <script src="js/views/header.js"></script>
 <script src="js/views/modules.js"></script>
@@ -495,6 +545,7 @@
 <script src="js/views/plan.js"></script>
 <!-- Pantallas de Gastos -->
 <script src="js/views/gastos.js"></script>
+<script src="js/views/mejoras.js"></script>
 <!-- Arranque -->
 <script src="js/main.js"></script>
 </body>

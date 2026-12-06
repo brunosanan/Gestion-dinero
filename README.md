@@ -5,10 +5,15 @@ Dos módulos, en el menú lateral:
 - **Inversiones:** seguimiento de una cartera de CEDEARs y Bitcoin, en dólares.
 - **Gastos:** ingresos y egresos en pesos, con el mismo manejo que la planilla "Control de ahorro y gastos":
   - Ingresos: Sueldo, Ganancia de fondos, Otros ingresos, Rescate e Impuesto. Egresos: Gasto, Inversión e Impuesto.
+  - Cada Gasto lleva una categoría (Supermercado, Comida y delivery, Ocio y salidas, Fútbol, Auto, ...; la lista está en `CATS`, en `js/data/gastos.js`). Al escribir una descripción ya usada, se propone su tipo y su categoría.
+  - Etiquetas: Gasto en amarillo, Impuesto en rojo, Inversión en naranja.
   - **Balance líquido** = Sueldo + Ganancia de fondos + Otros ingresos + Rescate − Gasto − Inversión.
   - **Reservado para impuestos** = ingresos de tipo Impuesto − egresos de tipo Impuesto. Es un pozo aparte, pero entra en el balance total.
   - **Meses de sueldo a sueldo:** cada cobro de tipo Sueldo empieza un mes del resumen, que dura hasta el cobro siguiente (el Sueldo Octubre cobrado el 3/11 abre "noviembre"). Lo de antes del primer sueldo va por mes de calendario.
   - **Gastos por mes:** solo los egresos de tipo Gasto, comparados con el año anterior.
+  - **Detalle por mes:** el total va arriba de la tabla. Un clic en un mes abre en qué se gastó: cada categoría con su % del mes y su diferencia contra el promedio de los 6 meses anteriores, el gasto por día, cuánto quedó de lo cobrado y los 5 gastos más grandes.
+  - **Mejoras:** mira los últimos 12 meses cerrados y compara los últimos 3 con los anteriores, según qué parte de lo que cobrás se lleva cada categoría (así la inflación no distorsiona). Avisa qué categorías están subiendo y cuánto ahorrarías por mes volviendo a lo de antes, los gastos chicos que suman, los meses en rojo, los gastos que llegan de golpe y el peso de los pagos de tarjeta. También muestra lo que mejoraste y una tabla con cada categoría mes a mes. Las reglas están en `js/model/mejoras.js`.
+  - **Pendientes:** un egreso con fecha posterior a hoy va en su propio recuadro, no en la lista; ese día pasa solo a la lista. En los balances y en los meses ya cuenta como gastado, porque esa plata queda apartada.
   - **Desde Inversiones:** las compras que cargás en Inversiones aparecen solas como egreso Inversión y las ventas como ingreso Rescate. No se guardan en `gastos.json`: se calculan desde `cartera.json`. Solo entran las de fecha desde `autoFrom` (el día en que se empezó a usar), para no repetir lo cargado a mano.
   - Los montos se pueden escribir como una cuenta: `7.500 + 11.200`, `69.000 * 4`.
 
@@ -18,8 +23,9 @@ Para usarla, abrí `index.html` con doble clic. No hace falta servidor ni instal
 
 Los datos viven en la carpeta `datos/`: `cartera.json` (Inversiones) y `gastos.json` (Gastos). Como la página se abre con `file://`, el navegador no puede leer esa carpeta por su cuenta. Por eso:
 
-1. La primera vez, tocá **Elegir carpeta de datos** y elegí la carpeta `datos` (necesita Chrome o Edge).
-2. La app recuerda esa carpeta. En las próximas aperturas la lee sola. Si el navegador pide confirmar el permiso, aparece el botón **Reconectar carpeta**. En Chrome podés elegir "Permitir en cada visita" para que no lo pida más.
+1. La primera vez, tocá **Elegir carpeta de datos** y elegí la carpeta `datos` o la del proyecto (la que tiene `index.html`): en ese caso se usa su subcarpeta `datos`. Cuando el navegador pregunte, permití ver y editar los archivos. Necesita Chrome, Edge u Opera.
+2. La app recuerda esa carpeta. En las próximas aperturas la lee sola. Si el navegador pide confirmar el permiso, el primer clic en cualquier parte de la página lo pide (también está el botón **Reconectar carpeta**). Si el navegador ofrece "Permitir en cada visita", elegilo para que no lo pida más.
+   Mientras no haya carpeta vinculada, el aviso de arriba a la derecha se ve resaltado: lo que cargues se guarda solo en el navegador.
 3. Con **Cambiar carpeta** pasás a usar otra carpeta:
    - Los JSON que la carpeta nueva tenga se cargan.
    - Los que falten se crean con los datos que estás viendo.

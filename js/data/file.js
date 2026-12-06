@@ -20,7 +20,13 @@
   }
 
   /* ---------- Estado visible ---------- */
-  function setFileStatus(t) { $('file-status').textContent = t; }
+  // warn: el texto se muestra como aviso (sin carpeta o con un error), para que no pase desapercibido.
+  function setFileStatus(t, warn) {
+    $('file-status').textContent = t;
+    $('file-status').classList.toggle('warn', warn === undefined ? !Folder.current() : !!warn);
+  }
+  // Nombre y detalle de un error, para mostrarlo: "NotAllowedError: ...".
+  function errText(e) { return e ? (e.name || 'Error') + (e.message ? ': ' + e.message : '') : 'error desconocido'; }
   function fileStatusIdle() {
     var d = Folder.current(), p = Folder.pending();
     if (d) setFileStatus('Datos en la carpeta «' + d.name + '». ' + names() + ' se guardan con cada cambio.');
@@ -60,7 +66,8 @@
       var v = ST.lsGet(doc.key); if (v) doc.applyDoc(v);
     });
   }
-  // Lee todos los documentos de una carpeta, sin aplicar nada. Si alguno es inválido, el error dice cuál (e.file).
+  // Lee todos los documentos de una carpeta, sin aplicar nada. Si alguno no se puede leer o es inválido,
+  // el error dice cuál (e.file).
   async function readAll(dir) {
     var out = {};
     for (var i = 0; i < docs.length; i++) {
@@ -89,29 +96,53 @@
       var created = await useAll(await readAll());
       fileStatusIdle(); createdNote(d.name, created);
     } catch (e) {
-      Folder.drop(); fileStatusIdle();
-      setFileStatus('No se pudo leer ' + (e.file || 'los datos') + ' en la carpeta «' + d.name + '». ¿La moviste, la borraste o el archivo está roto? Elegila de nuevo. Mientras tanto se usa la copia del navegador.');
+      console.error(e); Folder.drop(); fileStatusIdle();
+      setFileStatus(readError(e, d.name) + ' ¿La moviste o la borraste? Elegila de nuevo. Mientras tanto se usa la copia del navegador.', true);
     }
   }
   function afterReplace() { App.paintAll(); App.market.refreshPrices(false); }
 
+  function readError(e, dirName) {
+    return e instanceof SyntaxError
+      ? 'El ' + e.file + ' de la carpeta «' + dirName + '» no es un JSON válido.'
+      : 'No se pudo leer ' + (e.file || 'los datos') + ' de la carpeta «' + dirName + '» (' + errText(e) + ').';
+  }
+  // Si eligieron la carpeta del proyecto (la que tiene index.html) en vez de "datos", se usa su subcarpeta datos.
+  async function dataDirIn(h) {
+    for (var i = 0; i < docs.length; i++) if (await Folder.has(docs[i].name, h)) return h;
+    var sub = await Folder.child('datos', h);
+    if (sub) for (var j = 0; j < docs.length; j++) if (await Folder.has(docs[j].name, sub)) return sub;
+    return h;
+  }
+
   /* ---------- Botones ---------- */
   // Elegir o cambiar la carpeta. Primero lee y valida todos sus JSON; recién entonces la vincula.
   async function chooseFolder() {
-    if (!Folder.supported()) { setFileStatus('Este navegador no permite elegir una carpeta de datos. Usá Chrome o Edge.'); return; }
+    if (!Folder.supported()) { setFileStatus('Este navegador no permite elegir una carpeta de datos. Usá Chrome, Edge u Opera.', true); return; }
     var h, data;
-    try { h = await Folder.pick(); } catch (e) { setFileStatus('No se pudo abrir esa carpeta.'); return; }
-    if (!h) return;
-    try { data = await readAll(h); }
-    catch (e) { setFileStatus('El ' + e.file + ' de la carpeta «' + h.name + '» no es un JSON válido. Se sigue usando la carpeta anterior.'); return; }
+    // Se muestra en qué paso está, por si el navegador se queda esperando (por ejemplo, un permiso sin contestar).
+    setFileStatus('Elegí la carpeta en la ventana que se abrió y tocá "Seleccionar carpeta". Si el navegador pregunta, permití ver y editar los archivos.', true);
+    try { h = await Folder.pick(); }
+    catch (e) { console.error(e); setFileStatus('No se pudo abrir esa carpeta (' + errText(e) + ').', true); return; }
+    if (!h) {
+      if (Folder.current()) { fileStatusIdle(); return; } // canceló un cambio de carpeta: sigue la de antes
+      setFileStatus('No se vinculó ninguna carpeta. Elegí la carpeta datos (o la del proyecto) y, cuando el navegador pregunte, permití ver y editar los archivos.', true);
+      return;
+    }
+    setFileStatus('Leyendo la carpeta «' + h.name + '»…', true);
+    try { h = await dataDirIn(h); data = await readAll(h); }
+    catch (e) { console.error(e); setFileStatus(readError(e, h.name) + ' Se sigue usando la carpeta anterior.', true); return; }
     cancelPending(); // no escribir en la carpeta nueva algo pendiente de la anterior
-    Folder.use(h);
+    var remembered = Folder.use(h);
     try {
       var created = await useAll(data);
       fileStatusIdle(); createdNote(h.name, created);
+      remembered.then(function (ok) {
+        if (!ok) setFileStatus('Carpeta «' + h.name + '» vinculada, pero el navegador no dejó recordarla: la próxima vez que abras la app vas a tener que elegirla de nuevo.', true);
+      });
     } catch (e) {
-      Folder.drop(); fileStatusIdle();
-      setFileStatus('No se pudo escribir en la carpeta «' + h.name + '».');
+      console.error(e); Folder.drop(); fileStatusIdle();
+      setFileStatus('No se pudo escribir en la carpeta «' + h.name + '» (' + errText(e) + ').', true);
       return;
     }
     afterReplace();
@@ -121,12 +152,18 @@
       if (!(await Folder.reconnect())) return;
       var d = Folder.current(), created = await useAll(await readAll());
       fileStatusIdle(); createdNote(d.name, created); afterReplace();
-    } catch (e) { Folder.drop(); fileStatusIdle(); setFileStatus('No se pudo reconectar la carpeta. Elegila de nuevo.'); }
+    } catch (e) { console.error(e); Folder.drop(); fileStatusIdle(); setFileStatus('No se pudo reconectar la carpeta (' + errText(e) + '). Elegila de nuevo.', true); }
   }
 
   function init() {
     $('btn-folder').addEventListener('click', chooseFolder);
     $('btn-reconnect').addEventListener('click', reconnect);
+    // Si la carpeta recordada espera permiso, el primer clic en cualquier lado de la página lo pide
+    // (el navegador solo deja pedirlo después de un clic). Así no hace falta buscar "Reconectar".
+    document.addEventListener('pointerdown', function (e) {
+      if (!Folder.pending() || e.target.closest('#btn-reconnect, #btn-folder')) return;
+      reconnect();
+    }, true);
   }
 
   App.file = { register: register, init: init, persist: persist, loadLocal: loadLocal, restore: restore, fileStatusIdle: fileStatusIdle, setFileStatus: setFileStatus };

@@ -23,9 +23,10 @@
     catch (e) { if (e && e.name === 'AbortError') return null; throw e; }
   }
   // Vincula una carpeta y la recuerda para la próxima vez.
+  // Devuelve una promesa: true si quedó recordada, false si el navegador no dejó guardarla.
   function use(h) {
     dir = h; pending = null;
-    ST.kvSet(KV_KEY, h).catch(function () {});
+    return ST.kvSet(KV_KEY, h).then(function () { return true; }, function (e) { console.error(e); return false; });
   }
   // Deja de usar la carpeta actual en esta sesión (por ejemplo, si la movieron o la borraron).
   function drop() { dir = null; }
@@ -65,6 +66,16 @@
     await w.write(JSON.stringify(data, null, 2));
     await w.close();
   }
+  // true si el archivo existe en la carpeta vinculada (o en la carpeta d).
+  async function has(name, d) {
+    try { await (d || dir).getFileHandle(name); return true; }
+    catch (e) { return false; }
+  }
+  // Subcarpeta de la carpeta vinculada (o de d), o null si no existe.
+  async function child(name, d) {
+    try { return await (d || dir).getDirectoryHandle(name); }
+    catch (e) { return null; }
+  }
   // Nombres de los .json que hay en la carpeta, en orden alfabético.
   async function listJSON(d) {
     d = d || dir;
@@ -78,6 +89,6 @@
     current: function () { return dir; },
     pending: function () { return pending; },
     pick: pick, use: use, drop: drop, restore: restore, reconnect: reconnect,
-    readJSON: readJSON, writeJSON: writeJSON, listJSON: listJSON
+    readJSON: readJSON, writeJSON: writeJSON, listJSON: listJSON, has: has, child: child
   };
 })(window.App);

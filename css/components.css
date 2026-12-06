@@ -57,9 +57,75 @@ td input.num { width: 110px; padding: 4px 8px; min-height: 30px; }
 
 /* Etiqueta de advertencia (impuestos) y filtros de una tabla. */
 .tag.warn { background: var(--warn-bg); color: var(--warn-ink); }
+/* Tipos de egreso (Gastos): Gasto amarillo, Impuesto rojo, Inversión naranja */
+.tag.t-gasto { background: var(--tag-y-bg); color: var(--tag-y-ink); }
+.tag.t-impuesto { background: var(--tag-r-bg); color: var(--tag-r-ink); }
+.tag.t-inversion { background: var(--tag-o-bg); color: var(--tag-o-ink); }
 .filters { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 0 18px 12px; }
 .filters label { flex-direction: row; align-items: center; gap: 8px; font-size: 13px; }
 .filters select { width: auto; min-height: 34px; padding: 4px 8px; }
 @media (min-width: 560px) { .form .wide { grid-column: span 2; } }
 td.desc { white-space: normal; min-width: 220px; }
 .filters[hidden] { display: none; }
+.form label[hidden] { display: none; }
+
+/* Gastos: fila de totales arriba de la tabla de meses, meses que se abren y su detalle. */
+tbody.totals td { font-weight: 500; background: var(--bg); }
+tbody.totals + tbody tr:first-child td { border-top: 2px solid var(--line); }
+tr.mrow { cursor: pointer; }
+tr.mrow:hover td, tr.mrow.open td { background: var(--accent-soft); }
+.mlink { border: 0; background: transparent; padding: 0; min-height: 0; font: inherit; color: inherit; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; }
+.chev { display: inline-block; width: 7px; height: 7px; border-right: 1.6px solid var(--muted); border-bottom: 1.6px solid var(--muted); transform: rotate(-45deg); transition: transform .12s; }
+.mlink[aria-expanded="true"] .chev { transform: rotate(45deg); }
+tr.mdetail > td { white-space: normal; text-align: left; padding: 0; border-top: 0; background: var(--surface); }
+.md-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px 4px; }
+.md-head h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.md-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(240px, 1fr); gap: 16px 28px; padding: 6px 18px 18px; border-bottom: 2px solid var(--line); }
+@media (max-width: 860px) { .md-grid { grid-template-columns: 1fr; } }
+.md-cats { position: relative; }
+.md-cats .tip { left: 0; top: 0; white-space: normal; max-width: 100%; z-index: 2; }
+.md-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 12px; color: var(--muted); padding: 4px 4px 8px; }
+.md-cols { margin-left: auto; display: flex; gap: 10px; font-size: 11px; letter-spacing: 0.03em; text-transform: uppercase; }
+.md-cols span { width: 58px; text-align: right; }
+.avg-key { display: inline-block; width: 2px; height: 12px; background: var(--ink); vertical-align: -2px; margin: 0 8px 0 4px; }
+.cbars { display: flex; flex-direction: column; }
+.cbar { display: grid; grid-template-columns: minmax(96px, 168px) minmax(60px, 1fr) auto 58px 58px; gap: 10px; align-items: center; padding: 5px 4px; border-radius: 6px; font-size: 13px; }
+.cbar:hover, .cbar:focus { background: var(--bg); outline: none; }
+.cbar:focus-visible { outline: 2px solid var(--accent); }
+.cl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ct { position: relative; height: 12px; }
+.cf { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 0 4px 4px 0; min-width: 2px; }
+.ca { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink); border-radius: 1px; box-shadow: 0 0 0 1px var(--surface); }
+.cv { text-align: right; }
+.cp, .cd { text-align: right; color: var(--muted); font-size: 12px; }
+.cd.loss { color: var(--loss); } .cd.gain { color: var(--gain); }
+@media (max-width: 520px) { .cbar { grid-template-columns: minmax(80px, 1fr) auto 40px 52px; } .ct { display: none; } .md-cols { display: none; } }
+.md-kpis { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.md-kpi { display: flex; flex-direction: column; gap: 1px; }
+.md-kpi .k { font-size: 11.5px; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+.md-kpi .v { font-size: 20px; font-weight: 500; }
+.md-kpi .s { font-size: 12px; color: var(--muted); }
+.md-side h4 { margin: 18px 0 6px; font-size: 11.5px; font-weight: 500; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+.md-top { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.md-top li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.md-top li .sub { display: block; font-size: 11.5px; color: var(--muted); }
+
+/* Pestaña Mejoras */
+.mj-range { margin: 0; font-size: 13px; color: var(--muted); }
+.mj-tips, .mj-better { list-style: none; margin: 0; padding: 0 18px 16px; display: flex; flex-direction: column; gap: 10px; }
+.mj-card { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; }
+.mj-main { flex: 1 1 360px; min-width: 0; }
+.mj-main h3 { margin: 6px 0 4px; font-size: 14.5px; font-weight: 600; }
+.mj-main p { margin: 0; font-size: 13px; color: var(--muted); max-width: 72ch; }
+.mj-main .spark { display: block; margin-top: 10px; }
+.mj-gain { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; text-align: right; min-width: 150px; }
+.mj-gain .k { font-size: 12px; color: var(--muted); }
+.mj-gain .v { font-size: 20px; font-weight: 500; color: var(--gain); }
+.mj-none { color: var(--muted); padding: 4px 0; }
+.mj-better { gap: 6px; }
+.mj-better li { font-size: 13.5px; padding: 6px 0; border-top: 1px solid var(--line); }
+.mj-better li:first-child { border-top: 0; }
+.spark { display: inline-block; vertical-align: middle; overflow: visible; }
+#mj-cats-body td { vertical-align: middle; }
+td.spark-cell { padding-top: 6px; padding-bottom: 6px; }
+#mj-empty { margin: 0; }

@@ -9,7 +9,10 @@
 
    Además de lo cargado en gastos.json, las listas incluyen las compras (egreso Inversión) y ventas
    (ingreso Rescate) de Inversiones con fecha desde autoFrom. Se calculan cada vez desde cartera.json:
-   no se guardan ni se borran desde acá. */
+   no se guardan ni se borran desde acá.
+
+   Los egresos con fecha posterior a hoy son "pendientes": se muestran en su propio recuadro, no en la
+   lista, pero en los balances y en los meses cuentan como ya gastados (esa plata ya está apartada). */
 (function (App) {
   var D = App.gastosData, G = D.data, F = App.format, todayIso = F.todayIso;
 
@@ -28,15 +31,21 @@
     return out;
   }
 
-  // Todos los movimientos de una lista: los cargados acá y los que vienen de Inversiones.
+  // Un egreso con fecha posterior a hoy todavía no se pagó.
+  function isPending(kind, m) { return kind === 'egresos' && m.date > todayIso(); }
+
+  // Todos los movimientos de una lista: los cargados acá y los que vienen de Inversiones (con los pendientes).
   function all(kind) { return G[kind].concat(fromInvestments()[kind]); }
 
-  // Una lista ordenada de la más nueva a la más vieja (a igual fecha, la última cargada primero).
-  function sorted(kind) {
-    return all(kind).map(function (m, i) { return { m: m, i: i }; })
+  var newestFirst = function (list) {
+    return list.map(function (m, i) { return { m: m, i: i }; })
       .sort(function (a, b) { return a.m.date < b.m.date ? 1 : a.m.date > b.m.date ? -1 : b.i - a.i; })
       .map(function (x) { return x.m; });
-  }
+  };
+  // La lista de la pantalla, de la más nueva a la más vieja (a igual fecha, la última cargada primero), sin los pendientes.
+  function sorted(kind) { return newestFirst(all(kind).filter(function (m) { return !isPending(kind, m); })); }
+  // Egresos pendientes, el más próximo primero.
+  function pending() { return newestFirst(all('egresos').filter(function (m) { return isPending('egresos', m); })).reverse(); }
 
   // { liquido, reservado, total, ingresos, egresos, count }
   function balances() {
@@ -89,13 +98,20 @@
   }
 
   // Totales por mes del resumen. { P: periods(), byM: { key: fila }, months: [filas, la más nueva primero], current: key }
-  // fila = { m, from, to, ingresos, egresos, balance, gasto, inversion, impuesto (egresos por tipo) }
+  // fila = { m, from, to, ingresos, egresos, balance, gasto, inversion, impuesto (egresos por tipo),
+  //          liquidos (ingresos sin rescates ni impuestos), cats: { categoría: monto de gastos }, gastos: [los egresos de tipo Gasto] }
   // Están todos los meses desde el primer movimiento hasta el actual, aunque no tengan nada.
   function byMonth() {
     var P = periods(), byM = {};
-    var row = function (k) { return byM[k] || (byM[k] = { m: k, ingresos: 0, egresos: 0, balance: 0, gasto: 0, inversion: 0, impuesto: 0 }); };
-    all('ingresos').forEach(function (x) { row(P.of(x.date)).ingresos += x.amount; });
-    all('egresos').forEach(function (x) { var r = row(P.of(x.date)); r.egresos += x.amount; r[x.type] += x.amount; });
+    var row = function (k) { return byM[k] || (byM[k] = { m: k, ingresos: 0, egresos: 0, balance: 0, gasto: 0, inversion: 0, impuesto: 0, liquidos: 0, cats: {}, gastos: [] }); };
+    all('ingresos').forEach(function (x) {
+      var r = row(P.of(x.date)); r.ingresos += x.amount;
+      if (x.type !== 'rescate' && D.typeOf('ingresos', x.type).pool === 'liquido') r.liquidos += x.amount;
+    });
+    all('egresos').forEach(function (x) {
+      var r = row(P.of(x.date)); r.egresos += x.amount; r[x.type] += x.amount;
+      if (x.type === 'gasto') { var c = x.cat || ''; r.cats[c] = (r.cats[c] || 0) + x.amount; r.gastos.push(x); }
+    });
     var current = P.of(todayIso()), keys = Object.keys(byM);
     if (!keys.length) return { P: P, byM: byM, months: [], current: current };
     // Meses sin movimientos: los de calendario que falten antes del primer sueldo, y los de cada sueldo.
@@ -112,17 +128,18 @@
     return { P: P, byM: byM, months: months, current: current };
   }
 
-  // Descripciones ya usadas en una lista (solo lo cargado acá), de la más reciente a la más vieja, con el último tipo que se usó.
+  // Descripciones ya usadas en una lista (solo lo cargado acá), de la más reciente a la más vieja,
+  // con el último tipo (y categoría) que se usó.
   function descriptions(kind) {
     var seen = {}, out = [];
     sorted(kind).forEach(function (m) {
       if (m.auto) return;
       var k = m.desc.trim().toLowerCase();
       if (!k || seen[k]) return;
-      seen[k] = 1; out.push({ desc: m.desc.trim(), type: m.type });
+      seen[k] = 1; out.push({ desc: m.desc.trim(), type: m.type, cat: m.cat || '' });
     });
     return out;
   }
 
-  App.gastos = { all: all, sorted: sorted, balances: balances, periods: periods, byMonth: byMonth, descriptions: descriptions, fromInvestments: fromInvestments };
+  App.gastos = { all: all, sorted: sorted, pending: pending, isPending: isPending, balances: balances, periods: periods, byMonth: byMonth, descriptions: descriptions, fromInvestments: fromInvestments };
 })(window.App);

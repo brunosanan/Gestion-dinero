@@ -17,12 +17,16 @@
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
+  // Si la base no responde (por ejemplo, otra pestaña la tiene bloqueada), se da por fallida a los 5 segundos
+  // para que la app no se quede esperando.
   function idb() {
     return new Promise(function (res, rej) {
       var r = indexedDB.open('cartera-cedears', 1);
+      var t = setTimeout(function () { rej(new Error('IndexedDB no respondió')); }, 5000);
       r.onupgradeneeded = function () { r.result.createObjectStore('kv'); };
-      r.onsuccess = function () { res(r.result); };
-      r.onerror = function () { rej(r.error); };
+      r.onsuccess = function () { clearTimeout(t); res(r.result); };
+      r.onerror = function () { clearTimeout(t); rej(r.error); };
+      r.onblocked = function () { clearTimeout(t); rej(new Error('IndexedDB bloqueada por otra pestaña')); };
     });
   }
   function kvGet(k) {

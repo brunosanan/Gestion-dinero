@@ -4,7 +4,7 @@
    {
      version: 1,
      ingresos: [{ id, date: 'AAAA-MM-DD', type, desc, amount, calc? }],
-     egresos:  [{ id, date: 'AAAA-MM-DD', type, desc, amount, calc? }],
+     egresos:  [{ id, date: 'AAAA-MM-DD', type, desc, amount, calc?, cat? }],
      autoFrom: 'AAAA-MM-DD'
    }
    amount está en pesos. calc guarda la cuenta si el monto se cargó como cuenta ("7.500 + 11.200", "69.000 × 4").
@@ -12,6 +12,7 @@
    Los tipos de cada lista están en TYPES. "pool" dice a qué balance va cada uno:
    liquido (la plata disponible) o reservado (la apartada para impuestos).
    Los cobros de tipo Sueldo además marcan dónde empieza cada mes del resumen (ver model/gastos.js).
+   Los egresos de tipo Gasto llevan una categoría (cat), de las de CATS.
 
    Las compras y ventas de Inversiones (cartera.json) aparecen solas como egresos de tipo Inversión y
    ingresos de tipo Rescate. No se guardan acá: se calculan cada vez (model/gastos.js), así que si
@@ -37,6 +38,27 @@
   };
   function typeOf(kind, k) { var l = TYPES[kind]; for (var i = 0; i < l.length; i++) if (l[i].k === k) return l[i]; return null; }
 
+  // Categorías de los gastos. Para sumar una, agregala acá (la clave k es la que se guarda: no cambiarla).
+  var CATS = [
+    { k: 'supermercado', label: 'Supermercado' },
+    { k: 'comida', label: 'Comida y delivery' },
+    { k: 'ocio', label: 'Ocio y salidas' },
+    { k: 'futbol', label: 'Fútbol' },
+    { k: 'deporte', label: 'Deporte y gimnasio' },
+    { k: 'auto', label: 'Auto' },
+    { k: 'transporte', label: 'Transporte' },
+    { k: 'casa', label: 'Alquiler y casa' },
+    { k: 'tarjetas', label: 'Tarjetas de crédito' },
+    { k: 'salud', label: 'Salud y cuidado personal' },
+    { k: 'tecnologia', label: 'Tecnología' },
+    { k: 'ropa', label: 'Ropa' },
+    { k: 'regalos', label: 'Regalos' },
+    { k: 'viajes', label: 'Viajes' },
+    { k: 'deudas', label: 'Deudas' },
+    { k: 'varios', label: 'Varios y efectivo' }
+  ];
+  function catOf(k) { for (var i = 0; i < CATS.length; i++) if (CATS[i].k === k) return CATS[i]; return null; }
+
   var G = { ingresos: [], egresos: [], autoFrom: null };
 
   function clean(arr, kind) {
@@ -45,6 +67,7 @@
       .map(function (m) {
         var out = { id: String(m.id || 'g' + Math.random().toString(36).slice(2, 10)), date: m.date, type: m.type, desc: String(m.desc || '').slice(0, 120), amount: Number(m.amount) };
         if (m.calc) out.calc = String(m.calc).slice(0, 120);
+        if (kind === 'egresos' && m.type === 'gasto' && catOf(m.cat)) out.cat = m.cat;
         return out;
       });
   }
@@ -67,5 +90,5 @@
     }
   });
 
-  App.gastosData = { data: G, FILE: FILE, TYPES: TYPES, typeOf: typeOf, applyDoc: applyDoc, toDoc: toDoc, save: save };
+  App.gastosData = { data: G, FILE: FILE, TYPES: TYPES, typeOf: typeOf, CATS: CATS, catOf: catOf, applyDoc: applyDoc, toDoc: toDoc, save: save };
 })(window.App);

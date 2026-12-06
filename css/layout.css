@@ -4,6 +4,7 @@ header p { margin: 4px 0 0; color: var(--muted); }
 .filebox { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; max-width: 100%; }
 .filebox .row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 #file-status, #price-status { font-size: 12.5px; color: var(--muted); text-align: right; }
+#file-status.warn { color: var(--warn-ink); background: var(--warn-bg); padding: 6px 10px; border-radius: 8px; font-weight: 500; }
 
 .navbar { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; border-bottom: 1px solid var(--line); }
 .tabs { display: flex; gap: 4px; }
