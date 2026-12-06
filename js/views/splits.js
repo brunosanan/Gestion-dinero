@@ -41,9 +41,7 @@
     $('split-table').hidden = list.length === 0;
     $('split-body').innerHTML = list.map(function (s) {
       var id = esc(s.id);
-      var act = confirmSplit === s.id
-        ? '<button type="button" class="quiet danger" data-sdel="' + id + '">¿Seguro? Borrar</button><button type="button" class="quiet" data-scancel="1">Cancelar</button>'
-        : '<button type="button" class="quiet" data-sask="' + id + '" aria-label="Borrar cambio de ratio de ' + esc(s.ticker) + '">Borrar</button>';
+      var act = App.dom.delBtns(confirmSplit === s.id, ['data-sask', 'data-sdel', 'data-scancel'], id, 'Borrar cambio de ratio de ' + esc(s.ticker));
       return '<tr><td class="num">' + esc(dateAr(s.date)) + '</td><td class="l" style="font-weight:600">' + esc(s.ticker) + '</td>' +
         '<td class="num">1 → ' + esc(plain(s.factor)) + '</td><td>' + act + '</td></tr>';
     }).join('');
@@ -76,8 +74,8 @@
     // Borrar un split (con confirmación)
     $('split-body').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
-      if (b.hasAttribute('data-sask')) { confirmSplit = b.getAttribute('data-sask'); paint(); }
-      else if (b.hasAttribute('data-scancel')) { confirmSplit = null; paint(); }
+      if (b.hasAttribute('data-sask')) { confirmSplit = b.getAttribute('data-sask'); paint(); App.dom.refocus($('split-body'), 'data-sdel', confirmSplit); }
+      else if (b.hasAttribute('data-scancel')) { confirmSplit = null; paint(); App.dom.refocus($('split-body'), 'data-sask', b.getAttribute('data-scancel')); }
       else if (b.hasAttribute('data-sdel')) {
         var id = b.getAttribute('data-sdel');
         var next = S.splits.filter(function (s) { return s.id !== id; });

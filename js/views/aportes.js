@@ -6,6 +6,7 @@
   var State = App.state, S = State.data, IBIT = State.IBIT, Ap = App.aportes;
 
   var name = function (k) { return k === 'BTC' ? 'Bitcoin' : k; };
+  var goalConfirm = null; // meta con la confirmación de borrar abierta
 
   function paint() {
     var A = Ap.aportesData(), months = A.months, has = months.length > 0, col = App.total.assetColors();
@@ -50,7 +51,7 @@
     $('goal-table').hidden = !S.goals.length;
     $('goal-body').innerHTML = S.goals.slice().reverse().map(function (g) {
       return '<tr><td class="l">' + esc(monthLabel(g.from, true)) + '</td><td class="num">' + usd0.format(g.usd) + '</td>' +
-        '<td><button type="button" class="quiet" data-gdel="' + esc(g.from) + '" aria-label="Borrar la meta desde ' + esc(monthLabel(g.from, true)) + '">Borrar</button></td></tr>';
+        '<td>' + App.dom.delBtns(goalConfirm === g.from, ['data-gask', 'data-gdel', 'data-gcancel'], esc(g.from), 'Borrar la meta desde ' + esc(monthLabel(g.from, true))) + '</td></tr>';
     }).join('');
   }
 
@@ -115,10 +116,15 @@
       S.goals = State.cleanGoals(S.goals.filter(function (g) { return g.from !== m; }).concat([{ from: m, usd: v }]));
       $('g-usd').value = ''; App.state.save(); App.paintAll();
     });
+    // Borrar una meta (con confirmación)
     $('goal-body').addEventListener('click', function (e) {
-      var b = e.target.closest('button[data-gdel]'); if (!b) return;
-      var m = b.getAttribute('data-gdel');
-      S.goals = S.goals.filter(function (g) { return g.from !== m; }); App.state.save(); App.paintAll();
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-gask')) { goalConfirm = b.getAttribute('data-gask'); paint(); App.dom.refocus($('goal-body'), 'data-gdel', goalConfirm); }
+      else if (b.hasAttribute('data-gcancel')) { goalConfirm = null; paint(); App.dom.refocus($('goal-body'), 'data-gask', b.getAttribute('data-gcancel')); }
+      else if (b.hasAttribute('data-gdel')) {
+        var m = b.getAttribute('data-gdel'); goalConfirm = null;
+        S.goals = S.goals.filter(function (g) { return g.from !== m; }); App.state.save(); App.paintAll();
+      }
     });
   }
 

@@ -57,7 +57,62 @@
       (gain ? '<div class="mj-gain"><span class="k">' + esc(gain[0]) + '</span><span class="v num">≈ ' + esc(money(gain[1])) + '</span><span class="k">por mes</span></div>' : '') + '</li>';
   }
 
+  var dm = function (iso) { return Number(iso.slice(8)) + '/' + Number(iso.slice(5, 7)); };
+  var kpi = function (k, v, s, cls) {
+    return '<div class="stat"><span class="k">' + k + '</span><span class="v num' + (cls ? ' ' + cls : '') + '">' + v + '</span><span class="s">' + s + '</span></div>';
+  };
+
+  // "Este mes": lo gastado, un mes normal, lo que haría falta en la cuenta hasta el sueldo y lo que tenés.
+  function paintMonth() {
+    var T = App.mejoras.thisMonth();
+    $('mj-month').hidden = !T.ok;
+    if (!T.ok) return;
+    var prevRange = T.prev.length === 1 ? ml(T.prev[0].m) : ml(T.prev[T.prev.length - 1].m) + ' a ' + ml(T.prev[0].m);
+    var until = (T.estimated ? 'cerca del ' : 'el ') + dm(T.end);
+    $('mj-month-sub').textContent = 'Mes de ' + ml(T.m) + ', desde el ' + dm(T.from) + '. Vas por el día ' + T.day + '; el próximo sueldo llegaría ' + until +
+      ' (' + (T.left === 1 ? 'falta 1 día' : 'faltan ' + T.left + ' días') + ').';
+
+    var gap = T.have - T.need, gapMax = T.have - T.needMax, haveSub, haveCls;
+    if (gap < 0) { haveSub = 'Te faltan ≈ ' + money(-gap) + ' para un mes normal'; haveCls = 'loss'; }
+    else if (gapMax < 0) { haveSub = 'Alcanza para un mes normal (sobran ≈ ' + money(gap) + '); para ir con margen faltan ≈ ' + money(-gapMax); haveCls = ''; }
+    else { haveSub = 'Te sobran ≈ ' + money(gap) + ' (≈ ' + money(gapMax) + ' aun con margen)'; haveCls = 'gain'; }
+    $('mj-month-kpis').innerHTML = '<div class="stats">' +
+      kpi('Gastaste', money(T.spent), (T.pending > 0 ? 'Con ' + money(T.pending) + ' pendientes. ' : '') + 'A esta altura solías llevar ' + money(T.pace)) +
+      kpi('Un mes normal', money(T.normal), 'Promedio de ' + prevRange + (T.prev.length > 1 ? ' (' + T.prev.length + ' meses)' : '')) +
+      kpi('Lo ideal en tu cuenta', money(T.need), 'Para llegar al ' + dm(T.end) + ' gastando como siempre · con margen: ' + money(T.needMax)) +
+      kpi('Tenés', money(T.have), 'Balance líquido. ' + haveSub, T.have < 0 ? 'loss' : haveCls) + '</div>';
+
+    // Barra: lo gastado + lo que suele faltar, contra un mes normal.
+    var proj = T.spent + T.need, hi = Math.max(proj, T.normal, T.spent + T.needMax) || 1;
+    var w = function (v) { return (v / hi * 100).toFixed(2) + '%'; };
+    var vs = T.normal > 0 ? proj / T.normal - 1 : 0;
+    $('mj-month-bar').innerHTML =
+      '<div class="mm-track" role="img" aria-label="' + esc('Gastado ' + money(T.spent) + ', falta ≈ ' + money(T.need) + ', un mes normal ' + money(T.normal)) + '">' +
+        '<span class="mm-spent" style="width:' + w(T.spent) + '" title="' + esc('Gastado: ' + money(T.spent)) + '"></span>' +
+        '<span class="mm-need" style="width:' + w(T.need) + '" title="' + esc('Lo que suele faltar: ' + money(T.need)) + '"></span>' +
+        '<span class="mm-normal" style="left:' + w(T.normal) + '" title="' + esc('Un mes normal: ' + money(T.normal)) + '"></span>' +
+      '</div>' +
+      '<div class="mm-key"><span><i class="sw mm-spent"></i>Gastado</span><span><i class="sw mm-need"></i>Lo que suele faltar</span><span><i class="sw mm-normal"></i>Un mes normal</span></div>' +
+      '<p class="mm-proj">Si seguís como siempre, el mes cierra en ≈ <b class="num">' + esc(money(proj)) + '</b>' +
+        (T.normal > 0 ? ' <span class="' + (vs > 0.05 ? 'loss' : vs < -0.05 ? 'gain' : 'muted') + '">(' + esc(F.pct(vs)) + ' vs. un mes normal)</span>' : '') + '.</p>';
+
+    // De dónde sale lo ideal.
+    var items = ['<li><b>Día a día</b> · del día ' + T.day + ' al sueldo solías gastar ≈ ' + money(T.daily.avg) + ' en todo lo que no son pagos del mes' +
+      (T.left > 0 ? ' (≈ ' + money(T.usualPerDay) + ' por día)' : '') + '. En el mes que más, ' + money(T.daily.max) + '.</li>'];
+    T.bills.forEach(function (b) {
+      items.push('<li><b>' + esc(catLabel(b.k)) + '</b> · ' + (b.paid > 0 ? 'este mes ya cargaste ' + money(b.paid) : 'este mes todavía no cargaste nada') + '; en un mes normal, ' + money(b.avg) + '. ' +
+        (b.due > 0 ? 'Faltarían ≈ ' + money(b.due) + '.' : b.dueMax > 0 ? 'No debería faltar nada (con margen, ' + money(b.dueMax) + ').' : 'No debería faltar nada.') + '</li>');
+    });
+    items.push('<li><b>Por día</b> · con lo que tenés' + (T.billsDue > 0 ? ', después de apartar ' + money(T.billsDue) + ' de pagos que faltan,' : '') +
+      ' podés gastar ≈ <b class="num ' + (T.perDay < T.usualPerDay ? 'loss' : '') + '">' + money(T.perDay) + '</b> por día hasta el ' + dm(T.end) +
+      ' (solés gastar ≈ ' + money(T.usualPerDay) + ').</li>');
+    $('mj-month-list').innerHTML = items.join('');
+    $('mj-month-note').textContent = 'Se compara con los últimos ' + (T.prev.length === 1 ? 'mes cerrado' : T.prev.length + ' meses cerrados') +
+      ', en pesos de esos meses: con la inflación, lo que falta puede ser algo más. "Con margen" es como el mes que más se gastó. Las inversiones no se cuentan: si pensás invertir antes del sueldo, sumalo.';
+  }
+
   function paint() {
+    paintMonth();
     var A = App.mejoras.analyze();
     $('mj-empty').hidden = A.ok; $('mj-body').hidden = !A.ok;
     if (!A.ok) {

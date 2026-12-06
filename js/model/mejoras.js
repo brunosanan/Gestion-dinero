@@ -105,5 +105,60 @@
     };
   }
 
-  App.mejoras = { analyze: analyze, WINDOW: WINDOW, RECENT: RECENT };
+  /* ---------- Este mes: cuánto necesitás en la cuenta para llegar al próximo sueldo ----------
+     Se compara el mes en curso con los últimos 6 meses cerrados que tuvieron gastos, separando:
+     - Pagos del mes (tarjetas, alquiler, deudas): se pagan una o dos veces por mes, así que lo que
+       falta es su promedio mensual menos lo que ya cargaste este mes (si ya pagaste todo, no falta nada).
+       Solo cuentan si aparecen en alguno de los 2 últimos meses cerrados o ya este mes.
+     - Día a día (el resto): lo que en esos meses se gastó del mismo día del mes en adelante.
+     Lo cargado este mes, pendientes incluidos, ya está descontado del balance líquido. */
+  var PREV = 6, BILLS = { tarjetas: 1, casa: 1, deudas: 1 };
+  var dayDiff = function (a, b) { return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5); };
+  var addDays = function (iso, n) {
+    var d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  };
+
+  function thisMonth() {
+    var BM = M.byMonth(), today = App.format.todayIso(), cur = BM.byM[BM.current];
+    var prev = BM.months.filter(function (r) { return r.m < BM.current && r.gasto > 0 && r.to; }).slice(0, PREV);
+    if (!cur || !prev.length) return { ok: false };
+    var n = prev.length, day = dayDiff(cur.from, today) + 1; // día del mes (el del sueldo es el 1)
+    var avgOf = function (f) { return sumOf(prev, f) / n; };
+
+    // Hasta cuándo: el próximo sueldo, a la distancia de siempre (o el fin del mes de calendario).
+    var len = Math.round(avgOf(function (r) { return dayDiff(r.from, r.to) + 1; }));
+    var end = cur.to ? addDays(cur.to, 1) : addDays(cur.from, Math.max(len, day)); // primer día del mes siguiente
+    var left = Math.max(1, dayDiff(today, end));                   // días que faltan, contando hoy
+
+    var isBill = function (m) { return !!BILLS[m.cat]; };
+    var spent = cur.gasto, pending = sumOf(cur.gastos.filter(function (m) { return m.date > today; }), function (m) { return m.amount; });
+    // A esta altura del mes, cuánto se solía llevar gastado.
+    var pace = avgOf(function (r) { return sumOf(r.gastos.filter(function (m) { return dayDiff(r.from, m.date) < day; }), function (m) { return m.amount; }); });
+
+    // Día a día: lo que se gastaba del día de hoy en adelante, menos lo de ese tipo que ya cargaste para después de hoy.
+    var restOf = function (r) { return sumOf(r.gastos.filter(function (m) { return !isBill(m) && dayDiff(r.from, m.date) >= day; }), function (m) { return m.amount; }); };
+    var rests = prev.map(restOf);
+    var dailyAhead = sumOf(cur.gastos.filter(function (m) { return !isBill(m) && m.date > today; }), function (m) { return m.amount; });
+    var daily = { avg: Math.max(0, rests.reduce(function (a, v) { return a + v; }, 0) / n - dailyAhead), max: Math.max(0, Math.max.apply(null, rests) - dailyAhead) };
+
+    // Pagos del mes, categoría por categoría. Solo los vigentes: aparecen en alguno de los 2 últimos meses (una deuda saldada no cuenta).
+    var bills = Object.keys(BILLS).map(function (k) {
+      var vals = prev.map(function (r) { return r.cats[k] || 0; }), paid = cur.cats[k] || 0;
+      var avg = vals.reduce(function (a, v) { return a + v; }, 0) / n, max = Math.max.apply(null, vals);
+      return { k: k, avg: avg, max: max, paid: paid, due: Math.max(0, avg - paid), dueMax: Math.max(0, max - paid) };
+    }).filter(function (b) { return b.paid > 0 || prev.slice(0, 2).some(function (r) { return (r.cats[b.k] || 0) > 0; }); }).sort(function (a, b) { return b.avg - a.avg; });
+    var billsDue = sumOf(bills, function (b) { return b.due; }), billsDueMax = sumOf(bills, function (b) { return b.dueMax; });
+
+    var need = daily.avg + billsDue, needMax = daily.max + billsDueMax, have = M.balances().liquido;
+    return {
+      ok: true, m: cur.m, from: cur.from, end: end, estimated: !cur.to, day: day, left: left, prev: prev,
+      spent: spent, pending: pending, pace: pace, normal: avgOf(function (r) { return r.gasto; }),
+      daily: daily, bills: bills, billsDue: billsDue, need: need, needMax: needMax, have: have,
+      // Lo que podés gastar por día en el día a día, después de apartar los pagos que faltan.
+      perDay: Math.max(0, have - billsDue) / left, usualPerDay: daily.avg / left
+    };
+  }
+
+  App.mejoras = { analyze: analyze, thisMonth: thisMonth, WINDOW: WINDOW, RECENT: RECENT };
 })(window.App);

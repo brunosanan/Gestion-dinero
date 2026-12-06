@@ -9,7 +9,7 @@
     ingresos: { p: 'gi', noun: 'ingreso', nouns: 'ingresos', example: 'Sueldo Noviembre', auto: 'Las ventas', autoType: 'Rescate' },
     egresos: { p: 'ge', noun: 'egreso', nouns: 'egresos', example: 'Compra supermercado', auto: 'Las compras', autoType: 'Inversión' }
   };
-  // Estado de la pantalla de cada lista: la fila con "¿Seguro?" abierto y si el tipo o la categoría los eligió el usuario.
+  // Estado de la pantalla de cada lista: la fila con la confirmación de borrar abierta y si el tipo o la categoría los eligió el usuario.
   var ui = { ingresos: { confirmId: null, typeTouched: false, catTouched: false }, egresos: { confirmId: null, typeTouched: false, catTouched: false } };
   // Solo Egresos tiene categorías (las de los gastos).
   var hasCats = function (kind) { return kind === 'egresos'; };
@@ -230,9 +230,7 @@
     var k = KINDS[kind], st = ui[kind], t = D.typeOf(kind, m.type), id = esc(m.id), hide = F.isHidden();
     // Lo que viene de Inversiones se cambia o se borra allá.
     var act = m.auto ? '<button type="button" class="quiet" data-ginv="' + esc(m.auto) + '" title="Se cambia o se borra en Inversiones">Ver en Inversiones</button>'
-      : st.confirmId === m.id
-      ? '<button type="button" class="quiet danger" data-gdel="' + id + '">¿Seguro? Borrar</button><button type="button" class="quiet" data-gcancel="1">Cancelar</button>'
-      : '<button type="button" class="quiet" data-gask="' + id + '" aria-label="Borrar ' + esc(k.noun + ' ' + m.desc) + '">Borrar</button>';
+      : App.dom.delBtns(st.confirmId === m.id, ['data-gask', 'data-gdel', 'data-gcancel'], id, 'Borrar ' + esc(k.noun + ' ' + m.desc));
     return '<tr><td class="num">' + esc(dateAr(m.date)) + (sub ? '<span class="sub">' + esc(sub) + '</span>' : '') + '</td>' +
       '<td class="l"><span class="tag ' + (TAG[m.type] || '') + '">' + esc(t.label) + '</span>' +
         (m.cat && D.catOf(m.cat) ? '<span class="sub">' + esc(D.catOf(m.cat).label) + '</span>' : '') + '</td>' +
@@ -326,8 +324,8 @@
         App.views.tabs.inversiones.setTab(b.getAttribute('data-ginv') === 'crypto' ? 'crypto' : 'cedears');
         window.scrollTo(0, 0);
       }
-      else if (b.hasAttribute('data-gask')) { st.confirmId = b.getAttribute('data-gask'); paintList(kind); }
-      else if (b.hasAttribute('data-gcancel')) { st.confirmId = null; paintList(kind); }
+      else if (b.hasAttribute('data-gask')) { st.confirmId = b.getAttribute('data-gask'); paintList(kind); App.dom.refocus(body, 'data-gdel', st.confirmId); }
+      else if (b.hasAttribute('data-gcancel')) { st.confirmId = null; paintList(kind); App.dom.refocus(body, 'data-gask', b.getAttribute('data-gcancel')); }
       else if (b.hasAttribute('data-gdel')) {
         var id = b.getAttribute('data-gdel');
         G[kind] = G[kind].filter(function (m) { return m.id !== id; });

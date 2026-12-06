@@ -87,9 +87,7 @@
         var o = e.o, id = esc(o.id);
         date = o.date; type = o.type; via = 'Directo'; ars = o.ars; rate = Q.opRate(o, ref); usd = rate > 0 ? o.ars / rate : null;
         units = o.qty; unitName = 'por BTC'; qtyCell = btcH(o.qty) + ' BTC';
-        act = confirmId === o.id
-          ? '<button type="button" class="quiet danger" data-cdel="' + id + '">¿Seguro? Borrar</button><button type="button" class="quiet" data-ccancel="1">Cancelar</button>'
-          : '<button type="button" class="quiet" data-cask="' + id + '" aria-label="Borrar operación de BTC del ' + esc(dateAr(o.date)) + '">Borrar</button>';
+        act = App.dom.delBtns(confirmId === o.id, ['data-cask', 'data-cdel', 'data-ccancel'], id, 'Borrar operación de BTC del ' + esc(dateAr(o.date)));
       } else {
         // IBIT: cantidad y precio del CEDEAR; el precio de BTC de ese día queda como referencia.
         var r = e.r;
@@ -211,8 +209,8 @@
     // Borrar operación de BTC directo (con confirmación)
     $('c-tx-body').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
-      if (b.hasAttribute('data-cask')) { confirmId = b.getAttribute('data-cask'); paintTx(); }
-      else if (b.hasAttribute('data-ccancel')) { confirmId = null; paintTx(); }
+      if (b.hasAttribute('data-cask')) { confirmId = b.getAttribute('data-cask'); paintTx(); App.dom.refocus($('c-tx-body'), 'data-cdel', confirmId); }
+      else if (b.hasAttribute('data-ccancel')) { confirmId = null; paintTx(); App.dom.refocus($('c-tx-body'), 'data-cask', b.getAttribute('data-ccancel')); }
       else if (b.hasAttribute('data-cdel')) {
         var id = b.getAttribute('data-cdel'), next = S.crypto.filter(function (o) { return o.id !== id; });
         confirmId = null;

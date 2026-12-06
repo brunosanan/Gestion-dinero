@@ -5,7 +5,7 @@
   var signed = F.signed, pct = F.pct, plain = F.plain, cls = F.cls, qtyH = F.qtyH, dateAr = F.dateAr, todayIso = F.todayIso, parseNum = F.parseNum;
   var State = App.state, S = State.data, IBIT = State.IBIT, Q = App.quotes, H = App.history;
 
-  var confirmId = null; // operación con el "¿Seguro? Borrar" abierto
+  var confirmId = null; // operación con la confirmación de borrar abierta
 
   function paint() { paintSummary(); paintPositions(); paintTx(); paintChart(); updatePreview(); }
 
@@ -74,9 +74,7 @@
     $('tx-count').textContent = list.length ? list.length + (list.length === 1 ? ' operación' : ' operaciones') : '';
     $('tx-body').innerHTML = list.map(function (t) {
       var id = esc(t.id), unit = t.priceArs / t.ccl;
-      var act = confirmId === t.id
-        ? '<button type="button" class="quiet danger" data-del="' + id + '">¿Seguro? Borrar</button><button type="button" class="quiet" data-cancel="1">Cancelar</button>'
-        : '<button type="button" class="quiet" data-ask="' + id + '" aria-label="Borrar operación de ' + esc(t.ticker) + '">Borrar</button>';
+      var act = App.dom.delBtns(confirmId === t.id, ['data-ask', 'data-del', 'data-cancel'], id, 'Borrar operación de ' + esc(t.ticker));
       var btcThen = t.ticker === IBIT ? Q.btcAt(t.date) : null;
       return '<tr><td class="num">' + esc(dateAr(t.date)) + '</td>' +
         '<td class="l"><span class="tag ' + (t.type === 'sell' ? 'sell' : '') + '">' + (t.type === 'sell' ? 'Venta' : 'Compra') + '</span></td>' +
@@ -165,8 +163,8 @@
     // Borrar operación (con confirmación)
     $('tx-body').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
-      if (b.hasAttribute('data-ask')) { confirmId = b.getAttribute('data-ask'); paintTx(); }
-      else if (b.hasAttribute('data-cancel')) { confirmId = null; paintTx(); }
+      if (b.hasAttribute('data-ask')) { confirmId = b.getAttribute('data-ask'); paintTx(); App.dom.refocus($('tx-body'), 'data-del', confirmId); }
+      else if (b.hasAttribute('data-cancel')) { confirmId = null; paintTx(); App.dom.refocus($('tx-body'), 'data-ask', b.getAttribute('data-cancel')); }
       else if (b.hasAttribute('data-del')) {
         var id = b.getAttribute('data-del');
         var next = S.tx.filter(function (t) { return t.id !== id; });
