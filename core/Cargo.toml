@@ -1,0 +1,11 @@
+[package]
+name = "gestion-core"
+description = "Lógica de Gestión de dinero: datos, cálculos, base y APIs. Sin interfaz."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+name = "gestion_core"
+
+[dependencies]

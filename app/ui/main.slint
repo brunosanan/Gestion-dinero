@@ -1,0 +1,37 @@
+// Ventana principal. En F0 es solo un esqueleto para comprobar que todo compila y abre.
+
+import { VerticalBox } from "std-widgets.slint";
+
+export component VentanaPrincipal inherits Window {
+    title: "Gestión de dinero";
+    preferred-width: 1100px;
+    preferred-height: 720px;
+    min-width: 640px;
+    min-height: 420px;
+
+    // Datos que pone el código Rust (app/src/main.rs).
+    in property <string> version;
+    in property <string> ejemplo-monto;
+
+    VerticalBox {
+        alignment: center;
+
+        Text {
+            text: "Gestión de dinero";
+            font-size: 28px;
+            font-weight: 600;
+            horizontal-alignment: center;
+        }
+
+        Text {
+            text: "Versión " + root.version + " · esqueleto (F0)";
+            horizontal-alignment: center;
+            opacity: 0.7;
+        }
+
+        Text {
+            text: "Monto de prueba desde core/: " + root.ejemplo-monto;
+            horizontal-alignment: center;
+        }
+    }
+}

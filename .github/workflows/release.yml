@@ -1,0 +1,24 @@
+# Con un tag v1.2.3: tests y versión final.
+# Por ahora el exe queda como artefacto privado del workflow. En F6 se suma el instalador
+# de Velopack, y la publicación espera a que se decida dónde (P3).
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Tests
+        run: cargo test --workspace
+      - name: Compilar versión final
+        run: cargo build --release -p gestion-dinero
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GestionDinero-${{ github.ref_name }}
+          path: target/release/GestionDinero.exe

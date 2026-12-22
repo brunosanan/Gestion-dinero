@@ -1,0 +1,17 @@
+[package]
+name = "gestion-dinero"
+description = "Gestión de dinero: app de escritorio (interfaz Slint)."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "GestionDinero"
+path = "src/main.rs"
+
+[dependencies]
+gestion-core = { path = "../core" }
+slint = "1.19"
+
+[build-dependencies]
+slint-build = "1.19"

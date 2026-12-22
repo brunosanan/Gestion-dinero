@@ -1,0 +1,17 @@
+[workspace]
+resolver = "3"
+members = ["core", "app"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Versión final (cargo build --release): prioriza un exe chico.
+# Ver docs/PLAN.md §8 (decisión P11).
+[profile.release]
+opt-level = "s"     # optimizar por tamaño
+lto = true          # mirar todo el programa junto y descartar lo que no se usa
+codegen-units = 1   # compilar en una sola unidad: exe más chico, compilación más lenta
+strip = true        # sacar la información de depuración del exe
+panic = "abort"     # ante un error grave, cerrar sin desenrollar la pila

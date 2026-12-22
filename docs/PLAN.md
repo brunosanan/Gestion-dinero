@@ -1,0 +1,483 @@
+# Plan: Gestión de dinero como app de escritorio
+
+> **Revisión 7 (22/12/2026).** Todo decidido. F0 en curso.
+
+## 0. Punto de partida
+
+| | `cartera/` (repo `Gestion-dinero`) | `control-gastos/` (repo `control-gastos`) |
+|---|---|---|
+| Qué es | App web que se abre con doble clic en `index.html` | Backend Java 20 + Spring Boot + H2 en memoria |
+| Estado | En uso: Inversiones (CEDEARs, BTC, splits, aportes, plan) y Gastos (resumen, detalle, Mejoras, pendientes) | Esqueleto: alta de movimientos y auto-clasificación por palabra clave |
+| Datos | `cartera.json` (51 operaciones de CEDEARs y 17 de BTC), `gastos.json` (115 ingresos y 459 egresos, todos en pesos enteros) | Ninguno |
+| Destino | Se porta a Rust + Slint. La versión web se sigue usando hasta que la nueva la reemplace | Se archiva. Sus HU van a `docs/` |
+
+## 1. Decisiones
+
+| # | Tema | Decisión |
+|---|---|---|
+| P1 | Tecnología | **Rust nativo + Slint**. El rendimiento al usarla importa más que el costo de desarrollo |
+| P2 | Proyecto Maven | **Archivar**. Las HU pasan a `docs/`; el repo se archiva en GitHub, confirmándolo en ese momento |
+| P3 | Repo | **Privado** (`Gestion-dinero`). Dónde publicar los instaladores queda **postergado** |
+| P4 | Datos | **SQLite** dentro del programa. **Instalador** por usuario, no portable. Datos aparte del programa |
+| P4b | Montos | **Pesos como centavos enteros** (`$4.500,50` → `450050`). Cantidades y cotizaciones, decimales |
+| P4c | Desinstalar | **Se elige** entre conservar los datos o borrar todo. Si no se puede preguntar, se conservan |
+| P5 | Red | **Hilos comunes + `ureq`** (sin `tokio`). Los precios se piden **al abrir** (respetando la caché, como hoy) y con **F5 o "Actualizar precios"** |
+| P6 | Instancia y carpeta | **Una sola ventana a la vez**; datos en `%APPDATA%\GestionDinero\`; botón **"Abrir carpeta de datos"** |
+| P7 | Actualizaciones | **Velopack**. La app busca versiones nuevas y **pregunta** antes de bajar. Al aceptar: "Reiniciar ahora" o "Al cerrar". **Se pueden saltear versiones** |
+| P8 | Respaldos | **Solo los días con cambios**: los últimos 7 + 1 por mes durante 12 meses, más los últimos 5 previos a actualizar, importar o restaurar. Export **JSON y CSV**. Caché de precios aparte, sin backup |
+| P9 | Privacidad | **Sin PIN ni cifrado**, y no está previsto agregarlo. Se mantiene "Ocultar montos" |
+| P10 | Interfaz | **Look actual** por ahora (rediseño después). **Todos los atajos en la v1** (§7) |
+| P11 | Calidad | Tests golden con una **muestra sintética** que cubre todos los casos (+ test local opcional con datos reales, fuera de git). Perfil de release: `opt-level = "s"`, `lto`, `codegen-units = 1`, `strip` y `panic = "abort"`. **GitHub Actions desde ya**. Sin objetivos de RAM ni medición de renderers. **Sin firma de código**. Versiones `1.2.3` + `CHANGELOG.md` |
+| P12 | Plataformas | **Windows 10/11 de 64 bits**. Si la placa de video falla, se dibuja por software. Celular y otros sistemas: backlog |
+| P13 | Pasaje desde la web | La web se sigue usando mientras tanto. **Se importa solo desde los JSON**. Un precio cargado a mano **vence cuando la API trae uno nuevo** |
+
+## 2. Arquitectura
+
+```mermaid
+flowchart TB
+    subgraph EXE["GestionDinero.exe · un solo proceso"]
+        direction TB
+        subgraph APP["app/ · interfaz (Slint)"]
+            UI["Pantallas .slint<br/>Gastos · Inversiones · Configuración"]
+            GLUE["Rust de la app<br/>callbacks, atajos y modelos de las tablas"]
+            UI <--> GLUE
+        end
+        subgraph CORE["core/ · lógica (Rust puro, sin UI, con tests)"]
+            direction LR
+            DOM["dominio<br/>movimientos · operaciones · categorías"]
+            CALC["cálculos<br/>balances · meses de sueldo a sueldo<br/>Mejoras · TIR · plan de compra"]
+            REPO["repositorio<br/>SQLite + migraciones"]
+            MKT["mercado<br/>APIs de precios + caché"]
+            BK["respaldo<br/>backups · export · import"]
+        end
+        UPD["actualizador<br/>(Velopack)"]
+        WK["hilos de fondo<br/>(red)"]
+        GLUE --> DOM
+        GLUE --> CALC
+        GLUE --> REPO
+        GLUE --> BK
+        GLUE --> WK
+        WK --> MKT
+        WK --> UPD
+    end
+
+    REPO --> DB[("gestion.db")]
+    MKT --> CDB[("cache.db")]
+    BK --> BKF[("backups/")]
+    MKT --> EXT["data912 · ArgentinaDatos · DolarApi<br/>Binance · CoinGecko"]
+    UPD --> REL["Servidor de releases<br/>(a definir, P3)"]
+```
+
+- **`core/` no sabe que existe una ventana:** se testea sola y mañana la puede reusar una app de celular o un bot.
+- **La ventana nunca se congela:** la red va en hilos de fondo (`std::thread` + `ureq`), que le avisan a la
+  ventana con `slint::invoke_from_event_loop`.
+- HTTPS con `rustls`. Cada consulta tiene un límite de 10 segundos; si una fuente falla se prueba la siguiente,
+  como hoy (por ejemplo: Binance → espejo de Binance → CoinGecko).
+
+## 3. Dónde queda cada cosa en Windows
+
+```mermaid
+flowchart LR
+    subgraph PROG["%LOCALAPPDATA%\GestionDinero\  (el programa · lo maneja el instalador)"]
+        P1["current\GestionDinero.exe"]
+        P2["Update.exe  (Velopack)"]
+        P3["packages\  (descargas de actualizaciones)"]
+    end
+    subgraph DATA["%APPDATA%\GestionDinero\  (tus datos · el instalador no los toca)"]
+        D1[("gestion.db  · tus datos")]
+        D4[("cache.db  · precios bajados, sin backup")]
+        D2["backups\  diarios, mensuales y previos"]
+        D3["logs\  registro de errores"]
+    end
+    subgraph WIN["Windows"]
+        W1["Menú Inicio y escritorio: acceso directo"]
+        W2["Configuración → Aplicaciones instaladas<br/>(desinstalar)"]
+    end
+    PROG -. usa .-> DATA
+    WIN -. abre .-> PROG
+```
+
+## 4. Ciclo de vida: instalar, abrir, actualizar, desinstalar
+
+### Instalación
+
+```mermaid
+flowchart TD
+    A([Doble clic en GestionDinero-Setup.exe]) --> S["SmartScreen: 'Windows protegió su PC'<br/>→ Más información → Ejecutar de todas formas<br/>(el exe no está firmado)"]
+    S --> B["Se instala en %LOCALAPPDATA%<br/>sin pedir administrador"]
+    B --> C[Acceso en el menú Inicio y en el escritorio]
+    C --> D([Primera apertura → ver Arranque])
+```
+
+### Arranque
+
+```mermaid
+flowchart TD
+    A([Abrir la app]) --> V["Velopack: si se está instalando,<br/>actualizando o desinstalando, atiende eso y sale"]
+    V --> B{¿Ya hay otra<br/>ventana abierta?}
+    B -- sí --> B1[Traerla al frente y salir]
+    B -- no --> C{¿Existe gestion.db?}
+    C -- no --> D[Crear la base vacía con el esquema actual]
+    D --> E{"¿Importar los datos<br/>de la versión web?"}
+    E -- sí --> E1["Elegir cartera.json / gastos.json<br/>→ validar → importar → mostrar resumen"]
+    E -- no --> H
+    E1 --> H
+    C -- sí --> F{"¿De qué versión<br/>es la base?"}
+    F -- "más nueva que esta app" --> F0["Avisar: 'Estos datos son de una versión más nueva'<br/>y no abrirla (así no se rompe)"]
+    F -- anterior --> F1[Backup previo → aplicar las migraciones pendientes]
+    F -- igual --> H
+    F1 --> H[Mostrar la ventana con los datos<br/>y los últimos precios guardados]
+    H --> P["Hilo de fondo: actualizar los precios vencidos<br/>(en vivo 10 min · BTC 1 min · históricos 12 h)"]
+    P --> I{"¿Ya se buscaron<br/>actualizaciones hoy?"}
+    I -- no --> I1[Hilo de fondo: buscar una versión nueva]
+    I -- sí --> J([Listo])
+    I1 --> J
+```
+
+Al abrir se muestran enseguida los últimos precios guardados y en segundo plano se piden los que vencieron, como hoy.
+Con F5 o con "Actualizar precios" se piden todos, sin mirar la caché.
+
+### Actualización
+
+```mermaid
+sequenceDiagram
+    participant U as Usuario
+    participant App
+    participant H as Hilo de fondo
+    participant S as Servidor de releases
+    participant VP as Velopack
+    App->>H: buscar actualización (una vez por día, o desde Ayuda)
+    H->>S: ¿hay versión nueva?
+    alt hay versión nueva y no fue salteada
+        S-->>H: 1.3.0 + notas del CHANGELOG
+        H-->>App: aviso con las notas
+        App->>U: ¿Actualizar a la 1.3.0?
+        alt Actualizar
+            App->>H: bajar solo lo que cambió (delta)
+            H-->>App: lista
+            App->>U: ¿Reiniciar ahora o al cerrar?
+            U-->>App: elige
+            App->>VP: aplicar en ese momento
+            VP->>App: abre la versión nueva
+            App->>App: backup previo → migraciones (ver Arranque)
+        else Ahora no
+            App->>App: se vuelve a avisar mañana
+        else Saltear esta versión
+            App->>App: no se avisa más de la 1.3.0, sí de la siguiente
+        end
+    else está al día
+        S-->>H: sin novedades
+    end
+```
+
+### Desinstalación
+
+```mermaid
+flowchart TD
+    A(["Desinstalar<br/>(desde Aplicaciones instaladas o desde Configuración de la app)"]) --> B{¿Se le puede<br/>preguntar al usuario?}
+    B -- sí --> C{"¿Qué hacemos con tus datos?"}
+    C -- Conservar --> K[Se borra solo el programa]
+    C -- Borrar todo --> X["Se borran el programa<br/>y %APPDATA%\GestionDinero"]
+    B -- "no (desinstalación silenciosa)" --> K
+    K --> N["Si después se reinstala,<br/>la app encuentra los datos y los usa"]
+```
+
+> A verificar en F6: si Velopack deja mostrar la pregunta durante la desinstalación.
+> Si no lo permite, la pregunta va en **Configuración → Desinstalar…** de la app, que después lanza el desinstalador.
+
+## 5. Respaldos
+
+```mermaid
+flowchart TD
+    A([Vas a guardar un cambio]) --> B{"¿Es el primer cambio<br/>del día?"}
+    B -- no --> G[Guardar el cambio]
+    B -- sí --> C["Backup: copia de cómo estaba la base<br/>antes de este cambio<br/>backups/diario-AAAA-MM-DD.db"]
+    C --> D["Limpieza:<br/>• quedan los últimos 7 diarios<br/>• de los más viejos, queda el último de cada mes, durante 12 meses"]
+    D --> G
+    P([Actualizar · importar · restaurar]) --> P1["Backup previo<br/>backups/previo-AAAA-MM-DD-hhmm-motivo.db<br/>(quedan los últimos 5)"]
+```
+
+- Un día **sin cambios no genera backup**. Los "7 diarios" son los últimos 7 días en que tocaste algo.
+- Así, un error que descubrís hasta 7 días de uso después se puede deshacer restaurando.
+- La copia se hace con la API de backup de SQLite, que es segura aunque la base esté en uso.
+- La caché de precios (`cache.db`) no entra en los backups: se vuelve a bajar.
+- Exportar: **JSON** con el mismo formato que hoy (para no quedar atado a la app) y **CSV** para Excel.
+- Restaurar: desde Archivo → Restaurar, eligiendo un backup de la lista (fecha, tipo y tamaño).
+
+## 6. Flujos dentro de la app
+
+### Cargar un gasto
+
+```mermaid
+sequenceDiagram
+    participant U as Usuario
+    participant UI as Pantalla (Slint)
+    participant A as app/
+    participant C as core/
+    participant DB as gestion.db
+    U->>UI: Ctrl+E, escribe "7.500 + 11.200", "Super", Enter
+    UI->>A: callback guardar_egreso(...)
+    A->>C: interpretar la cuenta → 1870000 centavos
+    A->>C: validar (fecha, tipo, monto > 0, categoría)
+    C->>C: ¿primer cambio del día? → backup (§5)
+    C->>DB: INSERT en una transacción
+    DB-->>C: ok
+    C->>C: recalcular balances y meses
+    C-->>A: resultados
+    A-->>UI: actualizar tablas y totales
+```
+
+### Actualizar precios (al abrir, con F5 o con el botón)
+
+```mermaid
+sequenceDiagram
+    participant U as Usuario
+    participant UI as Pantalla
+    participant H as Hilos de fondo
+    participant API as APIs de precios
+    participant DB as cache.db
+    U->>UI: abre la app (solo lo vencido) · F5 / "Actualizar precios" (todo)
+    UI->>H: actualizar
+    UI->>UI: "Actualizando…" (la ventana sigue respondiendo)
+    par por cada fuente
+        H->>API: CEDEARs en vivo, CCL, BTC, dólar cripto, históricos
+        API-->>H: datos o error (10 s como máximo, después la fuente de respaldo)
+    end
+    H->>DB: guardar lo traído
+    H->>DB: borrar los valores a mano que la API ya reemplazó
+    H-->>UI: listo + lo que falló
+    UI->>UI: recalcular y redibujar Inversiones
+```
+
+**Valores a mano:** si una API no responde, se puede escribir el valor de hoy (precio de un CEDEAR, CCL, BTC,
+dólar cripto), que se muestra con la marca "a mano". **Vence solo** apenas la API trae un valor más nuevo.
+
+## 7. Atajos de teclado (todos en la v1)
+
+| Atajo | Qué hace |
+|---|---|
+| `Ctrl+1` / `Ctrl+2` | Ir a Inversiones / Gastos (el orden del menú lateral) |
+| `Ctrl+Tab` / `Ctrl+Shift+Tab` | Pestaña siguiente / anterior (siguen andando ←/→ sobre las pestañas) |
+| `Ctrl+I` | Nuevo ingreso: Gastos → Ingresos, con el cursor en el monto |
+| `Ctrl+E` | Nuevo egreso: Gastos → Egresos, con el cursor en el monto |
+| `Ctrl+N` | Nueva operación de CEDEAR o de BTC, según la pestaña |
+| `Enter` / `Esc` | Guardar el formulario / cancelar o cerrar la ventana emergente |
+| `Supr` | Borrar el movimiento seleccionado, con confirmación |
+| `Ctrl+Z` | Deshacer, sin límite de pasos dentro de la sesión (`Ctrl+Y` rehace) |
+| `Ctrl+F` | Buscar en la lista por descripción |
+| `Ctrl+H` | Ocultar o mostrar los montos |
+| `F5` | Actualizar precios |
+| `+` / `−` / `H` en un campo de fecha | Un día más / un día menos / hoy |
+| `F1` | Lista de atajos |
+
+## 8. Modelo de datos (SQLite)
+
+`gestion.db` (tus datos, con backup):
+
+```mermaid
+erDiagram
+    movimiento {
+        text id PK
+        text kind "ingreso | egreso"
+        text date "AAAA-MM-DD"
+        text type "sueldo, ganancia, otros, rescate, impuesto, gasto, inversion"
+        text descr
+        int  monto_cent "pesos en centavos"
+        text calc "cuenta original: 7.500 + 11.200"
+        text cat FK "solo egresos de tipo gasto"
+    }
+    categoria {
+        text k PK
+        text label
+        int  orden
+        int  activa
+    }
+    cedear_op {
+        text id PK
+        text date
+        text type "buy | sell"
+        text ticker
+        real qty
+        int  precio_ars_cent
+        real ccl
+    }
+    split {
+        text id PK
+        text ticker
+        text date
+        real factor
+    }
+    split_descartado {
+        text ticker PK
+        text date PK
+    }
+    cripto_op {
+        text id PK
+        text date
+        text type "buy | sell"
+        text asset "BTC"
+        real qty
+        int  ars_cent
+        real cripto
+        real ccl "puede ser NULL"
+    }
+    meta_aporte {
+        text desde PK "AAAA-MM"
+        real usd
+    }
+    objetivo {
+        text ticker PK
+        real pct
+        real compra_minima
+    }
+    config {
+        text clave PK "autoFrom, cryptoRef, btcVia, ocultar montos, tema, ventana, versión salteada..."
+        text valor
+    }
+    categoria ||--o{ movimiento : clasifica
+```
+
+`cache.db` (se puede borrar sin perder nada):
+
+```mermaid
+erDiagram
+    cache_mercado {
+        text clave PK "live, ccl, hist:SPY, btc..."
+        int  fetched_at
+        text json
+    }
+    precio_manual {
+        text clave PK "px:SPY, ccl, btc, cripto"
+        real valor
+        int  cargado_at
+    }
+```
+
+- **Montos en pesos como centavos enteros** (`*_cent`). Las cotizaciones (CCL, dólar cripto) y las cantidades quedan como decimales.
+- **Las categorías pasan a una tabla**, así se pueden agregar, renombrar o desactivar desde la app.
+  Los tipos (Sueldo, Gasto, Impuesto…) siguen en el código porque cambian reglas de cálculo.
+- Las migraciones van numeradas (`001_inicial.sql`, …), están dentro del exe y se aplican solas.
+  La versión del esquema se guarda en `PRAGMA user_version`. Una app más vieja que la base se niega a abrirla.
+
+**Deshacer:** cada cambio guarda cómo era el dato antes, en memoria y **sin límite** durante la sesión.
+Al cerrar la app el historial se vacía; para volver más atrás están los backups (§5).
+
+**Perfil de release:** `opt-level = "s"`, `lto = true`, `codegen-units = 1`, `strip = true`, `panic = "abort"`.
+Ante un error grave, antes de cerrarse la app escribe el detalle en `logs\` y muestra un aviso.
+
+## 9. Estructura del repo
+
+```
+Gestion-dinero/
+├── Cargo.toml                 workspace + perfil de release
+├── core/                      lógica, Rust puro (el lugar para aprender Rust, con tests)
+│   ├── src/
+│   │   ├── lib.rs
+│   │   ├── dinero.rs          tipo Pesos (centavos), formato es-AR, parser de cuentas
+│   │   ├── fechas.rs
+│   │   ├── gastos/            tipos, categorías, balances, meses, detalle, mejoras, este_mes
+│   │   ├── inversiones/       cedears, bitcoin, splits, total, aportes, plan, returns (TIR)
+│   │   ├── mercado/           fuentes, caché, cotizaciones, históricos, valores a mano
+│   │   ├── db/                conexión, migraciones, repositorios
+│   │   ├── importar.rs        cartera.json / gastos.json → SQLite
+│   │   └── respaldo.rs        backups, retención, export JSON/CSV, restaurar
+│   ├── migrations/001_inicial.sql
+│   └── tests/
+│       ├── muestra/           datos sintéticos que cubren todos los casos (en git)
+│       ├── golden/            resultados de la versión JS sobre esa muestra (en git)
+│       └── local/             test opcional con tus datos reales (fuera de git)
+├── app/
+│   ├── build.rs               compila los .slint
+│   ├── ui/
+│   │   ├── main.slint         ventana, menú lateral, encabezado
+│   │   ├── tema.slint         colores claro/oscuro, tipografía
+│   │   ├── componentes/       botón, campo de monto, campo de fecha, tabla, tarjeta, gráfico
+│   │   ├── gastos/            resumen, ingresos, egresos, detalle, mejoras
+│   │   └── inversiones/       total, cedears, bitcoin, splits, aportes, plan
+│   └── src/
+│       ├── main.rs            arranque, instancia única, Velopack
+│       ├── atajos.rs
+│       └── pantallas/         conecta cada pantalla .slint con core
+├── tools/golden/              script de Node que corre la versión JS y genera golden/
+├── web-legacy/                la app web actual, sin cambios hasta que se reemplace
+├── docs/                      este plan + HU del proyecto Maven
+├── .github/workflows/
+│   ├── ci.yml                 en cada push: cargo fmt, clippy y test
+│   └── release.yml            con un tag v1.2.3: tests + Setup.exe (por ahora como artefacto privado)
+├── CHANGELOG.md
+└── README.md
+```
+
+### De dónde sale cada parte
+
+| Hoy (JS) | Va a | Notas |
+|---|---|---|
+| `lib/calc.js`, `model/*.js` | `core/gastos`, `core/inversiones` | Port 1:1, con tests golden |
+| `lib/format.js` | `core/dinero.rs`, `core/fechas.rs` | Formato `$ 1.234,56` y fechas es-AR |
+| `data/market.js`, `quotes.js`, `history.js` | `core/mercado` | Las mismas fuentes y respaldos |
+| `data/state.js`, `data/gastos.js` | `core/db` + migración inicial | Las validaciones `clean…` pasan a la importación |
+| `data/folder.js`, `data/file.js`, `lib/storage.js` | Se borran | Los reemplaza SQLite |
+| `views/*.js` + `index.html` | `app/ui/**/*.slint` + `app/src/pantallas` | Mismo look |
+| `lib/chart.js` | `app/ui/componentes/grafico.slint` | Líneas y barras con `Path` |
+| `css/*.css` | `app/ui/tema.slint` | Colores claro/oscuro |
+
+### Muestra sintética para los tests
+
+Datos inventados, chicos y legibles, armados para pasar por **todos** los casos:
+
+- **Gastos:** movimientos antes del primer sueldo (meses de calendario); sueldos que abren meses, incluido uno cobrado
+  a principio del mes siguiente; todos los tipos de ingreso y egreso; los dos balances (líquido y reservado);
+  todas las categorías; montos cargados como cuenta; pendientes con fecha futura; comparación con el año anterior;
+  operaciones de Inversiones antes y después de `autoFrom`.
+- **Mejoras y Este mes:** una categoría que sube, una que mejora, gastos chicos que suman, un mes en rojo,
+  un gasto que llega de golpe, pagos de tarjeta, el mes en curso a mitad de camino.
+- **Inversiones:** compras y ventas de CEDEARs, un split, una sugerencia de split descartada, BTC medido con
+  dólar cripto y con CCL, IBIT, GLD, metas de aportes que cambian, objetivos y compras mínimas para el plan, TIR.
+- **Precios:** una caché fija guardada en el repo, así los tests no dependen de internet.
+
+## 10. Fases de desarrollo
+
+```mermaid
+flowchart LR
+    F0["F0 · Preparación<br/>Rust, workspace, CI,<br/>repo reorganizado"] --> F1
+    F1["F1 · Datos<br/>esquema SQLite,<br/>migraciones, importación"] --> F2
+    F2["F2 · Cálculos de Gastos<br/>muestra + golden + port"] --> F3
+    F3["F3 · Pantallas de Gastos<br/>★ primera versión usable"] --> F4
+    F4["F4 · Inversiones<br/>mercado, cálculos,<br/>pantallas, gráficos"] --> F5
+    F5["F5 · Respaldos<br/>backups, export,<br/>restaurar, configuración"] --> F6
+    F6["F6 · Instalador<br/>Velopack, actualizaciones,<br/>desinstalar"] --> F7
+    F7["F7 · Pulido<br/>atajos restantes, Acerca de,<br/>se jubila la web"]
+```
+
+| Fase | Resultado que se puede probar |
+|---|---|
+| F0 | `cargo run -p app` abre una ventana Slint vacía; CI en verde en GitHub; HU en `docs/`; Maven archivado |
+| F1 | Se crea `gestion.db` y se importan tus JSON; conteos y totales coinciden con la versión web |
+| F2 | Balances, meses de sueldo a sueldo, detalle, Mejoras y "Este mes" dan igual que en JS sobre la muestra y sobre tus datos |
+| F3 | **Ya podés usar Gastos en la app nueva:** cargar, editar, borrar, deshacer, buscar, pendientes, resumen, detalle, Mejoras |
+| F4 | Inversiones completo: precios con F5, valores a mano que vencen solos, CEDEARs, BTC, splits, total, aportes, plan |
+| F5 | Backups solo los días con cambios y con retención; export JSON/CSV; restaurar |
+| F6 | `Setup.exe` que instala, avisa y aplica actualizaciones (probadas desde una carpeta local) y pregunta por los datos al desinstalar |
+| F7 | Todos los atajos, Acerca de (con la mención de Slint), se deja de usar la web |
+
+Gastos va primero porque es lo que más usás, tiene la mayor parte de los datos y no depende de la red.
+
+**Ramas y carpetas durante el desarrollo:** la app nueva se hace en la rama `desktop`, abierta con
+`git worktree` en la carpeta `Gestion-dinero-desktop/`. La carpeta `cartera/` sigue en `main`, con la
+versión web intacta (misma ruta, misma carpeta de datos). En F7 se une `desktop` a `main`.
+
+**Crates previstos:** `slint`, `rusqlite` (con la opción `bundled`), `ureq`, `serde` + `serde_json`, `chrono`,
+`dirs`, `velopack`, `thiserror`/`anyhow`, `log`.
+
+## 11. Backlog (después de la v1)
+
+- **App de celular**, sincronizada con la de escritorio. Idea: usar como punto de encuentro una copia en el Drive personal.
+- Copiar los backups a OneDrive o Google Drive.
+- Auto-clasificación por reglas de palabra clave (del proyecto Maven), además de la sugerencia actual por descripción repetida.
+- Saldo inicial y conciliación: saldo teórico vs. saldo real (HU5).
+- Alertas de cierre y vencimiento de tarjetas (de "Idea suelta").
+- Bot de Telegram para cargar desde el celular.
+- Varias cuentas o billeteras (efectivo, banco, USD).
+- Rediseño visual.
+- Dónde publicar los instaladores y las actualizaciones (P3), y firma de código.
+- macOS y Linux.

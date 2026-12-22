@@ -1,6 +1,18 @@
-# Datos personales: la carpeta datos/ se versiona vacía, sus JSON no se suben.
-datos/*
-!datos/.gitkeep
+# Compilación de Rust
+/target/
+
+# Datos personales: nunca se suben.
+# - Los JSON de la versión web (la carpeta se versiona vacía).
+web-legacy/datos/*
+!web-legacy/datos/.gitkeep
+# - Datos reales para el test local opcional (ver docs/PLAN.md §9).
+core/tests/local/*
+!core/tests/local/README.md
+# - Por si alguna base queda dentro del repo.
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
 
 # Sistema y editores
 Thumbs.db
