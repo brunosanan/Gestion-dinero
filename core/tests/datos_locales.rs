@@ -46,7 +46,7 @@ fn importa_tus_datos_sin_descartar_nada() {
     let leer = reloj.elapsed();
     let b = balances(&movs);
     let r = Resumen::calcular(&movs, hoy());
-    let detalles = (0..r.meses.len()).map(|i| r.detalle(i, hoy())).count();
+    let detalles: Vec<_> = (0..r.meses.len()).map(|i| r.detalle(i, hoy())).collect();
     let _ = (analizar(&r), este_mes(&r, &b, hoy()), detalles);
     println!(
         "tiempos: leer la base {leer:?}, leer + todas las cuentas {:?}",
