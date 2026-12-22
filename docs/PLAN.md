@@ -1,6 +1,6 @@
 # Plan: Gestión de dinero como app de escritorio
 
-> **Revisión 7 (22/12/2026).** Todo decidido. F0 en curso.
+> **Revisión 8 (22/12/2026).** Todo decidido. F0 terminada; sigue F1.
 
 ## 0. Punto de partida
 
@@ -26,7 +26,7 @@
 | P7 | Actualizaciones | **Velopack**. La app busca versiones nuevas y **pregunta** antes de bajar. Al aceptar: "Reiniciar ahora" o "Al cerrar". **Se pueden saltear versiones** |
 | P8 | Respaldos | **Solo los días con cambios**: los últimos 7 + 1 por mes durante 12 meses, más los últimos 5 previos a actualizar, importar o restaurar. Export **JSON y CSV**. Caché de precios aparte, sin backup |
 | P9 | Privacidad | **Sin PIN ni cifrado**, y no está previsto agregarlo. Se mantiene "Ocultar montos" |
-| P10 | Interfaz | **Look actual** por ahora (rediseño después). **Todos los atajos en la v1** (§7) |
+| P10 | Interfaz | **Look actual** por ahora (rediseño después). **Todos los atajos en la v1** (§7). Se dibuja **por software** por defecto; la placa de video se activa desde Configuración |
 | P11 | Calidad | Tests golden con una **muestra sintética** que cubre todos los casos (+ test local opcional con datos reales, fuera de git). Perfil de release: `opt-level = "s"`, `lto`, `codegen-units = 1`, `strip` y `panic = "abort"`. **GitHub Actions desde ya**. Sin objetivos de RAM ni medición de renderers. **Sin firma de código**. Versiones `1.2.3` + `CHANGELOG.md` |
 | P12 | Plataformas | **Windows 10/11 de 64 bits**. Si la placa de video falla, se dibuja por software. Celular y otros sistemas: backlog |
 | P13 | Pasaje desde la web | La web se sigue usando mientras tanto. **Se importa solo desde los JSON**. Un precio cargado a mano **vence cuando la API trae uno nuevo** |
@@ -451,7 +451,7 @@ flowchart LR
 
 | Fase | Resultado que se puede probar |
 |---|---|
-| F0 | `cargo run -p app` abre una ventana Slint vacía; CI en verde en GitHub; HU en `docs/`; Maven archivado |
+| F0 ✅ | `cargo run -p gestion-dinero` abre una ventana Slint vacía; CI en verde en GitHub; HU en `docs/`; Maven archivado (lo hace el usuario) |
 | F1 | Se crea `gestion.db` y se importan tus JSON; conteos y totales coinciden con la versión web |
 | F2 | Balances, meses de sueldo a sueldo, detalle, Mejoras y "Este mes" dan igual que en JS sobre la muestra y sobre tus datos |
 | F3 | **Ya podés usar Gastos en la app nueva:** cargar, editar, borrar, deshacer, buscar, pendientes, resumen, detalle, Mejoras |
@@ -468,6 +468,14 @@ versión web intacta (misma ruta, misma carpeta de datos). En F7 se une `desktop
 
 **Crates previstos:** `slint`, `rusqlite` (con la opción `bundled`), `ureq`, `serde` + `serde_json`, `chrono`,
 `dirs`, `velopack`, `thiserror`/`anyhow`, `log`.
+
+### Mediciones de F0 (versión final, PC de desarrollo)
+
+| | Placa de video (femtovg) | **Software (elegido)** |
+|---|---|---|
+| RAM (working set) | 81–108 MB | **19 MB** |
+| Ventana visible | ~315 ms | ~350 ms |
+| Tamaño del exe | 7,7 MB | 7,7 MB |
 
 ## 11. Backlog (después de la v1)
 

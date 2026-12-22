@@ -12,6 +12,7 @@ export component VentanaPrincipal inherits Window {
     // Datos que pone el código Rust (app/src/main.rs).
     in property <string> version;
     in property <string> ejemplo-monto;
+    in property <string> dibujo;
 
     VerticalBox {
         alignment: center;
@@ -32,6 +33,12 @@ export component VentanaPrincipal inherits Window {
         Text {
             text: "Monto de prueba desde core/: " + root.ejemplo-monto;
             horizontal-alignment: center;
+        }
+
+        Text {
+            text: "Dibujando " + root.dibujo;
+            horizontal-alignment: center;
+            opacity: 0.7;
         }
     }
 }
