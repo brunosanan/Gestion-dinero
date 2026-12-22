@@ -1,44 +1,217 @@
-// Ventana principal. En F0 es solo un esqueleto para comprobar que todo compila y abre.
+// Ventana principal. En F1 muestra qué hay en la base y permite importar los JSON de la versión web.
+// Las pantallas de Gastos e Inversiones llegan en F3 y F4.
 
-import { VerticalBox } from "std-widgets.slint";
+import { Button, GroupBox, ListView, Palette, ScrollView, VerticalBox, HorizontalBox } from "std-widgets.slint";
+
+// Una línea de texto con un valor a la derecha (en los resúmenes) o un detalle debajo (en el diálogo).
+export struct Linea {
+    texto: string,
+    detalle: string,
+}
+
+// Lista de pares "texto ... valor".
+component Resumen inherits VerticalLayout {
+    in property <[Linea]> lineas;
+    spacing: 4px;
+    for l in root.lineas: HorizontalLayout {
+        spacing: 12px;
+        Text {
+            text: l.texto;
+            horizontal-stretch: 1;
+            font-weight: l.detalle == "" ? 600 : 400;
+        }
+        Text {
+            text: l.detalle;
+            horizontal-alignment: right;
+        }
+    }
+}
+
+// Ventana emergente: una pregunta (Cancelar / Reemplazar) o un aviso (Aceptar).
+component Dialogo inherits Rectangle {
+    in property <string> titulo;
+    in property <string> mensaje;
+    in property <[Linea]> lineas;
+    in property <bool> es-pregunta;
+    in property <string> texto-confirmar: "Aceptar";
+    callback confirmar();
+    callback cancelar();
+
+    background: #00000088;
+    // Bloquea los clics a lo que hay detrás.
+    TouchArea { }
+
+    Rectangle {
+        width: min(620px, root.width - 48px);
+        height: min(root.lineas.length > 0 ? 520px : 240px, root.height - 48px);
+        background: Palette.background;
+        border-radius: 8px;
+        drop-shadow-blur: 16px;
+        drop-shadow-color: #00000066;
+
+        VerticalBox {
+            Text {
+                text: root.titulo;
+                font-size: 18px;
+                font-weight: 600;
+            }
+            Text {
+                text: root.mensaje;
+                wrap: word-wrap;
+            }
+            if root.lineas.length > 0: ListView {
+                vertical-stretch: 1;
+                for l in root.lineas: VerticalLayout {
+                    padding-top: 4px;
+                    padding-bottom: 4px;
+                    Text {
+                        text: l.texto;
+                        wrap: word-wrap;
+                        font-weight: l.detalle == "" ? 600 : 400;
+                    }
+                    if l.detalle != "": Text {
+                        text: l.detalle;
+                        wrap: word-wrap;
+                        font-size: 11px;
+                        opacity: 0.7;
+                    }
+                }
+            }
+            if root.lineas.length == 0: Rectangle {
+                vertical-stretch: 1;
+            }
+            HorizontalLayout {
+                alignment: end;
+                spacing: 8px;
+                if root.es-pregunta: Button {
+                    text: "Cancelar";
+                    clicked => {
+                        root.cancelar();
+                    }
+                }
+                Button {
+                    text: root.texto-confirmar;
+                    primary: true;
+                    clicked => {
+                        root.confirmar();
+                    }
+                }
+            }
+        }
+    }
+}
 
 export component VentanaPrincipal inherits Window {
     title: "Gestión de dinero";
     preferred-width: 1100px;
     preferred-height: 720px;
-    min-width: 640px;
-    min-height: 420px;
+    min-width: 720px;
+    min-height: 480px;
 
     // Datos que pone el código Rust (app/src/main.rs).
     in property <string> version;
-    in property <string> ejemplo-monto;
     in property <string> dibujo;
+    in property <bool> base-ok;
+    in property <string> estado-base;
+    in property <[Linea]> resumen-gastos;
+    in property <[Linea]> resumen-inversiones;
+
+    in property <bool> dialogo-visible;
+    in property <string> dialogo-titulo;
+    in property <string> dialogo-mensaje;
+    in property <[Linea]> dialogo-lineas;
+    in property <bool> dialogo-pregunta;
+    in property <string> dialogo-confirmar: "Aceptar";
+
+    // 0 = Gastos, 1 = Inversiones.
+    callback importar(int);
+    callback dialogo-confirmado();
+    callback dialogo-cancelado();
 
     VerticalBox {
-        alignment: center;
-
-        Text {
-            text: "Gestión de dinero";
-            font-size: 28px;
-            font-weight: 600;
-            horizontal-alignment: center;
+        HorizontalLayout {
+            Text {
+                text: "Gestión de dinero";
+                font-size: 24px;
+                font-weight: 600;
+                horizontal-stretch: 1;
+            }
+            Text {
+                text: "Versión " + root.version + " · dibujando " + root.dibujo;
+                vertical-alignment: center;
+                opacity: 0.6;
+            }
         }
 
         Text {
-            text: "Versión " + root.version + " · esqueleto (F0)";
-            horizontal-alignment: center;
-            opacity: 0.7;
+            text: root.estado-base;
+            wrap: word-wrap;
+            color: root.base-ok ? Palette.foreground : #c62828;
+        }
+
+        ScrollView {
+            vertical-stretch: 1;
+            HorizontalBox {
+                alignment: start;
+                GroupBox {
+                    title: "Gastos";
+                    width: 460px;
+                    VerticalBox {
+                        alignment: start;
+                        Resumen {
+                            lineas: root.resumen-gastos;
+                        }
+                        Button {
+                            text: "Importar gastos.json…";
+                            enabled: root.base-ok;
+                            clicked => {
+                                root.importar(0);
+                            }
+                        }
+                    }
+                }
+
+                GroupBox {
+                    title: "Inversiones";
+                    width: 400px;
+                    VerticalBox {
+                        alignment: start;
+                        Resumen {
+                            lineas: root.resumen-inversiones;
+                        }
+                        Button {
+                            text: "Importar cartera.json…";
+                            enabled: root.base-ok;
+                            clicked => {
+                                root.importar(1);
+                            }
+                        }
+                    }
+                }
+            }
         }
 
         Text {
-            text: "Monto de prueba desde core/: " + root.ejemplo-monto;
-            horizontal-alignment: center;
+            text: "Compará estos números con los de la versión web. Cada importación reemplaza solo los datos de su módulo, y antes hace un backup.";
+            wrap: word-wrap;
+            font-size: 11px;
+            opacity: 0.6;
         }
+    }
 
-        Text {
-            text: "Dibujando " + root.dibujo;
-            horizontal-alignment: center;
-            opacity: 0.7;
+    if root.dialogo-visible: Dialogo {
+        width: root.width;
+        height: root.height;
+        titulo: root.dialogo-titulo;
+        mensaje: root.dialogo-mensaje;
+        lineas: root.dialogo-lineas;
+        es-pregunta: root.dialogo-pregunta;
+        texto-confirmar: root.dialogo-confirmar;
+        confirmar => {
+            root.dialogo-confirmado();
+        }
+        cancelar => {
+            root.dialogo-cancelado();
         }
     }
 }

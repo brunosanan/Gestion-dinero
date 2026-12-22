@@ -3,4 +3,11 @@
 //! Este crate no sabe que existe una ventana: la interfaz (`app/`) lo usa, y los tests
 //! lo prueban solo. Ver `docs/PLAN.md` §2 y §9.
 
+pub mod db;
 pub mod dinero;
+pub mod error;
+pub mod gastos;
+pub mod importar;
+pub mod respaldo;
+
+pub use error::{Error, Resultado};

@@ -1,6 +1,6 @@
 # Plan: Gestión de dinero como app de escritorio
 
-> **Revisión 8 (22/12/2026).** Todo decidido. F0 terminada; sigue F1.
+> **Revisión 9 (22/12/2026).** Todo decidido. F0 y F1 terminadas (F1 a la espera de que la pruebe el usuario).
 
 ## 0. Punto de partida
 
@@ -285,6 +285,7 @@ erDiagram
         int  monto_cent "pesos en centavos"
         text calc "cuenta original: 7.500 + 11.200"
         text cat FK "solo egresos de tipo gasto"
+        int  orden "orden de carga: desempata el mismo día"
     }
     categoria {
         text k PK
@@ -300,6 +301,7 @@ erDiagram
         real qty
         int  precio_ars_cent
         real ccl
+        int  orden
     }
     split {
         text id PK
@@ -320,6 +322,7 @@ erDiagram
         int  ars_cent
         real cripto
         real ccl "puede ser NULL"
+        int  orden
     }
     meta_aporte {
         text desde PK "AAAA-MM"
@@ -328,7 +331,10 @@ erDiagram
     objetivo {
         text ticker PK
         real pct
-        real compra_minima
+    }
+    compra_minima {
+        text ticker PK
+        real cantidad
     }
     config {
         text clave PK "autoFrom, cryptoRef, btcVia, ocultar montos, tema, ventana, versión salteada..."
@@ -358,6 +364,12 @@ erDiagram
   Los tipos (Sueldo, Gasto, Impuesto…) siguen en el código porque cambian reglas de cálculo.
 - Las migraciones van numeradas (`001_inicial.sql`, …), están dentro del exe y se aplican solas.
   La versión del esquema se guarda en `PRAGMA user_version`. Una app más vieja que la base se niega a abrirla.
+
+**Durante el desarrollo** la app compilada en modo desarrollo usa `%APPDATA%\GestionDinero-dev\`, así las pruebas no tocan los datos reales.
+
+**Importación (F1):** cada archivo (`gastos.json`, `cartera.json`) se importa por separado y reemplaza solo los datos de su módulo,
+con backup previo si había datos. Las filas que no pasan la validación de la web no se importan y se listan en un popup;
+si no hay ninguna, el popup dice "Importación exitosa".
 
 **Deshacer:** cada cambio guarda cómo era el dato antes, en memoria y **sin límite** durante la sesión.
 Al cerrar la app el historial se vacía; para volver más atrás están los backups (§5).
@@ -452,7 +464,7 @@ flowchart LR
 | Fase | Resultado que se puede probar |
 |---|---|
 | F0 ✅ | `cargo run -p gestion-dinero` abre una ventana Slint vacía; CI en verde en GitHub; HU en `docs/`; Maven archivado (lo hace el usuario) |
-| F1 | Se crea `gestion.db` y se importan tus JSON; conteos y totales coinciden con la versión web |
+| F1 ✅ | Se crea `gestion.db` y se importan tus JSON (cada módulo por separado, con backup previo y popup de resultado); conteos y balances coinciden con un cálculo independiente sobre tus datos (falta compararlos con la web) |
 | F2 | Balances, meses de sueldo a sueldo, detalle, Mejoras y "Este mes" dan igual que en JS sobre la muestra y sobre tus datos |
 | F3 | **Ya podés usar Gastos en la app nueva:** cargar, editar, borrar, deshacer, buscar, pendientes, resumen, detalle, Mejoras |
 | F4 | Inversiones completo: precios con F5, valores a mano que vencen solos, CEDEARs, BTC, splits, total, aportes, plan |

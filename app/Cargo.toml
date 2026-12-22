@@ -11,7 +11,11 @@ path = "src/main.rs"
 
 [dependencies]
 gestion-core = { path = "../core" }
-slint = "1.19"
+# raw-window-handle-06: para que el diálogo de archivos quede atado a la ventana (modal).
+slint = { version = "1.19", features = ["raw-window-handle-06"] }
+dirs = "7"
+# Diálogo nativo de Windows para elegir archivos.
+rfd = { version = "0.18", default-features = false }
 
 [build-dependencies]
 slint-build = "1.19"
