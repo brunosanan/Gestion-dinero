@@ -353,7 +353,7 @@ fn pintar_meses(ventana: &VentanaPrincipal, r: &Resumen, ocultar: bool) {
 /* ---------- Listas ---------- */
 
 /// Una fila de una lista. `sub`: texto debajo de la fecha (en los pendientes).
-fn fila(m: &Movimiento, sub: String, ocultar: bool) -> MovUi {
+pub fn fila(m: &Movimiento, sub: String, ocultar: bool) -> MovUi {
     MovUi {
         id: m.id.as_str().into(),
         fecha: fechas::fecha_ar(m.fecha).into(),

@@ -3,7 +3,7 @@
 
 import { ListView, ComboBox, LineEdit, CheckBox } from "std-widgets.slint";
 import { Tema } from "../tema.slint";
-import { Panel, EncabezadoPanel, Etiqueta } from "../componentes.slint";
+import { Panel, EncabezadoPanel, Etiqueta, Boton, BotonIcono, Iconos, Guia } from "../componentes.slint";
 
 // Un movimiento como se muestra.
 export struct MovUi {
@@ -41,7 +41,7 @@ global Columnas {
     out property <length> fecha: 92px;
     out property <length> tipo: 190px;
     out property <length> monto: 150px;
-    out property <length> acciones: 24px;
+    out property <length> acciones: 60px;
 }
 
 component Titulos inherits Rectangle {
@@ -96,10 +96,30 @@ component Titulos inherits Rectangle {
 }
 
 // Una fila (de alto fijo, así la lista puede tener miles sin consumir de más).
+// A la derecha, editar y borrar; lo que viene de Inversiones tiene "Ver en Inversiones".
 export component FilaMov inherits Rectangle {
     in property <MovUi> m;
+    in property <bool> elegida;
+    in property <bool> confirmando;
+    callback clic();
+    callback editar();
+    callback pedir-borrar();
+    callback borrar();
+    callback no-borrar();
+    callback inversiones();
     height: 52px;
-    background: ta.has-hover ? Tema.bg : transparent;
+    background: root.elegida ? Tema.accent-soft : ta.has-hover ? Tema.bg : transparent;
+    // Va primero, así los botones de la fila quedan encima y reciben sus clics.
+    ta := TouchArea {
+        clicked => {
+            root.clic();
+        }
+        double-clicked => {
+            if !root.m.auto {
+                root.editar();
+            }
+        }
+    }
     Rectangle {
         y: 0;
         height: 1px;
@@ -177,11 +197,196 @@ export component FilaMov inherits Rectangle {
                 overflow: elide;
             }
         }
-        Rectangle {
+        HorizontalLayout {
             width: Columnas.acciones;
+            alignment: end;
+            spacing: 4px;
+            if !root.m.auto: VerticalLayout {
+                alignment: center;
+                BotonIcono {
+                    icono: Iconos.lapiz;
+                    ayuda: "Editar (Enter)";
+                    clic => {
+                        root.editar();
+                    }
+                }
+            }
+            if !root.m.auto: VerticalLayout {
+                alignment: center;
+                BotonIcono {
+                    icono: Iconos.tacho;
+                    ayuda: "Borrar (Supr)";
+                    peligro: true;
+                    clic => {
+                        root.pedir-borrar();
+                    }
+                }
+            }
+            if root.m.auto: VerticalLayout {
+                alignment: center;
+                BotonIcono {
+                    icono: Iconos.flecha;
+                    ayuda: "Se cambia o se borra en Inversiones";
+                    clic => {
+                        root.inversiones();
+                    }
+                }
+            }
         }
     }
-    ta := TouchArea { }
+    // "¿Borrar? Sí / No", a la izquierda del monto (que se sigue viendo).
+    if root.confirmando: Rectangle {
+        x: parent.width - 18px - Columnas.acciones - 14px - Columnas.monto - 14px - self.width;
+        width: 250px;
+        height: parent.height - 2px;
+        y: 1px;
+        background: root.background == transparent ? Tema.surface : root.background;
+        HorizontalLayout {
+            alignment: end;
+            spacing: 8px;
+            Text {
+                text: "¿Borrar?";
+                vertical-alignment: center;
+                font-weight: 600;
+                color: Tema.loss;
+            }
+            VerticalLayout {
+                alignment: center;
+                Boton {
+                    texto: "Sí, borrar";
+                    primario: true;
+                    clic => {
+                        root.borrar();
+                    }
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                Boton {
+                    texto: "No";
+                    clic => {
+                        root.no-borrar();
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Las filas con selección: un clic o ↑/↓ eligen una; Enter la edita y Supr la borra (con
+// confirmación: Enter confirma y Esc cancela). Decisiones F3b-2 y F3b-3.
+component TablaMovs inherits FocusScope {
+    in property <[MovUi]> filas;
+    in-out property <int> elegido: -1;
+    in-out property <string> confirmar;
+    callback editar(string);
+    callback borrar(string);
+    callback inversiones();
+    callback solo-inversiones();
+
+    // Si cambian las filas (filtro, carga, borrado), la selección ya no apunta a la misma.
+    changed filas => {
+        self.elegido = -1;
+        self.confirmar = "";
+    }
+
+    // Desplaza la lista para que se vea la fila elegida.
+    function mostrar() {
+        if root.elegido * 52px < -lv.content-y {
+            lv.content-y = -root.elegido * 52px;
+        } else if (root.elegido + 1) * 52px > -lv.content-y + lv.visible-height {
+            lv.content-y = -((root.elegido + 1) * 52px - lv.visible-height);
+        }
+    }
+
+    function editar-o-avisar(i: int) {
+        if root.filas[i].auto {
+            root.solo-inversiones();
+        } else {
+            root.editar(root.filas[i].id);
+        }
+    }
+
+    key-pressed(e) => {
+        if root.filas.length == 0 {
+            return reject;
+        }
+        if root.confirmar != "" {
+            if e.text == Key.Return {
+                root.borrar(root.confirmar);
+                root.confirmar = "";
+                return accept;
+            }
+            if e.text == Key.Escape {
+                root.confirmar = "";
+                return accept;
+            }
+        }
+        if e.text == Key.DownArrow {
+            root.elegido = Math.min(root.elegido + 1, root.filas.length - 1);
+            root.confirmar = "";
+            root.mostrar();
+            return accept;
+        }
+        if e.text == Key.UpArrow {
+            root.elegido = Math.max(root.elegido - 1, 0);
+            root.confirmar = "";
+            root.mostrar();
+            return accept;
+        }
+        if root.elegido >= 0 && root.elegido < root.filas.length {
+            if e.text == Key.Return {
+                root.editar-o-avisar(root.elegido);
+                return accept;
+            }
+            if e.text == Key.Delete {
+                if root.filas[root.elegido].auto {
+                    root.solo-inversiones();
+                } else {
+                    root.confirmar = root.filas[root.elegido].id;
+                }
+                return accept;
+            }
+        }
+        reject
+    }
+
+    lv := ListView {
+        width: parent.width;
+        height: parent.height;
+        for m[i] in root.filas: FilaMov {
+            m: m;
+            elegida: i == root.elegido;
+            confirmando: root.confirmar == m.id;
+            clic => {
+                root.elegido = i;
+                if root.confirmar != m.id {
+                    root.confirmar = "";
+                }
+                root.focus();
+            }
+            editar => {
+                root.elegido = i;
+                root.editar(m.id);
+            }
+            pedir-borrar => {
+                root.elegido = i;
+                root.confirmar = m.id;
+                root.focus();
+            }
+            borrar => {
+                root.borrar(m.id);
+                root.confirmar = "";
+            }
+            no-borrar => {
+                root.confirmar = "";
+                root.focus();
+            }
+            inversiones => {
+                root.inversiones();
+            }
+        }
+    }
 }
 
 // Fila de total, con fondo gris (`tfoot`).
@@ -255,7 +460,14 @@ export component Lista inherits Panel {
     in-out property <int> cat;
     in-out property <string> buscar;
     in-out property <bool> aproximado;
+    // "+ Nuevo ingreso" / "+ Nuevo egreso".
+    in property <string> texto-nuevo;
     callback filtrar();
+    callback nuevo();
+    callback editar(string);
+    callback borrar(string);
+    callback inversiones();
+    callback solo-inversiones();
 
     public function enfocar-busqueda() {
         campo.focus();
@@ -265,6 +477,13 @@ export component Lista inherits Panel {
     EncabezadoPanel {
         titulo: root.titulo;
         nota: root.datos.cuenta;
+        Boton {
+            texto: root.texto-nuevo;
+            primario: true;
+            clic => {
+                root.nuevo();
+            }
+        }
     }
     // Los filtros se esconden (alto 0) si la lista está vacía, como en la web.
     // Dos renglones: los desplegables arriba y la búsqueda abajo (en uno solo no entran).
@@ -312,6 +531,8 @@ export component Lista inherits Panel {
                 // Esc borra la búsqueda.
                 FocusScope {
                     horizontal-stretch: 1;
+                    focus-on-click: false;
+                    focus-on-tab-navigation: false;
                     key-pressed(e) => {
                         if e.text == Key.Escape && root.buscar != "" {
                             root.buscar = "";
@@ -323,11 +544,15 @@ export component Lista inherits Panel {
                     campo := LineEdit {
                         width: parent.width;
                         height: parent.height;
-                        placeholder-text: "Buscar por descripción o monto (Ctrl+F)";
                         text <=> root.buscar;
                         edited => {
                             root.filtrar();
                         }
+                    }
+                    Guia {
+                        text: "Buscar por descripción o monto (Ctrl+F)";
+                        height: parent.height;
+                        vacio: root.buscar == "";
                     }
                 }
                 CheckBox {
@@ -361,10 +586,21 @@ export component Lista inherits Panel {
             color: Tema.muted;
         }
     }
-    if !root.datos.vacia && root.datos.filas.length > 0: ListView {
+    if !root.datos.vacia && root.datos.filas.length > 0: TablaMovs {
         vertical-stretch: 1;
-        for m in root.datos.filas: FilaMov {
-            m: m;
+        min-height: 52px;
+        filas: root.datos.filas;
+        editar(id) => {
+            root.editar(id);
+        }
+        borrar(id) => {
+            root.borrar(id);
+        }
+        inversiones => {
+            root.inversiones();
+        }
+        solo-inversiones => {
+            root.solo-inversiones();
         }
     }
     if !root.datos.vacia && root.datos.filas.length > 0: FilaTotal {
@@ -389,16 +625,22 @@ export component Pendientes inherits Panel {
     in property <string> cuenta;
     in property <[MovUi]> filas;
     in property <string> total;
+    callback editar(string);
+    callback borrar(string);
     EncabezadoPanel {
         titulo: "Pendientes";
         nota: root.cuenta;
     }
     Titulos { }
     // Hasta 3 filas a la vista; si hay más, se desplaza.
-    ListView {
+    TablaMovs {
         height: min(3, root.filas.length) * 52px;
-        for m in root.filas: FilaMov {
-            m: m;
+        filas: root.filas;
+        editar(id) => {
+            root.editar(id);
+        }
+        borrar(id) => {
+            root.borrar(id);
         }
     }
     FilaTotal {

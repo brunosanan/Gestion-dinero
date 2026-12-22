@@ -34,6 +34,12 @@ const CAMBIOS = [
     motivo: 'F2-1: "Este mes" también compara con los meses cerrados sin gastos',
     de: 'r.m < BM.current && r.gasto > 0 && r.to',
     a: 'r.m < BM.current && r.to'
+  },
+  {
+    archivo: 'model/gastos.js',
+    motivo: 'Sugerencias sin repetir: dos descripciones que solo cambian en tildes o espacios cuentan como una',
+    de: 'var k = m.desc.trim().toLowerCase();',
+    a: "var k = m.desc.trim().split(/\\s+/).join(' ').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');"
   }
 ];
 

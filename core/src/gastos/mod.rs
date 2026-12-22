@@ -14,15 +14,19 @@
 
 mod balances;
 mod busqueda;
+mod cambios;
 mod este_mes;
+mod formulario;
 mod mejoras;
 mod meses;
 mod movimientos;
 mod periodos;
 
 pub use balances::{Balances, TotalPorTipo, balances};
-pub use busqueda::{Busqueda, MARGEN_APROXIMADO};
+pub use busqueda::{Busqueda, MARGEN_APROXIMADO, plegar};
+pub use cambios::{Cambio, Fila, Historial, nuevo_id};
 pub use este_mes::{DiaADia, EsteMes, PAGOS, PREVIOS, Pago, este_mes};
+pub use formulario::{Borrador, LARGO_DESCRIPCION, Valido, pide_categoria, validar, vista_previa};
 pub use mejoras::{Analisis, CatAnalisis, Consejo, Mejora, Mejoras, RECIENTES, VENTANA, analizar};
 pub use meses::{CatDelMes, DetalleMes, FilaMes, Grafico, MESES_PROMEDIO, Resumen};
 pub use movimientos::{Descripcion, Movimiento, Movimientos, Origen};
@@ -76,29 +80,90 @@ pub struct Tipo {
     pub pozo: Pozo,
     /// Los cobros de este tipo empiezan un mes nuevo en el resumen (solo Sueldo).
     pub abre_mes: bool,
+    /// La ayuda que se muestra en el formulario al elegirlo.
+    pub ayuda: &'static str,
 }
 
-const fn tipo(k: &'static str, label: &'static str, pozo: Pozo, abre_mes: bool) -> Tipo {
+const fn tipo(
+    k: &'static str,
+    label: &'static str,
+    pozo: Pozo,
+    abre_mes: bool,
+    ayuda: &'static str,
+) -> Tipo {
     Tipo {
         k,
         label,
         pozo,
         abre_mes,
+        ayuda,
     }
 }
 
 pub const TIPOS_INGRESO: &[Tipo] = &[
-    tipo("sueldo", "Sueldo", Pozo::Liquido, true),
-    tipo("ganancia", "Ganancia de fondos", Pozo::Liquido, false),
-    tipo("otros", "Otros ingresos", Pozo::Liquido, false),
-    tipo("rescate", "Rescate", Pozo::Liquido, false),
-    tipo("impuesto", "Impuesto", Pozo::Reservado, false),
+    tipo(
+        "sueldo",
+        "Sueldo",
+        Pozo::Liquido,
+        true,
+        "Solo el sueldo del mes. Cada cobro empieza un mes nuevo en el resumen: el Sueldo Octubre \
+         cobrado el 3/11 abre noviembre. Suma al balance líquido.",
+    ),
+    tipo(
+        "ganancia",
+        "Ganancia de fondos",
+        Pozo::Liquido,
+        false,
+        "Lo que te dieron de ganancia los fondos. Suma al balance líquido.",
+    ),
+    tipo(
+        "otros",
+        "Otros ingresos",
+        Pozo::Liquido,
+        false,
+        "Aumentos, aguinaldo, regalos, cashback, préstamos... Suma al balance líquido, pero no \
+         empieza un mes nuevo.",
+    ),
+    tipo(
+        "rescate",
+        "Rescate",
+        Pozo::Liquido,
+        false,
+        "Plata que sacás de una inversión: suma al balance líquido. Las ventas que cargás en \
+         Inversiones aparecen solas; usalo para lo que no está ahí, como fondos comunes.",
+    ),
+    tipo(
+        "impuesto",
+        "Impuesto",
+        Pozo::Reservado,
+        false,
+        "Plata que apartás para pagar impuestos: suma al balance reservado, no al líquido.",
+    ),
 ];
 
 pub const TIPOS_EGRESO: &[Tipo] = &[
-    tipo("gasto", "Gasto", Pozo::Liquido, false),
-    tipo("inversion", "Inversión", Pozo::Liquido, false),
-    tipo("impuesto", "Impuesto", Pozo::Reservado, false),
+    tipo(
+        "gasto",
+        "Gasto",
+        Pozo::Liquido,
+        false,
+        "Resta del balance líquido y cuenta en los gastos del mes.",
+    ),
+    tipo(
+        "inversion",
+        "Inversión",
+        Pozo::Liquido,
+        false,
+        "Plata que pasás a una inversión: resta del balance líquido. Las compras que cargás en \
+         Inversiones aparecen solas; usalo para lo que no está ahí, como fondos comunes o dólares.",
+    ),
+    tipo(
+        "impuesto",
+        "Impuesto",
+        Pozo::Reservado,
+        false,
+        "Pago de impuestos (monotributo, IIBB...): resta del balance reservado.",
+    ),
 ];
 
 /// Una categoría de los gastos.

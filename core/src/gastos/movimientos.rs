@@ -8,7 +8,7 @@
 use chrono::NaiveDate;
 use rusqlite::params;
 
-use super::{Kind, Tipo, tipo_de};
+use super::{Kind, Tipo, plegar, tipo_de};
 use crate::db::Base;
 use crate::dinero::{self, Pesos};
 use crate::error::{Error, Resultado};
@@ -232,7 +232,8 @@ impl Movimientos {
     }
 
     /// Las descripciones ya usadas en una lista (solo las cargadas en Gastos), de la más reciente a
-    /// la más vieja, sin repetir (sin importar mayúsculas ni espacios de los costados).
+    /// la más vieja, sin repetir: dos que solo cambian en mayúsculas, tildes o espacios cuentan como
+    /// una, y queda la más reciente.
     pub fn descripciones(&self, kind: Kind, hoy: NaiveDate) -> Vec<Descripcion> {
         let mut vistas = std::collections::HashSet::new();
         let mut out = Vec::new();
@@ -241,7 +242,7 @@ impl Movimientos {
                 continue;
             }
             let descr = m.descr.trim();
-            let clave = descr.to_lowercase();
+            let clave = clave(descr);
             if clave.is_empty() || !vistas.insert(clave) {
                 continue;
             }
@@ -253,6 +254,63 @@ impl Movimientos {
         }
         out
     }
+}
+
+impl Movimientos {
+    /// Las descripciones ya usadas que contienen `texto` (sin importar mayúsculas ni tildes), para
+    /// sugerirlas mientras se escribe (decisión F3b-5): primero las que empiezan así y después las
+    /// demás, cada grupo de la más reciente a la más vieja, hasta `max`. Vacío si no hay texto, o si
+    /// lo escrito ya es la única que coincide.
+    pub fn sugerencias(
+        &self,
+        kind: Kind,
+        texto: &str,
+        hoy: NaiveDate,
+        max: usize,
+    ) -> Vec<Descripcion> {
+        let buscado = clave(texto);
+        if buscado.is_empty() {
+            return Vec::new();
+        }
+        let (mut empiezan, mut contienen) = (Vec::new(), Vec::new());
+        for d in self.descripciones(kind, hoy) {
+            let p = clave(&d.descr);
+            if p.starts_with(&buscado) {
+                empiezan.push(d);
+            } else if p.contains(&buscado) {
+                contienen.push(d);
+            }
+        }
+        empiezan.extend(contienen);
+        empiezan.truncate(max);
+        if empiezan.len() == 1 && clave(&empiezan[0].descr) == buscado {
+            empiezan.clear();
+        }
+        empiezan
+    }
+
+    /// La descripción ya usada igual a `texto` (sin importar mayúsculas, tildes ni espacios), para
+    /// proponer su tipo y su categoría, como el `change` de la web.
+    pub fn descripcion_igual(
+        &self,
+        kind: Kind,
+        texto: &str,
+        hoy: NaiveDate,
+    ) -> Option<Descripcion> {
+        let buscado = clave(texto);
+        if buscado.is_empty() {
+            return None;
+        }
+        self.descripciones(kind, hoy)
+            .into_iter()
+            .find(|d| clave(&d.descr) == buscado)
+    }
+}
+
+/// Para comparar descripciones: sin mayúsculas, sin tildes y con un solo espacio entre palabras
+/// ("Compra  Carnicería " → "compra carniceria").
+fn clave(descr: &str) -> String {
+    plegar(&descr.split_whitespace().collect::<Vec<_>>().join(" "))
 }
 
 /// Del más nuevo al más viejo; a igual fecha, el que estaba más atrás en la lista primero.

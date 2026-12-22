@@ -157,6 +157,94 @@ pub fn leer_numero(texto: &str) -> Option<f64> {
     s.parse::<f64>().ok().filter(|n| n.is_finite())
 }
 
+/// Un monto escrito como cuenta, como `parseSum()` de la web: `"7.500 + 11.200"`, `"69.000 * 4"`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Cuenta {
+    pub valor: f64,
+    /// La cuenta prolija (`"7.500 + 11.200"`, `"69.000 × 4"`), o vacío si era un solo número.
+    pub texto: String,
+}
+
+/// Lee un monto que puede ser una cuenta con `+`, `-` y `*` (o `×`); la multiplicación va primero.
+/// Puede empezar con `=` (como en la planilla) o con un signo. `None` si no se entiende.
+pub fn leer_cuenta(texto: &str) -> Option<Cuenta> {
+    // El "−" tipográfico es el que se guarda en las cuentas prolijas ("1.000 − 500"): al editar
+    // un movimiento vuelve al campo, así que se entiende como un "-" común.
+    let t = texto.trim().replace('−', "-");
+    let t = t.strip_prefix('=').unwrap_or(&t);
+    // Se parte en números y operadores, como `split(/([+\-*×])/)`.
+    let mut toks: Vec<String> = Vec::new();
+    let mut actual = String::new();
+    for c in t.chars() {
+        if matches!(c, '+' | '-' | '*' | '×') {
+            toks.push(actual.trim().to_string());
+            actual.clear();
+            toks.push(c.to_string());
+        } else {
+            actual.push(c);
+        }
+    }
+    toks.push(actual.trim().to_string());
+    toks.retain(|t| !t.is_empty());
+    if toks.is_empty() {
+        return None;
+    }
+    let es = |i: usize, ops: &[&str]| toks.get(i).is_some_and(|t| ops.contains(&t.as_str()));
+    let no_negativo = |i: usize| {
+        toks.get(i)
+            .and_then(|t| leer_numero(t))
+            .filter(|n| *n >= 0.0)
+    };
+    let (mut i, mut signo, mut total, mut ops) = (0, 1.0, 0.0, 0);
+    let mut partes = String::new();
+    if es(0, &["-", "+"]) {
+        signo = if toks[0] == "-" { -1.0 } else { 1.0 };
+        i = 1;
+        ops += 1;
+    }
+    while i < toks.len() {
+        let n = no_negativo(i)?;
+        i += 1;
+        let (mut prod, mut txt) = (n, numero(n, 2));
+        while es(i, &["*", "×"]) {
+            let f = no_negativo(i + 1)?;
+            prod *= f;
+            txt.push_str(&format!(" × {}", numero(f, 2)));
+            i += 2;
+            ops += 1;
+        }
+        total += signo * prod;
+        let antes = match (partes.is_empty(), signo < 0.0) {
+            (false, true) => " − ",
+            (false, false) => " + ",
+            (true, true) => "−",
+            (true, false) => "",
+        };
+        partes.push_str(antes);
+        partes.push_str(&txt);
+        if i < toks.len() {
+            if !es(i, &["+", "-"]) {
+                return None;
+            }
+            signo = if toks[i] == "-" { -1.0 } else { 1.0 };
+            i += 1;
+            ops += 1;
+            if i >= toks.len() {
+                return None;
+            }
+        }
+    }
+    Some(Cuenta {
+        valor: total,
+        texto: if ops > 0 { partes } else { String::new() },
+    })
+}
+
+/// Pesos con decimales a centavos, redondeando al centavo.
+pub fn a_centavos(pesos: f64) -> Pesos {
+    Pesos((pesos * 100.0).round() as i64)
+}
+
 /// `1.234` o `12.345.678`: grupos de 3 dígitos separados por puntos (no un decimal).
 fn es_miles_con_puntos(s: &str) -> bool {
     let mut grupos = s.split('.');
@@ -253,6 +341,33 @@ mod tests {
         assert_eq!(porcentaje(-0.0549), "−5,5%");
         assert_eq!(porcentaje(0.0), "0,0%");
         assert_eq!(porcentaje(12.5), "+1.250,0%");
+    }
+
+    #[test]
+    fn lee_cuentas_como_la_web() {
+        let c = |s: &str| leer_cuenta(s).map(|c| (c.valor, c.texto));
+        assert_eq!(
+            c("7.500 + 11.200"),
+            Some((18700.0, "7.500 + 11.200".into()))
+        );
+        assert_eq!(c("69.000 * 4"), Some((276000.0, "69.000 × 4".into())));
+        assert_eq!(
+            c("=1.000+2*3 - 500"),
+            Some((506.0, "1.000 + 2 × 3 − 500".into()))
+        );
+        assert_eq!(c("25.000"), Some((25000.0, String::new())));
+        assert_eq!(c("1.234,5"), Some((1234.5, String::new())));
+        assert_eq!(c("$ 1.000"), Some((1000.0, String::new())));
+        assert_eq!(c("-500 + 200"), Some((-300.0, "−500 + 200".into())));
+        assert_eq!(c("1.000 − 500"), Some((500.0, "1.000 − 500".into())));
+        assert_eq!(c("-"), Some((0.0, String::new())));
+        assert_eq!(c("7.500 +"), None);
+        assert_eq!(c("7.500 ++ 2"), None);
+        assert_eq!(c("abc"), None);
+        assert_eq!(c("3 * "), None);
+        assert_eq!(c(""), None);
+        assert_eq!(a_centavos(18700.004).centavos(), 1_870_000);
+        assert_eq!(a_centavos(1234.5).centavos(), 123_450);
     }
 
     #[test]

@@ -69,6 +69,17 @@ impl Mes {
         }
     }
 
+    /// Los 42 días de la grilla de un calendario (6 semanas de lunes a domingo) que muestra este
+    /// mes: empieza el lunes de la semana del día 1.
+    pub fn calendario(self) -> [NaiveDate; 42] {
+        let primero = self.primer_dia();
+        let lunes = dias(
+            primero,
+            -i64::from(primero.weekday().num_days_from_monday()),
+        );
+        std::array::from_fn(|i| dias(lunes, i as i64))
+    }
+
     /// Como `monthLabel()` de la web: `"dic 2025"` (largo) o `"dic 25"`.
     pub fn etiqueta(self, largo: bool) -> String {
         let nombre = MESES[self.mes as usize - 1];
@@ -175,5 +186,26 @@ impl Periodos {
             hasta: Some(hasta),
             de_sueldo: false,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn grilla_del_calendario() {
+        let f = |a, m, d| NaiveDate::from_ymd_opt(a, m, d).unwrap();
+        // El 1/12/2026 es martes: la grilla empieza el lunes 30/11.
+        let c = Mes {
+            anio: 2026,
+            mes: 12,
+        }
+        .calendario();
+        assert_eq!(c[0], f(2026, 11, 30));
+        assert_eq!(c[1], f(2026, 12, 1));
+        assert_eq!(c[41], f(2027, 1, 10));
+        // Si el 1 es lunes, la grilla empieza ese día.
+        assert_eq!(Mes { anio: 2026, mes: 6 }.calendario()[0], f(2026, 6, 1));
     }
 }

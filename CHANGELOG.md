@@ -19,6 +19,11 @@ y MAYOR cuando cambia mucho. Las notas de cada versión son las que muestra el a
   gráfico de gastos por mes y tabla de meses; listas de ingresos, egresos y pendientes con filtros de mes, tipo y
   categoría y búsqueda por descripción o monto (con "Aproximado ±15%"). Atajos Ctrl+1/2, Ctrl+Tab, Ctrl+F y Ctrl+H.
   Sigue el tema claro u oscuro de Windows, recuerda "Ocultar montos" y rehace las cuentas cuando cambia el día.
+- Cargar, editar y borrar en Gastos (F3b): ventana de carga con "+ Nuevo ingreso/egreso", Ctrl+I o Ctrl+E,
+  que junta varios movimientos en "Para cargar" y los guarda juntos con "Cargar" (Ctrl+Enter). Monto con cuentas
+  ("7.500 + 11.200"), fecha dd/mm/aaaa con +/−/H y calendario, sugerencias de descripciones ya usadas que
+  proponen tipo y categoría. Lápiz o doble clic para editar; tacho o Supr para borrar, con confirmación en la fila.
+  Las filas se eligen con clic o ↑/↓. Ctrl+Z / Ctrl+Y deshacen y rehacen sin límite mientras la app está abierta.
 
 ### Cambiado
 - La versión web pasa a `web-legacy/` y se sigue usando hasta que la app nueva la reemplace.

@@ -49,7 +49,7 @@ impl Busqueda {
 }
 
 /// En minúsculas y sin tildes, para comparar: "Café Ñandú" → "cafe nandu".
-fn plegar(s: &str) -> String {
+pub fn plegar(s: &str) -> String {
     s.chars()
         .flat_map(char::to_lowercase)
         .map(|c| match c {

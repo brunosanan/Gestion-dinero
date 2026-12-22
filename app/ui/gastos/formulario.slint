@@ -1,0 +1,601 @@
+// Ventana emergente para cargar o editar ingresos y egresos (decisiones F3-1 y F3b-1).
+//
+// Cargar: se completa, se toca ✓ (o Enter) y el movimiento pasa a la lista "Para cargar" de abajo;
+// así se pueden preparar varios seguidos. "Cargar" los guarda todos juntos y cierra.
+// Editar: la misma ventana, sin la lista, con "Guardar".
+//
+// Los datos y los callbacks están en el global `Form`, que maneja Rust (app/src/form_ui.rs).
+
+import { ComboBox, LineEdit, ListView } from "std-widgets.slint";
+import { Tema } from "../tema.slint";
+import { Boton, BotonIcono, Iconos, Etiqueta, Guia } from "../componentes.slint";
+import { MovUi } from "lista.slint";
+
+// Un día del calendario.
+export struct DiaCal {
+    n: int,
+    // AAAA-MM-DD
+    iso: string,
+    // Del mes anterior o del siguiente (se ve más claro).
+    fuera: bool,
+    hoy: bool,
+    elegido: bool,
+}
+
+export global Form {
+    in-out property <bool> abierto;
+    in property <string> titulo;
+    in property <bool> editar;
+    in property <[string]> tipos;
+    in-out property <int> tipo;
+    in property <bool> pide-cat;
+    in property <[string]> cats;
+    in-out property <int> cat;
+    in-out property <string> fecha;
+    in-out property <string> descr;
+    in-out property <string> monto;
+    in property <string> ayuda;
+    in property <string> vista;
+    in property <bool> vista-error;
+    in property <string> error;
+    in-out property <[string]> sugerencias;
+    in-out property <int> sugerencia: -1;
+    in property <[MovUi]> cargados;
+    in property <string> cargados-total;
+    in property <string> boton-final;
+    // En qué campo estaba el cursor (1 fecha, 3 descripción, 4 monto): al volver a abrir, va ahí.
+    in-out property <int> campo: 3;
+    in-out property <bool> cal-abierto;
+    in property <string> cal-titulo;
+    in property <[DiaCal]> cal-dias;
+
+    callback tipo-cambiado();
+    callback cat-cambiada();
+    callback descr-editada();
+    callback monto-editado();
+    callback elegir-sugerencia(int);
+    callback agregar();
+    callback quitar(int);
+    callback terminar();
+    callback cancelar();
+    // +1 / -1 día, 0 = hoy.
+    callback mover-fecha(int);
+    callback cal-abrir();
+    callback cal-mover(int);
+    callback cal-elegir(string);
+}
+
+// Un campo con su nombre arriba.
+component Campo inherits VerticalLayout {
+    in property <string> nombre;
+    spacing: 4px;
+    Text {
+        text: root.nombre;
+        font-size: 12.5px;
+        color: Tema.muted;
+    }
+    @children
+}
+
+component Calendario inherits Rectangle {
+    property <length> celda: 36px;
+    width: self.celda * 7 + 16px;
+    height: lay.preferred-height;
+    background: Tema.surface;
+    border-color: Tema.line;
+    border-width: 1px;
+    border-radius: 8px;
+    drop-shadow-blur: 12px;
+    drop-shadow-color: #00000055;
+    // Que los clics no pasen a lo de atrás.
+    TouchArea { }
+    lay := VerticalLayout {
+        padding: 8px;
+        spacing: 2px;
+        HorizontalLayout {
+            BotonIcono {
+                icono: Iconos.izquierda;
+                clic => {
+                    Form.cal-mover(-1);
+                }
+            }
+            Text {
+                text: Form.cal-titulo;
+                horizontal-stretch: 1;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                font-weight: 600;
+                color: Tema.ink;
+            }
+            BotonIcono {
+                icono: Iconos.derecha;
+                clic => {
+                    Form.cal-mover(1);
+                }
+            }
+        }
+        HorizontalLayout {
+            for d in ["lu", "ma", "mi", "ju", "vi", "sá", "do"]: Text {
+                text: d;
+                width: root.celda;
+                height: 24px;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                font-size: 11.5px;
+                color: Tema.muted;
+            }
+        }
+        for semana in [0, 1, 2, 3, 4, 5]: HorizontalLayout {
+            for columna in [0, 1, 2, 3, 4, 5, 6]: Rectangle {
+                property <DiaCal> d: Form.cal-dias[semana * 7 + columna];
+                width: root.celda;
+                height: 30px;
+                border-radius: 6px;
+                border-width: self.d.hoy ? 1px : 0px;
+                border-color: Tema.accent;
+                background: self.d.elegido ? Tema.accent : ta.has-hover ? Tema.accent-soft : transparent;
+                Text {
+                    text: parent.d.n;
+                    font-family: Tema.letra-num;
+                    font-size: 13px;
+                    color: parent.d.elegido ? Tema.on-accent : parent.d.fuera ? Tema.muted : Tema.ink;
+                }
+                ta := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => {
+                        Form.cal-elegir(parent.d.iso);
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Una fila de "Para cargar".
+component FilaCargado inherits Rectangle {
+    in property <MovUi> m;
+    callback quitar();
+    height: 40px;
+    Rectangle {
+        y: 0;
+        height: 1px;
+        background: Tema.line;
+    }
+    HorizontalLayout {
+        spacing: 12px;
+        Text {
+            text: root.m.fecha;
+            width: 84px;
+            vertical-alignment: center;
+            font-family: Tema.letra-num;
+            font-size: 13px;
+            color: Tema.ink;
+        }
+        VerticalLayout {
+            width: 120px;
+            alignment: center;
+            HorizontalLayout {
+                alignment: start;
+                Etiqueta {
+                    texto: root.m.tipo;
+                    tono: root.m.tono;
+                }
+            }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            Text {
+                text: root.m.descr;
+                font-size: 13px;
+                color: Tema.ink;
+                overflow: elide;
+            }
+            if root.m.cat != "": Text {
+                text: root.m.cat;
+                font-size: 11.5px;
+                color: Tema.muted;
+                overflow: elide;
+            }
+        }
+        Text {
+            text: root.m.monto;
+            vertical-alignment: center;
+            horizontal-alignment: right;
+            font-family: Tema.letra-num;
+            font-size: 13px;
+            color: Tema.ink;
+        }
+        VerticalLayout {
+            alignment: center;
+            BotonIcono {
+                icono: Iconos.cruz;
+                ayuda: "Sacar de la lista";
+                peligro: true;
+                clic => {
+                    root.quitar();
+                }
+            }
+        }
+    }
+}
+
+export component VentanaFormulario inherits Rectangle {
+    // Hay otra ventana emergente encima (por ejemplo, "¿Descartar?"): no toma teclas.
+    in property <bool> bloqueado;
+    background: #00000088;
+
+    function enfocar() {
+        if Form.campo == 1 {
+            fecha.focus();
+        } else if Form.campo == 4 {
+            monto.focus();
+        } else {
+            descr.focus();
+        }
+    }
+    init => {
+        root.enfocar();
+    }
+    // Rust cambia Form.campo para mover el cursor (por ejemplo, después de agregar).
+    property <int> campo: Form.campo;
+    changed campo => {
+        root.enfocar();
+    }
+    changed bloqueado => {
+        if !self.bloqueado {
+            root.enfocar();
+        }
+    }
+
+    // Bloquea los clics a lo que hay detrás.
+    TouchArea { }
+
+    // Esc cierra el calendario o las sugerencias, y si no hay nada abierto, cancela.
+    // Ctrl+Enter es "Cargar" (o "Guardar").
+    FocusScope {
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+        capture-key-pressed(e) => {
+            if root.bloqueado {
+                return reject;
+            }
+            if e.text == Key.Escape {
+                if Form.cal-abierto {
+                    Form.cal-abierto = false;
+                } else if Form.sugerencias.length > 0 {
+                    Form.sugerencias = [];
+                    Form.sugerencia = -1;
+                } else {
+                    Form.cancelar();
+                }
+                return accept;
+            }
+            if e.text == Key.Return && e.modifiers.control {
+                Form.terminar();
+                return accept;
+            }
+            reject
+        }
+
+        tarjeta := Rectangle {
+            // Anclada arriba (y no centrada), así no salta cuando crece "Para cargar".
+            width: min(700px, root.width - 48px);
+            y: max(24px, (root.height - 700px) / 2);
+            height: min(lay.preferred-height, root.height - self.y - 24px);
+            x: (root.width - self.width) / 2;
+            background: Tema.surface;
+            border-radius: 10px;
+            drop-shadow-blur: 16px;
+            drop-shadow-color: #00000066;
+
+            lay := VerticalLayout {
+                padding: 20px;
+                spacing: 12px;
+                HorizontalLayout {
+                    Text {
+                        text: Form.titulo;
+                        font-size: 18px;
+                        font-weight: 600;
+                        color: Tema.ink;
+                        horizontal-stretch: 1;
+                    }
+                    BotonIcono {
+                        icono: Iconos.cruz;
+                        ayuda: "Cerrar (Esc)";
+                        clic => {
+                            Form.cancelar();
+                        }
+                    }
+                }
+
+                fila1 := HorizontalLayout {
+                    spacing: 12px;
+                    Campo {
+                        nombre: "Tipo";
+                        ComboBox {
+                            width: 190px;
+                            model: Form.tipos;
+                            current-index <=> Form.tipo;
+                            selected => {
+                                Form.tipo-cambiado();
+                            }
+                        }
+                    }
+                    campo-fecha := Campo {
+                        nombre: "Fecha (+ / − / H)";
+                        HorizontalLayout {
+                            spacing: 4px;
+                            // + y − cambian un día; H vuelve a hoy.
+                            FocusScope {
+                                width: 130px;
+                                min-height: 32px;
+                                focus-on-click: false;
+                                focus-on-tab-navigation: false;
+                                capture-key-pressed(e) => {
+                                    if e.text == "+" {
+                                        Form.mover-fecha(1);
+                                        return accept;
+                                    }
+                                    if e.text == "-" {
+                                        Form.mover-fecha(-1);
+                                        return accept;
+                                    }
+                                    if e.text == "h" || e.text == "H" {
+                                        Form.mover-fecha(0);
+                                        return accept;
+                                    }
+                                    reject
+                                }
+                                fecha := LineEdit {
+                                    width: parent.width;
+                                    height: parent.height;
+                                    placeholder-text: "dd/mm/aaaa";
+                                    text <=> Form.fecha;
+                                    accepted => {
+                                        Form.agregar();
+                                    }
+                                    changed has-focus => {
+                                        if self.has-focus {
+                                            Form.campo = 1;
+                                        }
+                                    }
+                                }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                BotonIcono {
+                                    icono: Iconos.calendario;
+                                    ayuda: "Calendario";
+                                    clic => {
+                                        Form.cal-abrir();
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if Form.pide-cat: Campo {
+                        nombre: "Categoría";
+                        horizontal-stretch: 1;
+                        ComboBox {
+                            model: Form.cats;
+                            current-index <=> Form.cat;
+                            selected => {
+                                Form.cat-cambiada();
+                            }
+                        }
+                    }
+                    if !Form.pide-cat: Rectangle {
+                        horizontal-stretch: 1;
+                    }
+                }
+
+                fila-descr := Campo {
+                    nombre: "Descripción";
+                    // ↑/↓ recorren las sugerencias y Enter elige la marcada.
+                    FocusScope {
+                        min-height: 32px;
+                        focus-on-click: false;
+                        focus-on-tab-navigation: false;
+                        capture-key-pressed(e) => {
+                            if Form.sugerencias.length == 0 {
+                                return reject;
+                            }
+                            if e.text == Key.DownArrow {
+                                Form.sugerencia = Math.min(Form.sugerencia + 1, Form.sugerencias.length - 1);
+                                return accept;
+                            }
+                            if e.text == Key.UpArrow {
+                                Form.sugerencia = Math.max(Form.sugerencia - 1, -1);
+                                return accept;
+                            }
+                            if e.text == Key.Return && Form.sugerencia >= 0 {
+                                Form.elegir-sugerencia(Form.sugerencia);
+                                monto.focus();
+                                return accept;
+                            }
+                            reject
+                        }
+                        descr := LineEdit {
+                            width: parent.width;
+                            height: parent.height;
+                            text <=> Form.descr;
+                            edited => {
+                                Form.descr-editada();
+                            }
+                            accepted => {
+                                Form.agregar();
+                            }
+                            changed has-focus => {
+                                if self.has-focus {
+                                    Form.campo = 3;
+                                } else {
+                                    Form.sugerencias = [];
+                                    Form.sugerencia = -1;
+                                }
+                            }
+                        }
+                        Guia {
+                            text: "Descripción";
+                            height: parent.height;
+                            vacio: Form.descr == "";
+                        }
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 12px;
+                    Campo {
+                        nombre: "Monto (pesos). Podés escribir una cuenta: 7.500 + 11.200 o 69.000 * 4";
+                        horizontal-stretch: 1;
+                        Rectangle {
+                            min-height: monto.min-height;
+                            monto := LineEdit {
+                            width: parent.width;
+                            height: parent.height;
+                            text <=> Form.monto;
+                            edited => {
+                                Form.monto-editado();
+                            }
+                            accepted => {
+                                Form.agregar();
+                            }
+                            changed has-focus => {
+                                if self.has-focus {
+                                    Form.campo = 4;
+                                }
+                            }
+                        }
+                            Guia {
+                                text: "$";
+                                height: parent.height;
+                                vacio: Form.monto == "";
+                            }
+                        }
+                    }
+                    if !Form.editar: VerticalLayout {
+                        alignment: end;
+                        Boton {
+                            texto: "✓  Agregar (Enter)";
+                            clic => {
+                                Form.agregar();
+                            }
+                        }
+                    }
+                }
+
+                if Form.vista != "": Text {
+                    text: Form.vista;
+                    font-family: Tema.letra-num;
+                    color: Form.vista-error ? Tema.loss : Tema.ink;
+                    wrap: word-wrap;
+                }
+                Text {
+                    text: Form.ayuda;
+                    font-size: 12.5px;
+                    color: Tema.muted;
+                    wrap: word-wrap;
+                    min-height: 34px;
+                }
+                if Form.error != "": Text {
+                    text: Form.error;
+                    color: Tema.loss;
+                    font-weight: 500;
+                    wrap: word-wrap;
+                }
+
+                if !Form.editar && Form.cargados.length > 0: VerticalLayout {
+                    spacing: 2px;
+                    HorizontalLayout {
+                        Text {
+                            text: "Para cargar (" + Form.cargados.length + ")";
+                            font-weight: 600;
+                            color: Tema.ink;
+                            horizontal-stretch: 1;
+                        }
+                        Text {
+                            text: "Total " + Form.cargados-total;
+                            font-family: Tema.letra-num;
+                            color: Tema.ink;
+                        }
+                    }
+                    ListView {
+                        height: Math.min(4, Form.cargados.length) * 40px;
+                        for m[i] in Form.cargados: FilaCargado {
+                            m: m;
+                            quitar => {
+                                Form.quitar(i);
+                            }
+                        }
+                    }
+                }
+
+                HorizontalLayout {
+                    padding-top: 4px;
+                    spacing: 8px;
+                    Text {
+                        text: Form.editar ? "Enter o Ctrl+Enter guarda · Esc cancela" : "Ctrl+Enter carga todo · Esc cancela";
+                        font-size: 12px;
+                        color: Tema.muted;
+                        vertical-alignment: center;
+                        horizontal-stretch: 1;
+                    }
+                    Boton {
+                        texto: "Cancelar";
+                        clic => {
+                            Form.cancelar();
+                        }
+                    }
+                    Boton {
+                        texto: Form.boton-final;
+                        primario: true;
+                        clic => {
+                            Form.terminar();
+                        }
+                    }
+                }
+            }
+
+            // Sugerencias de descripción, debajo del campo.
+            if Form.sugerencias.length > 0: Rectangle {
+                x: fila-descr.x;
+                y: fila-descr.y + fila-descr.height + 2px;
+                width: fila-descr.width;
+                height: sug.preferred-height;
+                background: Tema.surface;
+                border-color: Tema.line;
+                border-width: 1px;
+                border-radius: 6px;
+                drop-shadow-blur: 10px;
+                drop-shadow-color: #00000044;
+                sug := VerticalLayout {
+                    padding: 4px;
+                    for s[i] in Form.sugerencias: Rectangle {
+                        height: 30px;
+                        border-radius: 4px;
+                        background: i == Form.sugerencia || ta.has-hover ? Tema.accent-soft : transparent;
+                        Text {
+                            x: 10px;
+                            width: parent.width - 20px;
+                            text: s;
+                            color: Tema.ink;
+                            overflow: elide;
+                        }
+                        ta := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => {
+                                Form.elegir-sugerencia(i);
+                                monto.focus();
+                            }
+                        }
+                    }
+                }
+            }
+
+            if Form.cal-abierto: Calendario {
+                x: fila1.x + campo-fecha.x;
+                y: fila1.y + fila1.height + 2px;
+            }
+        }
+    }
+}

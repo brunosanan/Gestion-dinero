@@ -1,6 +1,6 @@
 # Plan: Gestión de dinero como app de escritorio
 
-> **Revisión 11 (22/12/2026).** Todo decidido. F0, F1 y F2 terminadas; F3 en tres entregas, F3a lista.
+> **Revisión 12 (22/12/2026).** Todo decidido. F0, F1 y F2 terminadas; F3 en tres entregas, F3a y F3b listas.
 
 ## 0. Punto de partida
 
@@ -43,6 +43,15 @@
 | F3-7 | Tema | **Sigue el claro/oscuro de Windows** |
 | F3-8 | Cambio de día | La app **mira la fecha una vez por minuto** y, si cambió, rehace las cuentas (los pendientes de hoy pasan a la lista) |
 | F3-9 | Entregas | **Tres**: F3a ventana, Resumen y listas con filtros y búsqueda · F3b cargar, editar, borrar y deshacer · F3c detalle del mes, Mejoras y "Este mes" |
+| F3-10 | Letra | **Segoe UI** para el texto y **Consolas** para los números: vienen con Windows y no suman peso. No se incluye IBM Plex (la de la web) |
+| F3b-1 | Formulario de carga | **Ventana emergente** con "+ Nuevo ingreso/egreso" o Ctrl+I/Ctrl+E, sin cambiar de pantalla. La misma ventana edita. ✓ o Enter pasa lo escrito a **"Para cargar"** y deja el formulario listo para el siguiente (con el cursor en la descripción); **"Cargar"** (o Ctrl+Enter) guarda todo junto, y un Ctrl+Z lo deshace entero. Esc pregunta antes de descartar lo que quedó en "Para cargar" |
+| F3b-2 | Elegir una fila | **Clic** marca la fila, **↑/↓** mueven la marca, **Enter** edita y **Supr** borra. Siguen los botones de lápiz y de borrar en cada fila |
+| F3b-3 | Confirmar al borrar | **En la misma fila**: "¿Borrar? Sí, borrar / No" (Enter confirma, Esc cancela). Después aparece "Borrado · Ctrl+Z para deshacer" |
+| F3b-4 | Campo de fecha | Texto **dd/mm/aaaa** con +/−/H y un **calendario propio** (el de Slint usa mm/dd/aaaa y no se puede cambiar). Acepta también d/m, d/m/aa y separadores `-` o `.` |
+| F3b-5 | Sugerencias de descripción | **Lista propia** debajo del campo: hasta 8 descripciones ya usadas (primero las que empiezan igual), sin importar tildes ni mayúsculas y **sin repetir**; ↑/↓ y Enter, o clic. Al elegir una, propone tipo y categoría y el cursor pasa al monto |
+| F3b-6 | Historial para deshacer | **En memoria, la inversa de cada cambio** (cargar ↔ borrar con el mismo id y orden; editar guarda cómo estaba). Cada cambio se escribe en una transacción. Importar no se deshace y vacía el historial |
+| F3b-7 | Backup antes de cambiar | **Queda para F5**: la app no se usa en serio hasta tener todo |
+| F3b-8 | Ids nuevos | **Como la web**: `g` + hora en base 36 + 3 letras al azar |
 
 ## 2. Arquitectura
 
@@ -228,8 +237,8 @@ sequenceDiagram
     participant A as app/
     participant C as core/
     participant DB as gestion.db
-    U->>UI: Ctrl+E, escribe "7.500 + 11.200", "Super", Enter
-    UI->>A: callback guardar_egreso(...)
+    U->>UI: Ctrl+E, "super" → elige "Compra supermercado", "7.500 + 11.200", Enter, Cargar
+    UI->>A: callback terminar()
     A->>C: interpretar la cuenta → 1870000 centavos
     A->>C: validar (fecha, tipo, monto > 0, categoría)
     C->>C: ¿primer cambio del día? → backup (§5)
@@ -271,10 +280,12 @@ dólar cripto), que se muestra con la marca "a mano". **Vence solo** apenas la A
 |---|---|
 | `Ctrl+1` / `Ctrl+2` | Ir a Inversiones / Gastos (el orden del menú lateral) |
 | `Ctrl+Tab` / `Ctrl+Shift+Tab` | Pestaña siguiente / anterior (siguen andando ←/→ sobre las pestañas) |
-| `Ctrl+I` | Nuevo ingreso: Gastos → Ingresos, con el cursor en el monto |
-| `Ctrl+E` | Nuevo egreso: Gastos → Egresos, con el cursor en el monto |
+| `Ctrl+I` | Nuevo ingreso: abre la ventana de carga sin cambiar de pantalla |
+| `Ctrl+E` | Nuevo egreso: abre la ventana de carga sin cambiar de pantalla |
 | `Ctrl+N` | Nueva operación de CEDEAR o de BTC, según la pestaña |
-| `Enter` / `Esc` | Guardar el formulario / cancelar o cerrar la ventana emergente |
+| `Enter` / `Esc` | En la carga: pasar a "Para cargar" (al editar, guardar) / cancelar o cerrar la ventana emergente |
+| `Ctrl+Enter` | En la carga: "Cargar" todo lo de "Para cargar" |
+| `↑` / `↓` / `Enter` en una lista | Mover la fila elegida / editarla |
 | `Supr` | Borrar el movimiento seleccionado, con confirmación |
 | `Ctrl+Z` | Deshacer, sin límite de pasos dentro de la sesión (`Ctrl+Y` rehace) |
 | `Ctrl+F` | Buscar en la lista por descripción |
@@ -467,6 +478,7 @@ correrlo (lista `CAMBIOS`), así los tests comparan contra lo que tiene que hace
 | Cambio | Decisión |
 |---|---|
 | "Este mes" compara con los últimos 6 meses cerrados **incluidos los que no tuvieron gastos** (la web los salteaba). Así cuenta igual que el detalle de un mes y que Mejoras | F2-1 |
+| Las descripciones sugeridas **no se repiten** aunque cambien en tildes o espacios ("Compra carnicería" y "Compra  carniceria" son una sola, la más reciente). La web solo juntaba las que cambiaban en mayúsculas | F3b-5 |
 
 - **Inversiones:** compras y ventas de CEDEARs, un split, una sugerencia de split descartada, BTC medido con
   dólar cripto y con CCL, IBIT, GLD, metas de aportes que cambian, objetivos y compras mínimas para el plan, TIR.
@@ -491,7 +503,7 @@ flowchart LR
 | F0 ✅ | `cargo run -p gestion-dinero` abre una ventana Slint vacía; CI en verde en GitHub; HU en `docs/`; Maven archivado (lo hace el usuario) |
 | F1 ✅ | Se crea `gestion.db` y se importan tus JSON (cada módulo por separado, con backup previo y popup de resultado); conteos y balances coinciden con un cálculo independiente y con la web |
 | F2 ✅ | Balances, listas y pendientes, meses de sueldo a sueldo, detalle, gráfico, Mejoras y "Este mes" dan igual que en JS (con los cambios acordados) sobre la muestra y sobre tus datos |
-| F3 | **Ya podés usar Gastos en la app nueva:** cargar, editar, borrar, deshacer, buscar, pendientes, resumen, detalle, Mejoras. F3a ✅ (ventana, Resumen, listas con filtros y búsqueda, pendientes) · F3b · F3c |
+| F3 | **Ya podés usar Gastos en la app nueva:** cargar, editar, borrar, deshacer, buscar, pendientes, resumen, detalle, Mejoras. F3a ✅ (ventana, Resumen, listas con filtros y búsqueda, pendientes) · F3b ✅ (cargar, editar, borrar, deshacer) · F3c |
 | F4 | Inversiones completo: precios con F5, valores a mano que vencen solos, CEDEARs, BTC, splits, total, aportes, plan |
 | F5 | Backups solo los días con cambios y con retención; export JSON/CSV; restaurar |
 | F6 | `Setup.exe` que instala, avisa y aplica actualizaciones (probadas desde una carpeta local) y pregunta por los datos al desinstalar |

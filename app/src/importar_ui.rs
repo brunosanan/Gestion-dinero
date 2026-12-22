@@ -7,36 +7,18 @@ use std::rc::Rc;
 use gestion_core::importar::{self, Informe, Modulo, Preparado};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 
-use crate::estado::{self, App};
+use crate::estado::{self, App, Pregunta};
 use crate::{Linea, VentanaPrincipal};
 
 pub fn conectar(ventana: &VentanaPrincipal, app: Rc<RefCell<App>>) {
     let v = ventana.as_weak();
-    let a = app.clone();
     ventana.on_importar(move |modulo| {
         let modulo = if modulo == 0 {
             Modulo::Gastos
         } else {
             Modulo::Inversiones
         };
-        importar(&v.unwrap(), &a, modulo);
-    });
-
-    let v = ventana.as_weak();
-    let a = app.clone();
-    ventana.on_dialogo_confirmado(move || {
-        let ventana = v.unwrap();
-        ventana.set_dialogo_visible(false);
-        let mut app = a.borrow_mut();
-        if let Some(preparado) = app.pendiente.take() {
-            guardar(&ventana, &mut app, preparado);
-        }
-    });
-
-    let v = ventana.as_weak();
-    ventana.on_dialogo_cancelado(move || {
-        v.unwrap().set_dialogo_visible(false);
-        app.borrow_mut().pendiente = None;
+        importar(&v.unwrap(), &app, modulo);
     });
 }
 
@@ -99,22 +81,25 @@ fn importar(ventana: &VentanaPrincipal, app: &Rc<RefCell<App>>, modulo: Modulo) 
             "\n\nOjo: {descartadas} filas del archivo no se pueden importar. Al terminar te muestro cuáles."
         ));
     }
-    app.pendiente = Some(preparado);
-    ventana.set_dialogo_titulo(format!("¿Reemplazar los datos de {}?", modulo.nombre()).into());
-    ventana.set_dialogo_mensaje(mensaje.into());
-    ventana.set_dialogo_lineas(modelo(vec![]));
-    ventana.set_dialogo_pregunta(true);
-    ventana.set_dialogo_confirmar("Reemplazar".into());
-    ventana.set_dialogo_visible(true);
+    estado::preguntar(
+        ventana,
+        app,
+        Pregunta::Importar(preparado),
+        &format!("¿Reemplazar los datos de {}?", modulo.nombre()),
+        &mensaje,
+        "Reemplazar",
+    );
 }
 
 /// Paso 2: guardar en la base, mostrar el resultado y redibujar todo con los datos nuevos.
-fn guardar(ventana: &VentanaPrincipal, app: &mut App, preparado: Box<dyn Preparado>) {
+pub fn guardar(ventana: &VentanaPrincipal, app: &mut App, preparado: Box<dyn Preparado>) {
     let Some(base) = app.base.as_mut() else {
         return;
     };
     match preparado.guardar(base) {
         Ok(informe) => {
+            // Lo que se podía deshacer apunta a datos que ya no están (decisión F3b-6).
+            app.historial.vaciar();
             // Primero se redibuja y después se muestra el popup (si redibujar falla, su aviso
             // quedaría tapado por el del resultado).
             estado::refrescar(ventana, app);

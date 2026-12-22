@@ -1,34 +1,51 @@
 //! El estado de la app mientras está abierta, y los botones y menús que lo cambian.
 //!
 //! Los movimientos se leen de la base una vez y quedan en memoria (decisión F2-3); se vuelven a
-//! leer solo después de un cambio (importar, y en F3b cargar, editar o borrar) o al cambiar el día.
+//! leer solo después de un cambio (importar, cargar, editar, borrar, deshacer) o al cambiar el día.
 
 use std::cell::RefCell;
 use std::rc::Rc;
+use std::time::Duration;
 
 use gestion_core::db::Base;
 use gestion_core::fechas::{self, NaiveDate};
-use gestion_core::gastos::{Kind, Movimientos};
+use gestion_core::gastos::{Historial, Kind, Movimientos};
 use gestion_core::importar::Preparado;
-use slint::ComponentHandle;
+use slint::{ComponentHandle, Timer, TimerMode};
 
+use crate::form_ui::{self, FormEstado};
 use crate::gastos_ui::{self, Filtro};
-use crate::{VentanaPrincipal, importar_ui, inversiones_ui};
+use crate::{VentanaPrincipal, cambios_ui, importar_ui, inversiones_ui};
 
 /// Clave de la tabla `config` donde se recuerda "Ocultar montos" (decisión F3-6).
 const CLAVE_OCULTAR: &str = "ocultarMontos";
+
+/// Cuánto queda a la vista el cartel de abajo.
+const DURACION_AVISO: Duration = Duration::from_secs(6);
+
+/// Lo que espera la respuesta de la ventana emergente (Cancelar / confirmar).
+pub enum Pregunta {
+    /// Un archivo ya leído que reemplaza los datos si se confirma.
+    Importar(Box<dyn Preparado>),
+    /// Cerrar el formulario de carga perdiendo lo que estaba en "Para cargar".
+    Descartar,
+}
 
 pub struct App {
     pub base: Option<Base>,
     /// La fecha con que se hicieron las cuentas (cambia sola a medianoche, decisión F3-8).
     pub hoy: NaiveDate,
     pub ocultar: bool,
-    /// Los movimientos de Gastos, en memoria. `None` si no hay base.
+    /// Los movimientos de Gastos, en memoria. `None` solo antes de la primera lectura.
     pub movs: Option<Movimientos>,
     /// Filtros y búsqueda de Ingresos (0) y Egresos (1).
     pub filtros: [Filtro; 2],
-    /// Un archivo ya leído que espera la confirmación del usuario para reemplazar los datos.
-    pub pendiente: Option<Box<dyn Preparado>>,
+    pub pregunta: Option<Pregunta>,
+    /// El formulario de cargar o editar, si está abierto.
+    pub form: Option<FormEstado>,
+    /// Deshacer y rehacer (Ctrl+Z / Ctrl+Y), sin límite mientras la app está abierta.
+    pub historial: Historial,
+    reloj_aviso: Timer,
 }
 
 impl App {
@@ -43,7 +60,10 @@ impl App {
             ocultar,
             movs: None,
             filtros: Default::default(),
-            pendiente: None,
+            pregunta: None,
+            form: None,
+            historial: Historial::default(),
+            reloj_aviso: Timer::default(),
         }
     }
 
@@ -81,9 +101,63 @@ pub fn pintar(ventana: &VentanaPrincipal, app: &mut App) {
     inversiones_ui::pintar(ventana, app);
 }
 
+/// Muestra el cartel de abajo por unos segundos.
+pub fn avisar(ventana: &VentanaPrincipal, app: &App, texto: &str) {
+    ventana.set_aviso(texto.into());
+    let v = ventana.as_weak();
+    app.reloj_aviso
+        .start(TimerMode::SingleShot, DURACION_AVISO, move || {
+            if let Some(ventana) = v.upgrade() {
+                ventana.set_aviso("".into());
+            }
+        });
+}
+
+/// Una pregunta en la ventana emergente; la respuesta la maneja `conectar`.
+pub fn preguntar(
+    ventana: &VentanaPrincipal,
+    app: &mut App,
+    pregunta: Pregunta,
+    titulo: &str,
+    mensaje: &str,
+    confirmar: &str,
+) {
+    app.pregunta = Some(pregunta);
+    ventana.set_dialogo_titulo(titulo.into());
+    ventana.set_dialogo_mensaje(mensaje.into());
+    ventana.set_dialogo_lineas(importar_ui::modelo(vec![]));
+    ventana.set_dialogo_pregunta(true);
+    ventana.set_dialogo_confirmar(confirmar.into());
+    ventana.set_dialogo_visible(true);
+}
+
 /// Conecta los menús y botones de la ventana.
 pub fn conectar(ventana: &VentanaPrincipal, app: Rc<RefCell<App>>) {
     importar_ui::conectar(ventana, app.clone());
+    form_ui::conectar(ventana, app.clone());
+    cambios_ui::conectar(ventana, app.clone());
+
+    let v = ventana.as_weak();
+    let a = app.clone();
+    ventana.on_dialogo_confirmado(move || {
+        let ventana = v.unwrap();
+        ventana.set_dialogo_visible(false);
+        let mut app = a.borrow_mut();
+        match app.pregunta.take() {
+            Some(Pregunta::Importar(preparado)) => {
+                importar_ui::guardar(&ventana, &mut app, preparado)
+            }
+            Some(Pregunta::Descartar) => form_ui::cerrar(&ventana, &mut app),
+            None => {}
+        }
+    });
+
+    let v = ventana.as_weak();
+    let a = app.clone();
+    ventana.on_dialogo_cancelado(move || {
+        v.unwrap().set_dialogo_visible(false);
+        a.borrow_mut().pregunta = None;
+    });
 
     let v = ventana.as_weak();
     let a = app.clone();

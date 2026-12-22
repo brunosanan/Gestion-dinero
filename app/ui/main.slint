@@ -6,8 +6,9 @@ import { Tema } from "tema.slint";
 import { Linea, Stat, Panel, EncabezadoPanel, Boton, Pestania, BotonModulo, Dialogo } from "componentes.slint";
 import { ResumenGastos, BarraUi, FilaMesUi } from "gastos/resumen.slint";
 import { Lista, Pendientes, ListaUi, MovUi } from "gastos/lista.slint";
+import { VentanaFormulario, Form, DiaCal } from "gastos/formulario.slint";
 
-export { Linea, Stat, BarraUi, FilaMesUi, ListaUi, MovUi }
+export { Linea, Stat, BarraUi, FilaMesUi, ListaUi, MovUi, Form, DiaCal }
 
 // Módulos (barra lateral) y pestañas de Gastos.
 export enum Modulo { inversiones, gastos }
@@ -80,6 +81,19 @@ export component VentanaPrincipal inherits Window {
     callback salir();
     callback cambiar-ocultar();
     callback filtrar(int);
+    // Gastos: 0 = ingreso, 1 = egreso.
+    callback nuevo(int);
+    callback editar(string);
+    callback borrar(string);
+    callback deshacer();
+    callback rehacer();
+    callback solo-inversiones();
+
+    // Cartel de abajo ("Borrado · Ctrl+Z para deshacer"). Rust lo borra a los pocos segundos.
+    in property <string> aviso;
+
+    // Con una ventana emergente abierta, los atajos de la ventana no hacen nada.
+    property <bool> libre: !Form.abierto && !root.dialogo-visible;
 
     // Ctrl+F: va a la lista (Egresos si no está en una) y pone el cursor en la búsqueda.
     function buscar() {
@@ -133,10 +147,47 @@ export component VentanaPrincipal inherits Window {
             }
         }
         Menu {
+            title: "Editar";
+            MenuItem {
+                title: "Deshacer";
+                shortcut: @keys(Control + Z);
+                enabled: root.base-ok && root.libre;
+                activated => {
+                    root.deshacer();
+                }
+            }
+            MenuItem {
+                title: "Rehacer";
+                shortcut: @keys(Control + Y);
+                enabled: root.base-ok && root.libre;
+                activated => {
+                    root.rehacer();
+                }
+            }
+            MenuSeparator { }
+            MenuItem {
+                title: "Nuevo ingreso…";
+                shortcut: @keys(Control + I);
+                enabled: root.base-ok && root.libre;
+                activated => {
+                    root.nuevo(0);
+                }
+            }
+            MenuItem {
+                title: "Nuevo egreso…";
+                shortcut: @keys(Control + E);
+                enabled: root.base-ok && root.libre;
+                activated => {
+                    root.nuevo(1);
+                }
+            }
+        }
+        Menu {
             title: "Ver";
             MenuItem {
                 title: "Inversiones";
                 shortcut: @keys(Control + "1");
+                enabled: root.libre;
                 activated => {
                     root.modulo = Modulo.inversiones;
                 }
@@ -144,6 +195,7 @@ export component VentanaPrincipal inherits Window {
             MenuItem {
                 title: "Gastos";
                 shortcut: @keys(Control + "2");
+                enabled: root.libre;
                 activated => {
                     root.modulo = Modulo.gastos;
                 }
@@ -152,6 +204,7 @@ export component VentanaPrincipal inherits Window {
             MenuItem {
                 title: "Pestaña siguiente";
                 shortcut: @keys(Control + Tab);
+                enabled: root.libre;
                 activated => {
                     root.pestania-siguiente(1);
                 }
@@ -159,6 +212,7 @@ export component VentanaPrincipal inherits Window {
             MenuItem {
                 title: "Pestaña anterior";
                 shortcut: @keys(Control + Shift + Tab);
+                enabled: root.libre;
                 activated => {
                     root.pestania-siguiente(-1);
                 }
@@ -167,6 +221,7 @@ export component VentanaPrincipal inherits Window {
             MenuItem {
                 title: "Buscar en la lista";
                 shortcut: @keys(Control + F);
+                enabled: root.libre;
                 activated => {
                     root.buscar();
                 }
@@ -174,6 +229,7 @@ export component VentanaPrincipal inherits Window {
             MenuItem {
                 title: root.ocultar ? "Mostrar montos" : "Ocultar montos";
                 shortcut: @keys(Control + H);
+                enabled: root.libre;
                 activated => {
                     root.cambiar-ocultar();
                 }
@@ -350,8 +406,24 @@ export component VentanaPrincipal inherits Window {
                                 tipo <=> root.ingresos-tipo;
                                 buscar <=> root.ingresos-buscar;
                                 aproximado <=> root.ingresos-aproximado;
+                                texto-nuevo: "+ Nuevo ingreso";
                                 filtrar => {
                                     root.filtrar(0);
+                                }
+                                nuevo => {
+                                    root.nuevo(0);
+                                }
+                                editar(id) => {
+                                    root.editar(id);
+                                }
+                                borrar(id) => {
+                                    root.borrar(id);
+                                }
+                                inversiones => {
+                                    root.modulo = Modulo.inversiones;
+                                }
+                                solo-inversiones => {
+                                    root.solo-inversiones();
                                 }
                             }
                         }
@@ -359,15 +431,27 @@ export component VentanaPrincipal inherits Window {
 
                     Rectangle {
                         visible: parent.en-gastos && root.pestania == 2;
-                        VerticalLayout {
-                            padding-bottom: 24px;
-                            spacing: 20px;
+                        // La pestaña se desplaza entera si no entra (por ejemplo, con varios pendientes).
+                        sv-e := ScrollView {
+                            VerticalLayout {
+                                width: sv-e.visible-width;
+                                min-height: sv-e.visible-height;
+                                padding-bottom: 24px;
+                                spacing: 20px;
                             if root.pendientes.length > 0: Pendientes {
                                 cuenta: root.pendientes-cuenta;
                                 filas: root.pendientes;
                                 total: root.pendientes-total;
+                                editar(id) => {
+                                    root.editar(id);
+                                }
+                                borrar(id) => {
+                                    root.borrar(id);
+                                }
                             }
                             lista-e := Lista {
+                                // Con pendientes, la lista no queda aplastada: la pestaña se desplaza.
+                                min-height: 440px;
                                 titulo: "Egresos";
                                 texto-vacio: "Acá van a aparecer tus egresos.";
                                 con-categorias: true;
@@ -377,10 +461,27 @@ export component VentanaPrincipal inherits Window {
                                 cat <=> root.egresos-cat;
                                 buscar <=> root.egresos-buscar;
                                 aproximado <=> root.egresos-aproximado;
+                                texto-nuevo: "+ Nuevo egreso";
                                 filtrar => {
                                     root.filtrar(1);
                                 }
+                                nuevo => {
+                                    root.nuevo(1);
+                                }
+                                editar(id) => {
+                                    root.editar(id);
+                                }
+                                borrar(id) => {
+                                    root.borrar(id);
+                                }
+                                inversiones => {
+                                    root.modulo = Modulo.inversiones;
+                                }
+                                solo-inversiones => {
+                                    root.solo-inversiones();
+                                }
                             }
+                        }
                         }
                     }
 
@@ -448,6 +549,30 @@ export component VentanaPrincipal inherits Window {
                 }
             }
         }
+    }
+
+    if root.aviso != "": Rectangle {
+        width: min(t-aviso.preferred-width + 32px, root.width - 48px);
+        height: 40px;
+        x: (root.width - self.width) / 2;
+        y: root.height - self.height - 24px;
+        border-radius: 8px;
+        background: Tema.ink;
+        drop-shadow-blur: 10px;
+        drop-shadow-color: #00000055;
+        t-aviso := Text {
+            text: root.aviso;
+            color: Tema.bg;
+            font-weight: 500;
+        }
+    }
+
+    if Form.abierto: VentanaFormulario {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        bloqueado: root.dialogo-visible;
     }
 
     if root.dialogo-visible: Dialogo {

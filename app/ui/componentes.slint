@@ -150,6 +150,61 @@ export component Boton inherits Rectangle {
     }
 }
 
+// Íconos dibujados (viewbox de 20×20, con trazo), para los botones chicos.
+export global Iconos {
+    out property <string> lapiz: "M13.5 4.5l2 2L7 15l-3 1 1-3z";
+    out property <string> tacho: "M4.5 6h11M8 6V4.5h4V6M6 6l.8 9.5h6.4L14 6";
+    out property <string> flecha: "M7.5 5H15v7.5M15 5L5 15";
+    out property <string> check: "M4.5 10.5l3.5 3.5 7.5-8";
+    out property <string> cruz: "M5.5 5.5l9 9M14.5 5.5l-9 9";
+    out property <string> calendario: "M5 5h10a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 8.5h12M7.5 3.5v3M12.5 3.5v3";
+    out property <string> izquierda: "M12 5l-5 5 5 5";
+    out property <string> derecha: "M8 5l5 5-5 5";
+}
+
+// Botón chico con un ícono (editar, borrar, ver en Inversiones...).
+export component BotonIcono inherits Rectangle {
+    in property <string> icono;
+    in property <string> ayuda;
+    in property <bool> peligro;
+    callback clic();
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: ta.has-hover ? (root.peligro ? Tema.tag-r-bg : Tema.accent-soft) : transparent;
+    Path {
+        width: 16px;
+        height: 16px;
+        viewbox-width: 20;
+        viewbox-height: 20;
+        commands: root.icono;
+        stroke: ta.has-hover ? (root.peligro ? Tema.loss : Tema.ink) : Tema.muted;
+        stroke-width: 1.6px;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+    }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            root.clic();
+        }
+    }
+    // El cartelito va a la izquierda (arriba lo cortaría el borde de la lista).
+    if ta.has-hover && root.ayuda != "": Rectangle {
+        y: 2px;
+        x: -self.width - 6px;
+        width: tip.preferred-width + 16px;
+        height: 24px;
+        border-radius: 4px;
+        background: Tema.ink;
+        tip := Text {
+            text: root.ayuda;
+            font-size: 12px;
+            color: Tema.bg;
+        }
+    }
+}
+
 // Una pestaña de la barra (`.tabs button`).
 export component Pestania inherits Rectangle {
     in property <string> texto;
@@ -240,6 +295,27 @@ export component Dialogo inherits Rectangle {
     background: #00000088;
     // Bloquea los clics a lo que hay detrás.
     TouchArea { }
+    // Enter confirma; Esc cancela (o cierra, si es un aviso).
+    teclas := FocusScope {
+        key-pressed(e) => {
+            if e.text == Key.Return {
+                root.confirmar();
+                return accept;
+            }
+            if e.text == Key.Escape {
+                if root.es-pregunta {
+                    root.cancelar();
+                } else {
+                    root.confirmar();
+                }
+                return accept;
+            }
+            reject
+        }
+    }
+    init => {
+        teclas.focus();
+    }
 
     Rectangle {
         width: min(620px, root.width - 48px);
@@ -304,4 +380,16 @@ export component Dialogo inherits Rectangle {
             }
         }
     }
+}
+
+// Texto guía dentro de un campo vacío. El placeholder de Slint casi no se distingue de un dato
+// (blanco al 79%) y no deja cambiar el color, así que se dibuja encima: tenue y en cursiva.
+export component Guia inherits Text {
+    in property <bool> vacio;
+    x: 12px; // el margen interno del LineEdit de Slint
+    vertical-alignment: center;
+    font-italic: true;
+    color: Tema.muted;
+    opacity: 0.6;
+    visible: self.vacio;
 }
