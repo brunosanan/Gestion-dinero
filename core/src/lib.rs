@@ -6,6 +6,7 @@
 pub mod db;
 pub mod dinero;
 pub mod error;
+pub mod fechas;
 pub mod gastos;
 pub mod importar;
 pub mod respaldo;

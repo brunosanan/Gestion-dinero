@@ -6,12 +6,8 @@
 //! Además de los movimientos cargados, cuentan las compras (egreso Inversión) y ventas (ingreso Rescate)
 //! de Inversiones con fecha desde `autoFrom`. Los pendientes (fecha futura) cuentan como ya gastados.
 
-use rusqlite::params;
-
-use super::{Kind, Pozo, tipo_de};
-use crate::db::Base;
+use super::{Kind, Movimiento, Movimientos, Pozo};
 use crate::dinero::Pesos;
-use crate::error::Resultado;
 
 /// Total y cantidad de un tipo de movimiento.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -39,23 +35,24 @@ pub struct Balances {
 }
 
 impl Balances {
-    fn sumar(&mut self, kind: Kind, tipo: &str, monto: Pesos) {
-        let Some(t) = tipo_de(kind, tipo) else {
-            return;
-        };
+    fn sumar(&mut self, m: &Movimiento) {
+        let (kind, t, monto) = (m.kind, m.tipo, m.monto);
         self.cantidad += 1;
+        if m.origen.is_some() {
+            self.desde_inversiones += 1;
+        }
         let pozo = match t.pozo {
             Pozo::Liquido => &mut self.liquido,
             Pozo::Reservado => &mut self.reservado,
         };
         match kind {
             Kind::Ingreso => {
-                self.ingresos = self.ingresos + monto;
-                *pozo = *pozo + monto;
+                self.ingresos += monto;
+                *pozo += monto;
             }
             Kind::Egreso => {
-                self.egresos = self.egresos + monto;
-                *pozo = *pozo - monto;
+                self.egresos += monto;
+                *pozo -= monto;
             }
         }
         if let Some(fila) = self
@@ -63,15 +60,14 @@ impl Balances {
             .iter_mut()
             .find(|f| f.kind == kind && f.tipo == t.k)
         {
-            fila.total = fila.total + monto;
+            fila.total += monto;
             fila.cantidad += 1;
         }
     }
 }
 
-/// Calcula los balances con lo que hay en la base.
-pub fn balances(base: &Base) -> Resultado<Balances> {
-    let conn = base.conexion();
+/// Calcula los balances con todos los movimientos (los pendientes cuentan como ya gastados).
+pub fn balances(movs: &Movimientos) -> Balances {
     let mut b = Balances {
         por_tipo: [Kind::Ingreso, Kind::Egreso]
             .into_iter()
@@ -87,63 +83,11 @@ pub fn balances(base: &Base) -> Resultado<Balances> {
             .collect(),
         ..Balances::default()
     };
-
-    let mut stmt = conn.prepare("SELECT kind, type, monto_cent FROM movimiento")?;
-    let filas = stmt.query_map([], |f| {
-        Ok((
-            f.get::<_, String>(0)?,
-            f.get::<_, String>(1)?,
-            f.get::<_, i64>(2)?,
-        ))
-    })?;
-    for fila in filas {
-        let (kind, tipo, cent) = fila?;
-        if let Some(kind) = Kind::desde_clave(&kind) {
-            b.sumar(kind, &tipo, Pesos::desde_centavos(cent));
+    for kind in [Kind::Ingreso, Kind::Egreso] {
+        for m in movs.todos(kind) {
+            b.sumar(m);
         }
     }
-
-    // Operaciones de Inversiones desde autoFrom (si no hay, desde hoy, como en la web).
-    let desde = base
-        .config("autoFrom")?
-        .unwrap_or_else(|| chrono::Local::now().format("%Y-%m-%d").to_string());
-    let mut stmt = conn.prepare(
-        "SELECT type, qty, precio_ars_cent FROM cedear_op WHERE date >= ?1 ORDER BY orden",
-    )?;
-    let ops = stmt.query_map(params![desde], |f| {
-        Ok((
-            f.get::<_, String>(0)?,
-            f.get::<_, f64>(1)?,
-            f.get::<_, i64>(2)?,
-        ))
-    })?;
-    for op in ops {
-        let (tipo, qty, precio_cent) = op?;
-        // Igual que la web: Math.round(qty * priceArs * 100) / 100.
-        let precio_ars = precio_cent as f64 / 100.0;
-        let monto = Pesos::desde_centavos((qty * precio_ars * 100.0).round() as i64);
-        sumar_operacion(&mut b, &tipo, monto);
-    }
-    let mut stmt =
-        conn.prepare("SELECT type, ars_cent FROM cripto_op WHERE date >= ?1 ORDER BY orden")?;
-    let ops = stmt.query_map(params![desde], |f| {
-        Ok((f.get::<_, String>(0)?, f.get::<_, i64>(1)?))
-    })?;
-    for op in ops {
-        let (tipo, ars_cent) = op?;
-        sumar_operacion(&mut b, &tipo, Pesos::desde_centavos(ars_cent));
-    }
-
     b.total = b.ingresos - b.egresos;
-    Ok(b)
-}
-
-/// Una compra es un egreso de tipo Inversión; una venta, un ingreso de tipo Rescate.
-fn sumar_operacion(b: &mut Balances, tipo_op: &str, monto: Pesos) {
-    b.desde_inversiones += 1;
-    if tipo_op == "buy" {
-        b.sumar(Kind::Egreso, "inversion", monto);
-    } else {
-        b.sumar(Kind::Ingreso, "rescate", monto);
-    }
+    b
 }

@@ -1,0 +1,115 @@
+{
+ "hoy": "2026-05-20",
+ "gastos": {
+  "version": 1,
+  "ingresos": [
+   {
+    "id": "i1",
+    "date": "2026-03-01",
+    "type": "otros",
+    "desc": "Freelance",
+    "amount": 100000
+   },
+   {
+    "id": "i2",
+    "date": "2026-03-25",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 900000
+   },
+   {
+    "id": "i3",
+    "date": "2026-04-24",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 900000
+   }
+  ],
+  "egresos": [
+   {
+    "id": "e1",
+    "date": "2026-03-10",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 80000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e2",
+    "date": "2026-03-28",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 20000,
+    "cat": "comida"
+   },
+   {
+    "id": "e3",
+    "date": "2026-04-26",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 200000,
+    "cat": "casa"
+   },
+   {
+    "id": "e4",
+    "date": "2026-05-02",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 90000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e5",
+    "date": "2026-05-21",
+    "type": "gasto",
+    "desc": "Tarjeta",
+    "amount": 100000,
+    "cat": "tarjetas"
+   }
+  ]
+ },
+ "cartera": {
+  "version": 3,
+  "transactions": [
+   {
+    "id": "t1",
+    "date": "2026-05-19",
+    "type": "buy",
+    "ticker": "SPY",
+    "qty": 1,
+    "priceArs": 50000,
+    "ccl": 1400
+   },
+   {
+    "id": "t2",
+    "date": "2026-05-20",
+    "type": "buy",
+    "ticker": "SPY",
+    "qty": 1,
+    "priceArs": 50000,
+    "ccl": 1400
+   },
+   {
+    "id": "t3",
+    "date": "2026-05-25",
+    "type": "buy",
+    "ticker": "QQQ",
+    "qty": 0.5,
+    "priceArs": 30000,
+    "ccl": 1400
+   }
+  ],
+  "crypto": [
+   {
+    "id": "c1",
+    "date": "2026-05-20",
+    "type": "sell",
+    "asset": "BTC",
+    "qty": 0.0001,
+    "ars": 10000,
+    "cripto": 1400,
+    "ccl": null
+   }
+  ]
+ }
+}

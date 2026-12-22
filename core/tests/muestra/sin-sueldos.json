@@ -1,0 +1,254 @@
+{
+ "hoy": "2025-08-20",
+ "gastos": {
+  "version": 1,
+  "ingresos": [
+   {
+    "id": "i1",
+    "date": "2025-01-05",
+    "type": "otros",
+    "desc": "Changas",
+    "amount": 500000
+   },
+   {
+    "id": "i2",
+    "date": "2025-02-05",
+    "type": "otros",
+    "desc": "Changas",
+    "amount": 500000
+   },
+   {
+    "id": "i3",
+    "date": "2025-03-05",
+    "type": "otros",
+    "desc": "Changas",
+    "amount": 500000
+   },
+   {
+    "id": "i4",
+    "date": "2025-02-10",
+    "type": "impuesto",
+    "desc": "Para impuestos",
+    "amount": 100000
+   }
+  ],
+  "egresos": [
+   {
+    "id": "e1",
+    "date": "2025-06-10",
+    "type": "impuesto",
+    "desc": "Ganancias",
+    "amount": 100000
+   },
+   {
+    "id": "e2",
+    "date": "2025-01-03",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 100000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e3",
+    "date": "2025-01-10",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 30000,
+    "cat": "comida"
+   },
+   {
+    "id": "e4",
+    "date": "2025-01-15",
+    "type": "gasto",
+    "desc": "Tarjeta",
+    "amount": 200000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e5",
+    "date": "2025-01-20",
+    "type": "gasto",
+    "desc": "Salidas",
+    "amount": 20000,
+    "cat": "ocio"
+   },
+   {
+    "id": "e6",
+    "date": "2025-02-03",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 100000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e7",
+    "date": "2025-02-10",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 30000,
+    "cat": "comida"
+   },
+   {
+    "id": "e8",
+    "date": "2025-02-15",
+    "type": "gasto",
+    "desc": "Tarjeta",
+    "amount": 200000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e9",
+    "date": "2025-02-20",
+    "type": "gasto",
+    "desc": "Salidas",
+    "amount": 20000,
+    "cat": "ocio"
+   },
+   {
+    "id": "e10",
+    "date": "2025-03-03",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 100000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e11",
+    "date": "2025-03-10",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 30000,
+    "cat": "comida"
+   },
+   {
+    "id": "e12",
+    "date": "2025-03-15",
+    "type": "gasto",
+    "desc": "Tarjeta",
+    "amount": 200000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e13",
+    "date": "2025-03-20",
+    "type": "gasto",
+    "desc": "Salidas",
+    "amount": 20000,
+    "cat": "ocio"
+   },
+   {
+    "id": "e14",
+    "date": "2025-05-03",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 100000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e15",
+    "date": "2025-05-10",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 30000,
+    "cat": "comida"
+   },
+   {
+    "id": "e16",
+    "date": "2025-05-20",
+    "type": "gasto",
+    "desc": "Salidas",
+    "amount": 150000,
+    "cat": "ocio"
+   },
+   {
+    "id": "e17",
+    "date": "2025-06-03",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 100000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e18",
+    "date": "2025-06-10",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 30000,
+    "cat": "comida"
+   },
+   {
+    "id": "e19",
+    "date": "2025-06-20",
+    "type": "gasto",
+    "desc": "Salidas",
+    "amount": 150000,
+    "cat": "ocio"
+   },
+   {
+    "id": "e20",
+    "date": "2025-07-03",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 100000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e21",
+    "date": "2025-07-10",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 30000,
+    "cat": "comida"
+   },
+   {
+    "id": "e22",
+    "date": "2025-07-20",
+    "type": "gasto",
+    "desc": "Salidas",
+    "amount": 150000,
+    "cat": "ocio"
+   },
+   {
+    "id": "e23",
+    "date": "2025-08-03",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 100000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e24",
+    "date": "2025-08-10",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 30000,
+    "cat": "comida"
+   },
+   {
+    "id": "e25",
+    "date": "2025-08-20",
+    "type": "gasto",
+    "desc": "Salidas",
+    "amount": 20000,
+    "cat": "ocio"
+   },
+   {
+    "id": "e26",
+    "date": "2025-08-25",
+    "type": "gasto",
+    "desc": "Expensas",
+    "amount": 200000,
+    "cat": "casa"
+   },
+   {
+    "id": "e27",
+    "date": "2025-09-05",
+    "type": "gasto",
+    "desc": "Expensas",
+    "amount": 200000,
+    "cat": "casa"
+   }
+  ],
+  "autoFrom": "2025-01-01"
+ }
+}

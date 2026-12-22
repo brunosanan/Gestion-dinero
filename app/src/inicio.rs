@@ -4,6 +4,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use gestion_core::db::Base;
+use gestion_core::fechas;
 use gestion_core::gastos::{self, Kind};
 use gestion_core::importar::{self, Informe, Modulo, Preparado};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
@@ -79,7 +80,7 @@ fn importar(ventana: &VentanaPrincipal, estado: &Rc<RefCell<Estado>>, modulo: Mo
         .map_err(gestion_core::Error::from)
         .and_then(|texto| -> gestion_core::Resultado<Box<dyn Preparado>> {
             Ok(match modulo {
-                Modulo::Gastos => Box::new(importar::preparar_gastos(&texto)?),
+                Modulo::Gastos => Box::new(importar::preparar_gastos(&texto, fechas::hoy())?),
                 Modulo::Inversiones => Box::new(importar::preparar_cartera(&texto)?),
             })
         });
@@ -225,7 +226,7 @@ pub fn refrescar(ventana: &VentanaPrincipal, estado: &Estado) {
 }
 
 fn resumen_gastos(base: &Base) -> gestion_core::Resultado<Vec<Linea>> {
-    let b = gastos::balances(base)?;
+    let b = gastos::balances(&gastos::Movimientos::cargar(base, fechas::hoy())?);
     let contar = |k: Kind| {
         b.por_tipo
             .iter()

@@ -1,9 +1,30 @@
-//! Módulo Gastos: tipos de movimiento y balances.
-//! Portado de `web-legacy/js/data/gastos.js` y `web-legacy/js/model/gastos.js`.
+//! Módulo Gastos: tipos de movimiento, balances, meses de sueldo a sueldo, Mejoras y "Este mes".
+//! Portado de `web-legacy/js/data/gastos.js`, `model/gastos.js`, `model/mejoras.js` y las cuentas
+//! de `views/gastos.js`.
+//!
+//! Cómo se usa:
+//! ```ignore
+//! let movs = Movimientos::cargar(&base, hoy)?;      // una vez, y de nuevo después de cada cambio
+//! let b = balances(&movs);
+//! let resumen = Resumen::calcular(&movs, hoy);      // meses, detalle y gráfico
+//! let mejoras = analizar(&resumen);
+//! let este = este_mes(&resumen, &b, hoy);
+//! ```
+//! `hoy` se pasa siempre de afuera (la app usa la fecha del día; los tests, una fija).
 
 mod balances;
+mod este_mes;
+mod mejoras;
+mod meses;
+mod movimientos;
+mod periodos;
 
 pub use balances::{Balances, TotalPorTipo, balances};
+pub use este_mes::{DiaADia, EsteMes, PAGOS, PREVIOS, Pago, este_mes};
+pub use mejoras::{Analisis, CatAnalisis, Consejo, Mejora, Mejoras, RECIENTES, VENTANA, analizar};
+pub use meses::{CatDelMes, DetalleMes, FilaMes, Grafico, MESES_PROMEDIO, Resumen};
+pub use movimientos::{Descripcion, Movimiento, Movimientos, Origen};
+pub use periodos::{InfoMes, Inicio, Mes, Periodos};
 
 /// Ingreso o egreso.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

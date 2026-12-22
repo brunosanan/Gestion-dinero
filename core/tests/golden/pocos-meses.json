@@ -1,0 +1,421 @@
+{
+ "hoy": "2026-05-20",
+ "balances": {
+  "liquido": 1355000,
+  "reservado": 0,
+  "total": 1355000,
+  "ingresos": 1910000,
+  "egresos": 555000,
+  "count": 11
+ },
+ "ingresos": [
+  {
+   "id": "crypto:c1",
+   "date": "2026-05-20",
+   "type": "rescate",
+   "desc": "Venta BTC (0,0001)",
+   "amount": 10000,
+   "cat": null,
+   "calc": null,
+   "auto": "crypto"
+  },
+  {
+   "id": "i3",
+   "date": "2026-04-24",
+   "type": "sueldo",
+   "desc": "Sueldo",
+   "amount": 900000,
+   "cat": null,
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "i2",
+   "date": "2026-03-25",
+   "type": "sueldo",
+   "desc": "Sueldo",
+   "amount": 900000,
+   "cat": null,
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "i1",
+   "date": "2026-03-01",
+   "type": "otros",
+   "desc": "Freelance",
+   "amount": 100000,
+   "cat": null,
+   "calc": null,
+   "auto": null
+  }
+ ],
+ "egresos": [
+  {
+   "id": "cedears:t2",
+   "date": "2026-05-20",
+   "type": "inversion",
+   "desc": "Compra SPY (1)",
+   "amount": 50000,
+   "cat": null,
+   "calc": null,
+   "auto": "cedears"
+  },
+  {
+   "id": "e4",
+   "date": "2026-05-02",
+   "type": "gasto",
+   "desc": "Supermercado",
+   "amount": 90000,
+   "cat": "supermercado",
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "e3",
+   "date": "2026-04-26",
+   "type": "gasto",
+   "desc": "Alquiler",
+   "amount": 200000,
+   "cat": "casa",
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "e2",
+   "date": "2026-03-28",
+   "type": "gasto",
+   "desc": "Delivery",
+   "amount": 20000,
+   "cat": "comida",
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "e1",
+   "date": "2026-03-10",
+   "type": "gasto",
+   "desc": "Supermercado",
+   "amount": 80000,
+   "cat": "supermercado",
+   "calc": null,
+   "auto": null
+  }
+ ],
+ "pendientes": [
+  {
+   "id": "e5",
+   "date": "2026-05-21",
+   "type": "gasto",
+   "desc": "Tarjeta",
+   "amount": 100000,
+   "cat": "tarjetas",
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "cedears:t3",
+   "date": "2026-05-25",
+   "type": "inversion",
+   "desc": "Compra QQQ (0,5)",
+   "amount": 15000,
+   "cat": null,
+   "calc": null,
+   "auto": "cedears"
+  }
+ ],
+ "descripciones": {
+  "ingresos": [
+   {
+    "desc": "Sueldo",
+    "type": "sueldo",
+    "cat": ""
+   },
+   {
+    "desc": "Freelance",
+    "type": "otros",
+    "cat": ""
+   }
+  ],
+  "egresos": [
+   {
+    "desc": "Supermercado",
+    "type": "gasto",
+    "cat": "supermercado"
+   },
+   {
+    "desc": "Alquiler",
+    "type": "gasto",
+    "cat": "casa"
+   },
+   {
+    "desc": "Delivery",
+    "type": "gasto",
+    "cat": "comida"
+   }
+  ]
+ },
+ "periodos": [
+  {
+   "key": "2026-04",
+   "from": "2026-03-25"
+  },
+  {
+   "key": "2026-05",
+   "from": "2026-04-24"
+  }
+ ],
+ "mes_de": {
+  "2026-03-01": "2026-03",
+  "2026-03-10": "2026-03",
+  "2026-03-25": "2026-04",
+  "2026-03-28": "2026-04",
+  "2026-04-24": "2026-05",
+  "2026-04-26": "2026-05",
+  "2026-05-02": "2026-05",
+  "2026-05-20": "2026-05",
+  "2026-05-21": "2026-05",
+  "2026-05-25": "2026-05"
+ },
+ "actual": "2026-05",
+ "meses": [
+  {
+   "m": "2026-05",
+   "from": "2026-04-24",
+   "to": null,
+   "salary": true,
+   "ingresos": 910000,
+   "egresos": 455000,
+   "balance": 455000,
+   "gasto": 390000,
+   "inversion": 65000,
+   "impuesto": 0,
+   "liquidos": 900000,
+   "cats": [
+    [
+     "casa",
+     200000
+    ],
+    [
+     "supermercado",
+     90000
+    ],
+    [
+     "tarjetas",
+     100000
+    ]
+   ],
+   "gastos": [
+    "e3",
+    "e4",
+    "e5"
+   ]
+  },
+  {
+   "m": "2026-04",
+   "from": "2026-03-25",
+   "to": "2026-04-23",
+   "salary": true,
+   "ingresos": 900000,
+   "egresos": 20000,
+   "balance": 880000,
+   "gasto": 20000,
+   "inversion": 0,
+   "impuesto": 0,
+   "liquidos": 900000,
+   "cats": [
+    [
+     "comida",
+     20000
+    ]
+   ],
+   "gastos": [
+    "e2"
+   ]
+  },
+  {
+   "m": "2026-03",
+   "from": "2026-03-01",
+   "to": "2026-03-24",
+   "salary": false,
+   "ingresos": 100000,
+   "egresos": 80000,
+   "balance": 20000,
+   "gasto": 80000,
+   "inversion": 0,
+   "impuesto": 0,
+   "liquidos": 100000,
+   "cats": [
+    [
+     "supermercado",
+     80000
+    ]
+   ],
+   "gastos": [
+    "e1"
+   ]
+  }
+ ],
+ "detalle": [
+  {
+   "m": "2026-05",
+   "previos": [
+    "2026-04",
+    "2026-03"
+   ],
+   "promedio_gasto": 50000,
+   "dias": 28,
+   "por_dia": 13928.57142857143,
+   "hasta": "2026-05-21",
+   "te_quedo": 0.5666666666666667,
+   "mas_grandes": [
+    "e3",
+    "e5",
+    "e4"
+   ],
+   "cats": [
+    {
+     "k": "casa",
+     "v": 200000,
+     "avg": 0,
+     "count": 1
+    },
+    {
+     "k": "tarjetas",
+     "v": 100000,
+     "avg": 0,
+     "count": 1
+    },
+    {
+     "k": "supermercado",
+     "v": 90000,
+     "avg": 40000,
+     "count": 1
+    }
+   ]
+  },
+  {
+   "m": "2026-04",
+   "previos": [
+    "2026-03"
+   ],
+   "promedio_gasto": 80000,
+   "dias": 30,
+   "por_dia": 666.6666666666666,
+   "hasta": "2026-04-23",
+   "te_quedo": 0.9777777777777777,
+   "mas_grandes": [
+    "e2"
+   ],
+   "cats": [
+    {
+     "k": "comida",
+     "v": 20000,
+     "avg": 0,
+     "count": 1
+    }
+   ]
+  },
+  {
+   "m": "2026-03",
+   "previos": [],
+   "promedio_gasto": 0,
+   "dias": 24,
+   "por_dia": 3333.3333333333335,
+   "hasta": "2026-03-24",
+   "te_quedo": 0.2,
+   "mas_grandes": [
+    "e1"
+   ],
+   "cats": [
+    {
+     "k": "supermercado",
+     "v": 80000,
+     "avg": 0,
+     "count": 1
+    }
+   ]
+  }
+ ],
+ "grafico": {
+  "anio": 2026,
+  "este": [
+   0,
+   0,
+   80000,
+   20000,
+   390000,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "anterior": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "mejoras": {
+  "ok": false,
+  "months": 2,
+  "need": 4
+ },
+ "este_mes": {
+  "ok": true,
+  "m": "2026-05",
+  "from": "2026-04-24",
+  "end": "2026-05-21",
+  "estimated": true,
+  "day": 27,
+  "left": 1,
+  "prev": [
+   "2026-04",
+   "2026-03"
+  ],
+  "spent": 390000,
+  "pending": 100000,
+  "pace": 50000,
+  "normal": 50000,
+  "daily": {
+   "avg": 0,
+   "max": 0
+  },
+  "bills": [
+   {
+    "k": "tarjetas",
+    "avg": 0,
+    "max": 0,
+    "paid": 100000,
+    "due": 0,
+    "dueMax": 0
+   },
+   {
+    "k": "casa",
+    "avg": 0,
+    "max": 0,
+    "paid": 200000,
+    "due": 0,
+    "dueMax": 0
+   }
+  ],
+  "billsDue": 0,
+  "need": 0,
+  "needMax": 0,
+  "have": 1355000,
+  "perDay": 1355000,
+  "usualPerDay": 0
+ }
+}

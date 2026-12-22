@@ -1,0 +1,2958 @@
+{
+ "hoy": "2026-03-18",
+ "gastos": {
+  "version": 1,
+  "ingresos": [
+   {
+    "id": "i1",
+    "date": "2024-01-05",
+    "type": "otros",
+    "desc": "Venta bici",
+    "amount": 300000
+   },
+   {
+    "id": "i2",
+    "date": "2024-03-04",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1500000
+   },
+   {
+    "id": "i3",
+    "date": "2024-04-03",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1500000
+   },
+   {
+    "id": "i4",
+    "date": "2024-05-03",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1500000
+   },
+   {
+    "id": "i5",
+    "date": "2024-06-03",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1500000
+   },
+   {
+    "id": "i6",
+    "date": "2024-07-03",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1500000
+   },
+   {
+    "id": "i7",
+    "date": "2024-08-02",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1500000
+   },
+   {
+    "id": "i8",
+    "date": "2024-09-03",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1500000
+   },
+   {
+    "id": "i9",
+    "date": "2024-10-03",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1500000
+   },
+   {
+    "id": "i10",
+    "date": "2024-11-04",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1500000
+   },
+   {
+    "id": "i11",
+    "date": "2024-12-03",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1500000
+   },
+   {
+    "id": "i12",
+    "date": "2024-12-23",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1500000
+   },
+   {
+    "id": "i13",
+    "date": "2025-02-03",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1500000
+   },
+   {
+    "id": "i14",
+    "date": "2025-03-03",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1500000
+   },
+   {
+    "id": "i15",
+    "date": "2025-04-03",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1500000
+   },
+   {
+    "id": "i16",
+    "date": "2025-05-02",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1500000
+   },
+   {
+    "id": "i17",
+    "date": "2025-06-03",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1800000
+   },
+   {
+    "id": "i18",
+    "date": "2025-07-03",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1800000
+   },
+   {
+    "id": "i19",
+    "date": "2025-07-10",
+    "type": "sueldo",
+    "desc": "Sueldo Agosto",
+    "amount": 1800000
+   },
+   {
+    "id": "i20",
+    "date": "2025-09-02",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1800000
+   },
+   {
+    "id": "i21",
+    "date": "2025-10-03",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1800000
+   },
+   {
+    "id": "i22",
+    "date": "2025-11-03",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1800000
+   },
+   {
+    "id": "i23",
+    "date": "2025-12-03",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1800000
+   },
+   {
+    "id": "i24",
+    "date": "2026-01-05",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1800000
+   },
+   {
+    "id": "i25",
+    "date": "2026-02-03",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1800000
+   },
+   {
+    "id": "i26",
+    "date": "2026-03-03",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1800000
+   },
+   {
+    "id": "i27",
+    "date": "2026-04-02",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1800000
+   },
+   {
+    "id": "i28",
+    "date": "2024-06-10",
+    "type": "impuesto",
+    "desc": "Para monotributo",
+    "amount": 500000
+   },
+   {
+    "id": "i29",
+    "date": "2025-06-10",
+    "type": "impuesto",
+    "desc": "Para monotributo",
+    "amount": 300000
+   },
+   {
+    "id": "i30",
+    "date": "2025-02-10",
+    "type": "rescate",
+    "desc": "Rescate FCI",
+    "amount": 200000
+   },
+   {
+    "id": "i31",
+    "date": "2025-01-20",
+    "type": "ganancia",
+    "desc": "Intereses FCI",
+    "amount": 15000.5
+   },
+   {
+    "id": "i32",
+    "date": "2025-09-20",
+    "type": "ganancia",
+    "desc": "Intereses FCI",
+    "amount": 22000
+   },
+   {
+    "id": "i33",
+    "date": "2025-06-30",
+    "type": "otros",
+    "desc": "Aguinaldo",
+    "amount": 750000
+   },
+   {
+    "id": "i34",
+    "date": "2025-12-20",
+    "type": "otros",
+    "desc": "Aguinaldo",
+    "amount": 900000
+   },
+   {
+    "id": "i35",
+    "date": "2026-03-25",
+    "type": "otros",
+    "desc": "Devolución",
+    "amount": 50000
+   }
+  ],
+  "egresos": [
+   {
+    "id": "e1",
+    "date": "2024-01-10",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 50000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e2",
+    "date": "2024-01-15",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 20000,
+    "cat": "comida"
+   },
+   {
+    "id": "e3",
+    "date": "2024-03-02",
+    "type": "gasto",
+    "desc": "Taxi",
+    "amount": 5000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e4",
+    "date": "2024-03-05",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 300000,
+    "cat": "casa"
+   },
+   {
+    "id": "e5",
+    "date": "2024-03-06",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 120000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e6",
+    "date": "2024-03-08",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e7",
+    "date": "2024-03-09",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 40000,
+    "cat": "comida"
+   },
+   {
+    "id": "e8",
+    "date": "2024-03-10",
+    "type": "gasto",
+    "desc": "Cuota préstamo",
+    "amount": 100000,
+    "cat": "deudas"
+   },
+   {
+    "id": "e9",
+    "date": "2024-03-11",
+    "type": "gasto",
+    "desc": "Cancha",
+    "amount": 15000,
+    "cat": "futbol"
+   },
+   {
+    "id": "e10",
+    "date": "2024-03-12",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 350000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e11",
+    "date": "2024-03-13",
+    "type": "gasto",
+    "desc": "Gimnasio",
+    "amount": 20000,
+    "cat": "deporte"
+   },
+   {
+    "id": "e12",
+    "date": "2024-03-14",
+    "type": "gasto",
+    "desc": "SUBE",
+    "amount": 30000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e13",
+    "date": "2024-03-16",
+    "type": "gasto",
+    "desc": "Farmacia",
+    "amount": 25000,
+    "cat": "salud"
+   },
+   {
+    "id": "e14",
+    "date": "2024-03-18",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e15",
+    "date": "2024-03-19",
+    "type": "gasto",
+    "desc": "supermercado ",
+    "amount": 80000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e16",
+    "date": "2024-03-22",
+    "type": "gasto",
+    "desc": "Cine",
+    "amount": 30000,
+    "cat": "ocio"
+   },
+   {
+    "id": "e17",
+    "date": "2024-03-24",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e18",
+    "date": "2024-04-04",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 300000,
+    "cat": "casa"
+   },
+   {
+    "id": "e19",
+    "date": "2024-04-05",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 120000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e20",
+    "date": "2024-04-07",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e21",
+    "date": "2024-04-08",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 40000,
+    "cat": "comida"
+   },
+   {
+    "id": "e22",
+    "date": "2024-04-09",
+    "type": "gasto",
+    "desc": "Cuota préstamo",
+    "amount": 100000,
+    "cat": "deudas"
+   },
+   {
+    "id": "e23",
+    "date": "2024-04-10",
+    "type": "gasto",
+    "desc": "Cancha",
+    "amount": 15000,
+    "cat": "futbol"
+   },
+   {
+    "id": "e24",
+    "date": "2024-04-11",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 350000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e25",
+    "date": "2024-04-12",
+    "type": "gasto",
+    "desc": "Gimnasio",
+    "amount": 20000,
+    "cat": "deporte"
+   },
+   {
+    "id": "e26",
+    "date": "2024-04-13",
+    "type": "gasto",
+    "desc": "SUBE",
+    "amount": 30000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e27",
+    "date": "2024-04-15",
+    "type": "gasto",
+    "desc": "Farmacia",
+    "amount": 25000,
+    "cat": "salud"
+   },
+   {
+    "id": "e28",
+    "date": "2024-04-17",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e29",
+    "date": "2024-04-18",
+    "type": "gasto",
+    "desc": "supermercado ",
+    "amount": 80000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e30",
+    "date": "2024-04-21",
+    "type": "gasto",
+    "desc": "Cine",
+    "amount": 30000,
+    "cat": "ocio"
+   },
+   {
+    "id": "e31",
+    "date": "2024-04-23",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e32",
+    "date": "2024-05-04",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 300000,
+    "cat": "casa"
+   },
+   {
+    "id": "e33",
+    "date": "2024-05-05",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 120000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e34",
+    "date": "2024-05-07",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e35",
+    "date": "2024-05-08",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 40000,
+    "cat": "comida"
+   },
+   {
+    "id": "e36",
+    "date": "2024-05-09",
+    "type": "gasto",
+    "desc": "Cuota préstamo",
+    "amount": 100000,
+    "cat": "deudas"
+   },
+   {
+    "id": "e37",
+    "date": "2024-05-10",
+    "type": "gasto",
+    "desc": "Cancha",
+    "amount": 15000,
+    "cat": "futbol"
+   },
+   {
+    "id": "e38",
+    "date": "2024-05-11",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 350000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e39",
+    "date": "2024-05-12",
+    "type": "gasto",
+    "desc": "Gimnasio",
+    "amount": 20000,
+    "cat": "deporte"
+   },
+   {
+    "id": "e40",
+    "date": "2024-05-13",
+    "type": "gasto",
+    "desc": "SUBE",
+    "amount": 30000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e41",
+    "date": "2024-05-15",
+    "type": "gasto",
+    "desc": "Farmacia",
+    "amount": 25000,
+    "cat": "salud"
+   },
+   {
+    "id": "e42",
+    "date": "2024-05-17",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e43",
+    "date": "2024-05-18",
+    "type": "gasto",
+    "desc": "supermercado ",
+    "amount": 80000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e44",
+    "date": "2024-05-21",
+    "type": "gasto",
+    "desc": "Cine",
+    "amount": 30000,
+    "cat": "ocio"
+   },
+   {
+    "id": "e45",
+    "date": "2024-05-23",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e46",
+    "date": "2024-06-04",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 300000,
+    "cat": "casa"
+   },
+   {
+    "id": "e47",
+    "date": "2024-06-05",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 120000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e48",
+    "date": "2024-06-07",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e49",
+    "date": "2024-06-08",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 40000,
+    "cat": "comida"
+   },
+   {
+    "id": "e50",
+    "date": "2024-06-09",
+    "type": "gasto",
+    "desc": "Cuota préstamo",
+    "amount": 100000,
+    "cat": "deudas"
+   },
+   {
+    "id": "e51",
+    "date": "2024-06-10",
+    "type": "gasto",
+    "desc": "Cancha",
+    "amount": 15000,
+    "cat": "futbol"
+   },
+   {
+    "id": "e52",
+    "date": "2024-06-11",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 350000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e53",
+    "date": "2024-06-12",
+    "type": "gasto",
+    "desc": "Gimnasio",
+    "amount": 20000,
+    "cat": "deporte"
+   },
+   {
+    "id": "e54",
+    "date": "2024-06-13",
+    "type": "gasto",
+    "desc": "SUBE",
+    "amount": 30000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e55",
+    "date": "2024-06-15",
+    "type": "gasto",
+    "desc": "Farmacia",
+    "amount": 25000,
+    "cat": "salud"
+   },
+   {
+    "id": "e56",
+    "date": "2024-06-17",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e57",
+    "date": "2024-06-18",
+    "type": "gasto",
+    "desc": "supermercado ",
+    "amount": 80000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e58",
+    "date": "2024-06-21",
+    "type": "gasto",
+    "desc": "Cine",
+    "amount": 30000,
+    "cat": "ocio"
+   },
+   {
+    "id": "e59",
+    "date": "2024-06-23",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e60",
+    "date": "2024-07-04",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 300000,
+    "cat": "casa"
+   },
+   {
+    "id": "e61",
+    "date": "2024-07-05",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 120000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e62",
+    "date": "2024-07-07",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e63",
+    "date": "2024-07-08",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 40000,
+    "cat": "comida"
+   },
+   {
+    "id": "e64",
+    "date": "2024-07-09",
+    "type": "gasto",
+    "desc": "Cuota préstamo",
+    "amount": 100000,
+    "cat": "deudas"
+   },
+   {
+    "id": "e65",
+    "date": "2024-07-10",
+    "type": "gasto",
+    "desc": "Cancha",
+    "amount": 15000,
+    "cat": "futbol"
+   },
+   {
+    "id": "e66",
+    "date": "2024-07-11",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 350000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e67",
+    "date": "2024-07-12",
+    "type": "gasto",
+    "desc": "Gimnasio",
+    "amount": 20000,
+    "cat": "deporte"
+   },
+   {
+    "id": "e68",
+    "date": "2024-07-13",
+    "type": "gasto",
+    "desc": "SUBE",
+    "amount": 30000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e69",
+    "date": "2024-07-15",
+    "type": "gasto",
+    "desc": "Farmacia",
+    "amount": 25000,
+    "cat": "salud"
+   },
+   {
+    "id": "e70",
+    "date": "2024-07-17",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e71",
+    "date": "2024-07-18",
+    "type": "gasto",
+    "desc": "supermercado ",
+    "amount": 80000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e72",
+    "date": "2024-07-21",
+    "type": "gasto",
+    "desc": "Cine",
+    "amount": 30000,
+    "cat": "ocio"
+   },
+   {
+    "id": "e73",
+    "date": "2024-07-23",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e74",
+    "date": "2024-08-03",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 300000,
+    "cat": "casa"
+   },
+   {
+    "id": "e75",
+    "date": "2024-08-04",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 120000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e76",
+    "date": "2024-08-06",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e77",
+    "date": "2024-08-07",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 40000,
+    "cat": "comida"
+   },
+   {
+    "id": "e78",
+    "date": "2024-08-08",
+    "type": "gasto",
+    "desc": "Cuota préstamo",
+    "amount": 100000,
+    "cat": "deudas"
+   },
+   {
+    "id": "e79",
+    "date": "2024-08-09",
+    "type": "gasto",
+    "desc": "Cancha",
+    "amount": 15000,
+    "cat": "futbol"
+   },
+   {
+    "id": "e80",
+    "date": "2024-08-10",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 350000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e81",
+    "date": "2024-08-11",
+    "type": "gasto",
+    "desc": "Gimnasio",
+    "amount": 20000,
+    "cat": "deporte"
+   },
+   {
+    "id": "e82",
+    "date": "2024-08-12",
+    "type": "gasto",
+    "desc": "SUBE",
+    "amount": 30000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e83",
+    "date": "2024-08-14",
+    "type": "gasto",
+    "desc": "Farmacia",
+    "amount": 25000,
+    "cat": "salud"
+   },
+   {
+    "id": "e84",
+    "date": "2024-08-16",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e85",
+    "date": "2024-08-17",
+    "type": "gasto",
+    "desc": "supermercado ",
+    "amount": 80000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e86",
+    "date": "2024-08-20",
+    "type": "gasto",
+    "desc": "Cine",
+    "amount": 30000,
+    "cat": "ocio"
+   },
+   {
+    "id": "e87",
+    "date": "2024-08-22",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e88",
+    "date": "2024-09-04",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 300000,
+    "cat": "casa"
+   },
+   {
+    "id": "e89",
+    "date": "2024-09-05",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 120000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e90",
+    "date": "2024-09-07",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e91",
+    "date": "2024-09-08",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 40000,
+    "cat": "comida"
+   },
+   {
+    "id": "e92",
+    "date": "2024-09-09",
+    "type": "gasto",
+    "desc": "Cuota préstamo",
+    "amount": 100000,
+    "cat": "deudas"
+   },
+   {
+    "id": "e93",
+    "date": "2024-09-10",
+    "type": "gasto",
+    "desc": "Cancha",
+    "amount": 15000,
+    "cat": "futbol"
+   },
+   {
+    "id": "e94",
+    "date": "2024-09-11",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 350000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e95",
+    "date": "2024-09-12",
+    "type": "gasto",
+    "desc": "Gimnasio",
+    "amount": 20000,
+    "cat": "deporte"
+   },
+   {
+    "id": "e96",
+    "date": "2024-09-13",
+    "type": "gasto",
+    "desc": "SUBE",
+    "amount": 30000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e97",
+    "date": "2024-09-15",
+    "type": "gasto",
+    "desc": "Farmacia",
+    "amount": 25000,
+    "cat": "salud"
+   },
+   {
+    "id": "e98",
+    "date": "2024-09-17",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e99",
+    "date": "2024-09-18",
+    "type": "gasto",
+    "desc": "supermercado ",
+    "amount": 80000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e100",
+    "date": "2024-09-21",
+    "type": "gasto",
+    "desc": "Cine",
+    "amount": 30000,
+    "cat": "ocio"
+   },
+   {
+    "id": "e101",
+    "date": "2024-09-23",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e102",
+    "date": "2024-10-04",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 300000,
+    "cat": "casa"
+   },
+   {
+    "id": "e103",
+    "date": "2024-10-05",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 120000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e104",
+    "date": "2024-10-07",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e105",
+    "date": "2024-10-08",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 40000,
+    "cat": "comida"
+   },
+   {
+    "id": "e106",
+    "date": "2024-10-09",
+    "type": "gasto",
+    "desc": "Cuota préstamo",
+    "amount": 100000,
+    "cat": "deudas"
+   },
+   {
+    "id": "e107",
+    "date": "2024-10-10",
+    "type": "gasto",
+    "desc": "Cancha",
+    "amount": 15000,
+    "cat": "futbol"
+   },
+   {
+    "id": "e108",
+    "date": "2024-10-11",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 350000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e109",
+    "date": "2024-10-12",
+    "type": "gasto",
+    "desc": "Gimnasio",
+    "amount": 20000,
+    "cat": "deporte"
+   },
+   {
+    "id": "e110",
+    "date": "2024-10-13",
+    "type": "gasto",
+    "desc": "SUBE",
+    "amount": 30000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e111",
+    "date": "2024-10-15",
+    "type": "gasto",
+    "desc": "Farmacia",
+    "amount": 25000,
+    "cat": "salud"
+   },
+   {
+    "id": "e112",
+    "date": "2024-10-17",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e113",
+    "date": "2024-10-18",
+    "type": "gasto",
+    "desc": "supermercado ",
+    "amount": 80000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e114",
+    "date": "2024-10-21",
+    "type": "gasto",
+    "desc": "Cine",
+    "amount": 30000,
+    "cat": "ocio"
+   },
+   {
+    "id": "e115",
+    "date": "2024-10-23",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e116",
+    "date": "2024-11-05",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 300000,
+    "cat": "casa"
+   },
+   {
+    "id": "e117",
+    "date": "2024-11-06",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 120000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e118",
+    "date": "2024-11-08",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e119",
+    "date": "2024-11-09",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 40000,
+    "cat": "comida"
+   },
+   {
+    "id": "e120",
+    "date": "2024-11-10",
+    "type": "gasto",
+    "desc": "Cuota préstamo",
+    "amount": 100000,
+    "cat": "deudas"
+   },
+   {
+    "id": "e121",
+    "date": "2024-11-11",
+    "type": "gasto",
+    "desc": "Cancha",
+    "amount": 15000,
+    "cat": "futbol"
+   },
+   {
+    "id": "e122",
+    "date": "2024-11-12",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 350000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e123",
+    "date": "2024-11-13",
+    "type": "gasto",
+    "desc": "Gimnasio",
+    "amount": 20000,
+    "cat": "deporte"
+   },
+   {
+    "id": "e124",
+    "date": "2024-11-14",
+    "type": "gasto",
+    "desc": "SUBE",
+    "amount": 30000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e125",
+    "date": "2024-11-16",
+    "type": "gasto",
+    "desc": "Farmacia",
+    "amount": 25000,
+    "cat": "salud"
+   },
+   {
+    "id": "e126",
+    "date": "2024-11-18",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e127",
+    "date": "2024-11-19",
+    "type": "gasto",
+    "desc": "supermercado ",
+    "amount": 80000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e128",
+    "date": "2024-11-22",
+    "type": "gasto",
+    "desc": "Cine",
+    "amount": 30000,
+    "cat": "ocio"
+   },
+   {
+    "id": "e129",
+    "date": "2024-11-24",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e130",
+    "date": "2024-12-04",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 300000,
+    "cat": "casa"
+   },
+   {
+    "id": "e131",
+    "date": "2024-12-05",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 120000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e132",
+    "date": "2024-12-07",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e133",
+    "date": "2024-12-08",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 40000,
+    "cat": "comida"
+   },
+   {
+    "id": "e134",
+    "date": "2024-12-09",
+    "type": "gasto",
+    "desc": "Cuota préstamo",
+    "amount": 100000,
+    "cat": "deudas"
+   },
+   {
+    "id": "e135",
+    "date": "2024-12-10",
+    "type": "gasto",
+    "desc": "Cancha",
+    "amount": 15000,
+    "cat": "futbol"
+   },
+   {
+    "id": "e136",
+    "date": "2024-12-11",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 350000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e137",
+    "date": "2024-12-12",
+    "type": "gasto",
+    "desc": "Gimnasio",
+    "amount": 20000,
+    "cat": "deporte"
+   },
+   {
+    "id": "e138",
+    "date": "2024-12-13",
+    "type": "gasto",
+    "desc": "SUBE",
+    "amount": 30000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e139",
+    "date": "2024-12-15",
+    "type": "gasto",
+    "desc": "Farmacia",
+    "amount": 25000,
+    "cat": "salud"
+   },
+   {
+    "id": "e140",
+    "date": "2024-12-17",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e141",
+    "date": "2024-12-18",
+    "type": "gasto",
+    "desc": "supermercado ",
+    "amount": 80000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e142",
+    "date": "2024-12-21",
+    "type": "gasto",
+    "desc": "Cine",
+    "amount": 30000,
+    "cat": "ocio"
+   },
+   {
+    "id": "e143",
+    "date": "2024-12-23",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e144",
+    "date": "2024-12-24",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 300000,
+    "cat": "casa"
+   },
+   {
+    "id": "e145",
+    "date": "2024-12-25",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 120000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e146",
+    "date": "2024-12-27",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e147",
+    "date": "2024-12-28",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 40000,
+    "cat": "comida"
+   },
+   {
+    "id": "e148",
+    "date": "2024-12-29",
+    "type": "gasto",
+    "desc": "Cuota préstamo",
+    "amount": 100000,
+    "cat": "deudas"
+   },
+   {
+    "id": "e149",
+    "date": "2024-12-30",
+    "type": "gasto",
+    "desc": "Cancha",
+    "amount": 15000,
+    "cat": "futbol"
+   },
+   {
+    "id": "e150",
+    "date": "2024-12-31",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 350000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e151",
+    "date": "2025-01-01",
+    "type": "gasto",
+    "desc": "Gimnasio",
+    "amount": 20000,
+    "cat": "deporte"
+   },
+   {
+    "id": "e152",
+    "date": "2025-01-02",
+    "type": "gasto",
+    "desc": "SUBE",
+    "amount": 30000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e153",
+    "date": "2025-01-04",
+    "type": "gasto",
+    "desc": "Farmacia",
+    "amount": 25000,
+    "cat": "salud"
+   },
+   {
+    "id": "e154",
+    "date": "2025-01-06",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e155",
+    "date": "2025-01-07",
+    "type": "gasto",
+    "desc": "supermercado ",
+    "amount": 80000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e156",
+    "date": "2025-01-10",
+    "type": "gasto",
+    "desc": "Cine",
+    "amount": 30000,
+    "cat": "ocio"
+   },
+   {
+    "id": "e157",
+    "date": "2025-01-12",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e158",
+    "date": "2025-02-04",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 300000,
+    "cat": "casa"
+   },
+   {
+    "id": "e159",
+    "date": "2025-02-05",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 120000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e160",
+    "date": "2025-02-07",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e161",
+    "date": "2025-02-08",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 40000,
+    "cat": "comida"
+   },
+   {
+    "id": "e162",
+    "date": "2025-02-09",
+    "type": "gasto",
+    "desc": "Cuota préstamo",
+    "amount": 100000,
+    "cat": "deudas"
+   },
+   {
+    "id": "e163",
+    "date": "2025-02-10",
+    "type": "gasto",
+    "desc": "Cancha",
+    "amount": 15000,
+    "cat": "futbol"
+   },
+   {
+    "id": "e164",
+    "date": "2025-02-11",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 350000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e165",
+    "date": "2025-02-12",
+    "type": "gasto",
+    "desc": "Gimnasio",
+    "amount": 20000,
+    "cat": "deporte"
+   },
+   {
+    "id": "e166",
+    "date": "2025-02-13",
+    "type": "gasto",
+    "desc": "SUBE",
+    "amount": 30000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e167",
+    "date": "2025-02-15",
+    "type": "gasto",
+    "desc": "Farmacia",
+    "amount": 25000,
+    "cat": "salud"
+   },
+   {
+    "id": "e168",
+    "date": "2025-02-17",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e169",
+    "date": "2025-02-18",
+    "type": "gasto",
+    "desc": "supermercado ",
+    "amount": 80000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e170",
+    "date": "2025-02-21",
+    "type": "gasto",
+    "desc": "Cine",
+    "amount": 30000,
+    "cat": "ocio"
+   },
+   {
+    "id": "e171",
+    "date": "2025-02-23",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e172",
+    "date": "2025-03-04",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 300000,
+    "cat": "casa"
+   },
+   {
+    "id": "e173",
+    "date": "2025-03-05",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 120000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e174",
+    "date": "2025-03-07",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e175",
+    "date": "2025-03-08",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 40000,
+    "cat": "comida"
+   },
+   {
+    "id": "e176",
+    "date": "2025-03-09",
+    "type": "gasto",
+    "desc": "Cuota préstamo",
+    "amount": 100000,
+    "cat": "deudas"
+   },
+   {
+    "id": "e177",
+    "date": "2025-03-10",
+    "type": "gasto",
+    "desc": "Cancha",
+    "amount": 15000,
+    "cat": "futbol"
+   },
+   {
+    "id": "e178",
+    "date": "2025-03-11",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 350000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e179",
+    "date": "2025-03-12",
+    "type": "gasto",
+    "desc": "Gimnasio",
+    "amount": 20000,
+    "cat": "deporte"
+   },
+   {
+    "id": "e180",
+    "date": "2025-03-13",
+    "type": "gasto",
+    "desc": "SUBE",
+    "amount": 30000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e181",
+    "date": "2025-03-15",
+    "type": "gasto",
+    "desc": "Farmacia",
+    "amount": 25000,
+    "cat": "salud"
+   },
+   {
+    "id": "e182",
+    "date": "2025-03-17",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e183",
+    "date": "2025-03-18",
+    "type": "gasto",
+    "desc": "supermercado ",
+    "amount": 80000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e184",
+    "date": "2025-03-21",
+    "type": "gasto",
+    "desc": "Cine",
+    "amount": 30000,
+    "cat": "ocio"
+   },
+   {
+    "id": "e185",
+    "date": "2025-03-23",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e186",
+    "date": "2025-04-04",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 300000,
+    "cat": "casa"
+   },
+   {
+    "id": "e187",
+    "date": "2025-04-05",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 120000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e188",
+    "date": "2025-04-07",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e189",
+    "date": "2025-04-08",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 40000,
+    "cat": "comida"
+   },
+   {
+    "id": "e190",
+    "date": "2025-04-09",
+    "type": "gasto",
+    "desc": "Cuota préstamo",
+    "amount": 100000,
+    "cat": "deudas"
+   },
+   {
+    "id": "e191",
+    "date": "2025-04-10",
+    "type": "gasto",
+    "desc": "Cancha",
+    "amount": 15000,
+    "cat": "futbol"
+   },
+   {
+    "id": "e192",
+    "date": "2025-04-11",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 350000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e193",
+    "date": "2025-04-12",
+    "type": "gasto",
+    "desc": "Gimnasio",
+    "amount": 20000,
+    "cat": "deporte"
+   },
+   {
+    "id": "e194",
+    "date": "2025-04-13",
+    "type": "gasto",
+    "desc": "SUBE",
+    "amount": 30000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e195",
+    "date": "2025-04-15",
+    "type": "gasto",
+    "desc": "Farmacia",
+    "amount": 25000,
+    "cat": "salud"
+   },
+   {
+    "id": "e196",
+    "date": "2025-04-17",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e197",
+    "date": "2025-04-18",
+    "type": "gasto",
+    "desc": "supermercado ",
+    "amount": 80000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e198",
+    "date": "2025-04-21",
+    "type": "gasto",
+    "desc": "Cine",
+    "amount": 30000,
+    "cat": "ocio"
+   },
+   {
+    "id": "e199",
+    "date": "2025-04-23",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e200",
+    "date": "2025-05-03",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 300000,
+    "cat": "casa"
+   },
+   {
+    "id": "e201",
+    "date": "2025-05-04",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 120000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e202",
+    "date": "2025-05-06",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e203",
+    "date": "2025-05-07",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 40000,
+    "cat": "comida"
+   },
+   {
+    "id": "e204",
+    "date": "2025-05-08",
+    "type": "gasto",
+    "desc": "Cuota préstamo",
+    "amount": 100000,
+    "cat": "deudas"
+   },
+   {
+    "id": "e205",
+    "date": "2025-05-09",
+    "type": "gasto",
+    "desc": "Cancha",
+    "amount": 15000,
+    "cat": "futbol"
+   },
+   {
+    "id": "e206",
+    "date": "2025-05-10",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 350000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e207",
+    "date": "2025-05-11",
+    "type": "gasto",
+    "desc": "Gimnasio",
+    "amount": 20000,
+    "cat": "deporte"
+   },
+   {
+    "id": "e208",
+    "date": "2025-05-12",
+    "type": "gasto",
+    "desc": "SUBE",
+    "amount": 30000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e209",
+    "date": "2025-05-14",
+    "type": "gasto",
+    "desc": "Farmacia",
+    "amount": 25000,
+    "cat": "salud"
+   },
+   {
+    "id": "e210",
+    "date": "2025-05-16",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e211",
+    "date": "2025-05-17",
+    "type": "gasto",
+    "desc": "supermercado ",
+    "amount": 80000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e212",
+    "date": "2025-05-20",
+    "type": "gasto",
+    "desc": "Cine",
+    "amount": 30000,
+    "cat": "ocio"
+   },
+   {
+    "id": "e213",
+    "date": "2025-05-22",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e214",
+    "date": "2025-06-04",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 300000,
+    "cat": "casa"
+   },
+   {
+    "id": "e215",
+    "date": "2025-06-05",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 120000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e216",
+    "date": "2025-06-07",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e217",
+    "date": "2025-06-08",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 40000,
+    "cat": "comida"
+   },
+   {
+    "id": "e218",
+    "date": "2025-06-09",
+    "type": "gasto",
+    "desc": "Cuota préstamo",
+    "amount": 100000,
+    "cat": "deudas"
+   },
+   {
+    "id": "e219",
+    "date": "2025-06-10",
+    "type": "gasto",
+    "desc": "Cancha",
+    "amount": 15000,
+    "cat": "futbol"
+   },
+   {
+    "id": "e220",
+    "date": "2025-06-11",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 350000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e221",
+    "date": "2025-06-12",
+    "type": "gasto",
+    "desc": "Gimnasio",
+    "amount": 20000,
+    "cat": "deporte"
+   },
+   {
+    "id": "e222",
+    "date": "2025-06-13",
+    "type": "gasto",
+    "desc": "SUBE",
+    "amount": 30000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e223",
+    "date": "2025-06-15",
+    "type": "gasto",
+    "desc": "Farmacia",
+    "amount": 25000,
+    "cat": "salud"
+   },
+   {
+    "id": "e224",
+    "date": "2025-06-17",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e225",
+    "date": "2025-06-18",
+    "type": "gasto",
+    "desc": "supermercado ",
+    "amount": 80000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e226",
+    "date": "2025-06-21",
+    "type": "gasto",
+    "desc": "Cine",
+    "amount": 30000,
+    "cat": "ocio"
+   },
+   {
+    "id": "e227",
+    "date": "2025-06-23",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e228",
+    "date": "2025-07-04",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 300000,
+    "cat": "casa"
+   },
+   {
+    "id": "e229",
+    "date": "2025-07-05",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 120000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e230",
+    "date": "2025-07-07",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e231",
+    "date": "2025-07-08",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 40000,
+    "cat": "comida"
+   },
+   {
+    "id": "e232",
+    "date": "2025-07-09",
+    "type": "gasto",
+    "desc": "Cuota préstamo",
+    "amount": 100000,
+    "cat": "deudas"
+   },
+   {
+    "id": "e233",
+    "date": "2025-07-10",
+    "type": "gasto",
+    "desc": "Cancha",
+    "amount": 15000,
+    "cat": "futbol"
+   },
+   {
+    "id": "e234",
+    "date": "2025-07-11",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 350000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e235",
+    "date": "2025-07-12",
+    "type": "gasto",
+    "desc": "Gimnasio",
+    "amount": 20000,
+    "cat": "deporte"
+   },
+   {
+    "id": "e236",
+    "date": "2025-07-13",
+    "type": "gasto",
+    "desc": "SUBE",
+    "amount": 30000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e237",
+    "date": "2025-07-15",
+    "type": "gasto",
+    "desc": "Farmacia",
+    "amount": 25000,
+    "cat": "salud"
+   },
+   {
+    "id": "e238",
+    "date": "2025-07-17",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e239",
+    "date": "2025-07-18",
+    "type": "gasto",
+    "desc": "supermercado ",
+    "amount": 80000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e240",
+    "date": "2025-07-21",
+    "type": "gasto",
+    "desc": "Cine",
+    "amount": 30000,
+    "cat": "ocio"
+   },
+   {
+    "id": "e241",
+    "date": "2025-07-23",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e242",
+    "date": "2025-09-03",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 300000,
+    "cat": "casa"
+   },
+   {
+    "id": "e243",
+    "date": "2025-09-04",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 120000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e244",
+    "date": "2025-09-06",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e245",
+    "date": "2025-09-07",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 40000,
+    "cat": "comida"
+   },
+   {
+    "id": "e246",
+    "date": "2025-09-09",
+    "type": "gasto",
+    "desc": "Cancha",
+    "amount": 15000,
+    "cat": "futbol"
+   },
+   {
+    "id": "e247",
+    "date": "2025-09-10",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 350000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e248",
+    "date": "2025-09-11",
+    "type": "gasto",
+    "desc": "Gimnasio",
+    "amount": 20000,
+    "cat": "deporte"
+   },
+   {
+    "id": "e249",
+    "date": "2025-09-12",
+    "type": "gasto",
+    "desc": "SUBE",
+    "amount": 30000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e250",
+    "date": "2025-09-14",
+    "type": "gasto",
+    "desc": "Farmacia",
+    "amount": 25000,
+    "cat": "salud"
+   },
+   {
+    "id": "e251",
+    "date": "2025-09-16",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e252",
+    "date": "2025-09-17",
+    "type": "gasto",
+    "desc": "supermercado ",
+    "amount": 80000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e253",
+    "date": "2025-09-20",
+    "type": "gasto",
+    "desc": "Cine",
+    "amount": 30000,
+    "cat": "ocio"
+   },
+   {
+    "id": "e254",
+    "date": "2025-09-22",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e255",
+    "date": "2025-11-04",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 300000,
+    "cat": "casa"
+   },
+   {
+    "id": "e256",
+    "date": "2025-11-05",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 120000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e257",
+    "date": "2025-11-07",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e258",
+    "date": "2025-11-08",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 40000,
+    "cat": "comida"
+   },
+   {
+    "id": "e259",
+    "date": "2025-11-10",
+    "type": "gasto",
+    "desc": "Cancha",
+    "amount": 15000,
+    "cat": "futbol"
+   },
+   {
+    "id": "e260",
+    "date": "2025-11-11",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 350000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e261",
+    "date": "2025-11-12",
+    "type": "gasto",
+    "desc": "Gimnasio",
+    "amount": 20000,
+    "cat": "deporte"
+   },
+   {
+    "id": "e262",
+    "date": "2025-11-13",
+    "type": "gasto",
+    "desc": "SUBE",
+    "amount": 30000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e263",
+    "date": "2025-11-15",
+    "type": "gasto",
+    "desc": "Farmacia",
+    "amount": 25000,
+    "cat": "salud"
+   },
+   {
+    "id": "e264",
+    "date": "2025-11-17",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e265",
+    "date": "2025-11-18",
+    "type": "gasto",
+    "desc": "supermercado ",
+    "amount": 80000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e266",
+    "date": "2025-11-21",
+    "type": "gasto",
+    "desc": "Cine",
+    "amount": 30000,
+    "cat": "ocio"
+   },
+   {
+    "id": "e267",
+    "date": "2025-11-23",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e268",
+    "date": "2025-12-04",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 300000,
+    "cat": "casa"
+   },
+   {
+    "id": "e269",
+    "date": "2025-12-05",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 120000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e270",
+    "date": "2025-12-07",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e271",
+    "date": "2025-12-08",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 40000,
+    "cat": "comida"
+   },
+   {
+    "id": "e272",
+    "date": "2025-12-10",
+    "type": "gasto",
+    "desc": "Cancha",
+    "amount": 15000,
+    "cat": "futbol"
+   },
+   {
+    "id": "e273",
+    "date": "2025-12-11",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 350000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e274",
+    "date": "2025-12-12",
+    "type": "gasto",
+    "desc": "Gimnasio",
+    "amount": 20000,
+    "cat": "deporte"
+   },
+   {
+    "id": "e275",
+    "date": "2025-12-13",
+    "type": "gasto",
+    "desc": "SUBE",
+    "amount": 30000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e276",
+    "date": "2025-12-15",
+    "type": "gasto",
+    "desc": "Farmacia",
+    "amount": 25000,
+    "cat": "salud"
+   },
+   {
+    "id": "e277",
+    "date": "2025-12-17",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e278",
+    "date": "2025-12-18",
+    "type": "gasto",
+    "desc": "supermercado ",
+    "amount": 80000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e279",
+    "date": "2025-12-21",
+    "type": "gasto",
+    "desc": "Salida",
+    "amount": 500000,
+    "cat": "ocio"
+   },
+   {
+    "id": "e280",
+    "date": "2025-12-23",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e281",
+    "date": "2026-01-06",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 300000,
+    "cat": "casa"
+   },
+   {
+    "id": "e282",
+    "date": "2026-01-07",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 120000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e283",
+    "date": "2026-01-09",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e284",
+    "date": "2026-01-10",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 40000,
+    "cat": "comida"
+   },
+   {
+    "id": "e285",
+    "date": "2026-01-12",
+    "type": "gasto",
+    "desc": "Cancha",
+    "amount": 15000,
+    "cat": "futbol"
+   },
+   {
+    "id": "e286",
+    "date": "2026-01-13",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 350000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e287",
+    "date": "2026-01-14",
+    "type": "gasto",
+    "desc": "Gimnasio",
+    "amount": 20000,
+    "cat": "deporte"
+   },
+   {
+    "id": "e288",
+    "date": "2026-01-15",
+    "type": "gasto",
+    "desc": "SUBE",
+    "amount": 30000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e289",
+    "date": "2026-01-17",
+    "type": "gasto",
+    "desc": "Farmacia",
+    "amount": 25000,
+    "cat": "salud"
+   },
+   {
+    "id": "e290",
+    "date": "2026-01-19",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e291",
+    "date": "2026-01-20",
+    "type": "gasto",
+    "desc": "supermercado ",
+    "amount": 80000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e292",
+    "date": "2026-01-23",
+    "type": "gasto",
+    "desc": "Salida",
+    "amount": 500000,
+    "cat": "ocio"
+   },
+   {
+    "id": "e293",
+    "date": "2026-01-25",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e294",
+    "date": "2026-02-04",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 300000,
+    "cat": "casa"
+   },
+   {
+    "id": "e295",
+    "date": "2026-02-05",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 120000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e296",
+    "date": "2026-02-07",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e297",
+    "date": "2026-02-08",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 40000,
+    "cat": "comida"
+   },
+   {
+    "id": "e298",
+    "date": "2026-02-10",
+    "type": "gasto",
+    "desc": "Cancha",
+    "amount": 15000,
+    "cat": "futbol"
+   },
+   {
+    "id": "e299",
+    "date": "2026-02-11",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 350000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e300",
+    "date": "2026-02-12",
+    "type": "gasto",
+    "desc": "Gimnasio",
+    "amount": 20000,
+    "cat": "deporte"
+   },
+   {
+    "id": "e301",
+    "date": "2026-02-13",
+    "type": "gasto",
+    "desc": "SUBE",
+    "amount": 30000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e302",
+    "date": "2026-02-15",
+    "type": "gasto",
+    "desc": "Farmacia",
+    "amount": 25000,
+    "cat": "salud"
+   },
+   {
+    "id": "e303",
+    "date": "2026-02-17",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e304",
+    "date": "2026-02-18",
+    "type": "gasto",
+    "desc": "supermercado ",
+    "amount": 80000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e305",
+    "date": "2026-02-21",
+    "type": "gasto",
+    "desc": "Salida",
+    "amount": 500000,
+    "cat": "ocio"
+   },
+   {
+    "id": "e306",
+    "date": "2026-02-23",
+    "type": "gasto",
+    "desc": "Kiosco",
+    "amount": 8000,
+    "cat": "varios"
+   },
+   {
+    "id": "e307",
+    "date": "2024-08-10",
+    "type": "gasto",
+    "desc": "Chino",
+    "amount": 18700,
+    "cat": "supermercado",
+    "calc": "7.500 + 11.200"
+   },
+   {
+    "id": "e308",
+    "date": "2024-11-20",
+    "type": "gasto",
+    "desc": "Notebook",
+    "amount": 350000,
+    "cat": "tecnologia"
+   },
+   {
+    "id": "e309",
+    "date": "2025-03-15",
+    "type": "gasto",
+    "desc": "Zapatillas",
+    "amount": 60000,
+    "cat": "ropa"
+   },
+   {
+    "id": "e310",
+    "date": "2025-04-20",
+    "type": "gasto",
+    "desc": "Arreglo auto",
+    "amount": 1200000,
+    "cat": "auto"
+   },
+   {
+    "id": "e311",
+    "date": "2025-05-15",
+    "type": "gasto",
+    "desc": "Pasajes",
+    "amount": 600000,
+    "cat": "viajes"
+   },
+   {
+    "id": "e312",
+    "date": "2025-06-20",
+    "type": "gasto",
+    "desc": "Gasto sin categoría",
+    "amount": 50000
+   },
+   {
+    "id": "e313",
+    "date": "2025-09-05",
+    "type": "gasto",
+    "desc": "Almuerzo",
+    "amount": 10000,
+    "cat": "comida"
+   },
+   {
+    "id": "e314",
+    "date": "2025-09-12",
+    "type": "gasto",
+    "desc": "Pizza",
+    "amount": 12345.67,
+    "cat": "comida"
+   },
+   {
+    "id": "e315",
+    "date": "2025-12-22",
+    "type": "gasto",
+    "desc": "Regalos navidad",
+    "amount": 80000,
+    "cat": "regalos"
+   },
+   {
+    "id": "e316",
+    "date": "2026-02-10",
+    "type": "gasto",
+    "desc": "Café",
+    "amount": 3000,
+    "cat": "comida"
+   },
+   {
+    "id": "e317",
+    "date": "2026-02-10",
+    "type": "gasto",
+    "desc": "Diario",
+    "amount": 2000,
+    "cat": "varios"
+   },
+   {
+    "id": "e318",
+    "date": "2024-05-10",
+    "type": "inversion",
+    "desc": "Plazo fijo",
+    "amount": 400000
+   },
+   {
+    "id": "e319",
+    "date": "2025-03-08",
+    "type": "inversion",
+    "desc": "Dólares",
+    "amount": 300000
+   },
+   {
+    "id": "e320",
+    "date": "2024-07-15",
+    "type": "impuesto",
+    "desc": "Monotributo",
+    "amount": 200000
+   },
+   {
+    "id": "e321",
+    "date": "2025-07-15",
+    "type": "impuesto",
+    "desc": "Monotributo",
+    "amount": 250000
+   },
+   {
+    "id": "e322",
+    "date": "2026-03-04",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 300000,
+    "cat": "casa"
+   },
+   {
+    "id": "e323",
+    "date": "2026-03-05",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 120000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e324",
+    "date": "2026-03-10",
+    "type": "gasto",
+    "desc": "Salida",
+    "amount": 50000,
+    "cat": "ocio"
+   },
+   {
+    "id": "e325",
+    "date": "2026-03-11",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 100000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e326",
+    "date": "2026-03-25",
+    "type": "gasto",
+    "desc": "Tarjeta Master",
+    "amount": 150000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e327",
+    "date": "2026-03-28",
+    "type": "gasto",
+    "desc": "Cumpleaños",
+    "amount": 40000,
+    "cat": "regalos"
+   },
+   {
+    "id": "e328",
+    "date": "2026-04-05",
+    "type": "gasto",
+    "desc": "Alquiler abril",
+    "amount": 300000,
+    "cat": "casa"
+   }
+  ],
+  "autoFrom": "2025-06-01"
+ },
+ "cartera": {
+  "version": 3,
+  "transactions": [
+   {
+    "id": "t1",
+    "date": "2025-01-15",
+    "type": "buy",
+    "ticker": "SPY",
+    "qty": 10,
+    "priceArs": 30000,
+    "ccl": 1200
+   },
+   {
+    "id": "t2",
+    "date": "2025-07-20",
+    "type": "buy",
+    "ticker": "SPY",
+    "qty": 5,
+    "priceArs": 35000.5,
+    "ccl": 1250
+   },
+   {
+    "id": "t3",
+    "date": "2025-09-05",
+    "type": "buy",
+    "ticker": "AAPL",
+    "qty": 1234,
+    "priceArs": 100,
+    "ccl": 1300
+   },
+   {
+    "id": "t4",
+    "date": "2025-11-12",
+    "type": "sell",
+    "ticker": "SPY",
+    "qty": 3,
+    "priceArs": 40000,
+    "ccl": 1400
+   },
+   {
+    "id": "t5",
+    "date": "2026-03-30",
+    "type": "buy",
+    "ticker": "QQQ",
+    "qty": 2.5,
+    "priceArs": 20000,
+    "ccl": 1450
+   }
+  ],
+  "crypto": [
+   {
+    "id": "c1",
+    "date": "2025-03-01",
+    "type": "buy",
+    "asset": "BTC",
+    "qty": 0.001,
+    "ars": 100000,
+    "cripto": 1200,
+    "ccl": null
+   },
+   {
+    "id": "c2",
+    "date": "2025-08-15",
+    "type": "buy",
+    "asset": "BTC",
+    "qty": 0.00123456,
+    "ars": 150000.5,
+    "cripto": 1300,
+    "ccl": null
+   },
+   {
+    "id": "c3",
+    "date": "2026-01-20",
+    "type": "sell",
+    "asset": "BTC",
+    "qty": 0.0005,
+    "ars": 70000,
+    "cripto": 1400,
+    "ccl": 1390
+   }
+  ]
+ }
+}

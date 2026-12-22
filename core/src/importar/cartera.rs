@@ -368,7 +368,7 @@ impl Preparado for CarteraPreparada {
 mod tests {
     use super::*;
     use crate::db::Base;
-    use crate::gastos::balances;
+    use crate::gastos::{Movimientos, balances};
     use crate::importar::{datos_actuales, preparar_gastos};
 
     const EJEMPLO: &str = r#"{
@@ -422,6 +422,7 @@ mod tests {
         let mut base = Base::en_memoria().unwrap();
         preparar_gastos(
             r#"{"autoFrom":"2026-01-15","ingresos":[{"id":"i","date":"2026-01-01","type":"sueldo","amount":1000000}],"egresos":[]}"#,
+            crate::fechas::hoy(),
         )
         .unwrap()
         .guardar(&mut base)
@@ -436,7 +437,7 @@ mod tests {
 
         // Desde autoFrom (15/01): compra QQQ 2 × 30.000, venta SPY 1 × 46.000, compra BTC 150.000.
         // La compra de SPY del 10/01 es anterior y no entra.
-        let b = balances(&base).unwrap();
+        let b = balances(&Movimientos::cargar(&base, crate::fechas::hoy()).unwrap());
         assert_eq!(b.desde_inversiones, 3);
         assert_eq!(
             b.liquido.centavos(),

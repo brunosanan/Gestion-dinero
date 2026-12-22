@@ -1,0 +1,653 @@
+{
+ "hoy": "2026-03-10",
+ "gastos": {
+  "version": 1,
+  "ingresos": [
+   {
+    "id": "i1",
+    "date": "2025-01-02",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1000000
+   },
+   {
+    "id": "i2",
+    "date": "2025-02-02",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1000000
+   },
+   {
+    "id": "i3",
+    "date": "2025-03-02",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1000000
+   },
+   {
+    "id": "i4",
+    "date": "2025-04-02",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1000000
+   },
+   {
+    "id": "i5",
+    "date": "2025-05-02",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1000000
+   },
+   {
+    "id": "i6",
+    "date": "2025-06-02",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1000000
+   },
+   {
+    "id": "i7",
+    "date": "2025-07-02",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1000000
+   },
+   {
+    "id": "i8",
+    "date": "2025-08-02",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1000000
+   },
+   {
+    "id": "i9",
+    "date": "2025-09-02",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1000000
+   },
+   {
+    "id": "i10",
+    "date": "2025-10-02",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1000000
+   },
+   {
+    "id": "i11",
+    "date": "2025-11-02",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1000000
+   },
+   {
+    "id": "i12",
+    "date": "2025-12-02",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1000000
+   },
+   {
+    "id": "i13",
+    "date": "2026-01-02",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1000000
+   },
+   {
+    "id": "i14",
+    "date": "2026-02-02",
+    "type": "sueldo",
+    "desc": "Sueldo",
+    "amount": 1000000
+   }
+  ],
+  "egresos": [
+   {
+    "id": "e1",
+    "date": "2025-01-03",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 250000,
+    "cat": "casa"
+   },
+   {
+    "id": "e2",
+    "date": "2025-01-05",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 150000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e3",
+    "date": "2025-01-08",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 200000,
+    "cat": "comida"
+   },
+   {
+    "id": "e4",
+    "date": "2025-01-10",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 100000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e5",
+    "date": "2025-01-12",
+    "type": "gasto",
+    "desc": "Nafta",
+    "amount": 50000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e6",
+    "date": "2025-02-03",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 250000,
+    "cat": "casa"
+   },
+   {
+    "id": "e7",
+    "date": "2025-02-05",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 150000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e8",
+    "date": "2025-02-08",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 200000,
+    "cat": "comida"
+   },
+   {
+    "id": "e9",
+    "date": "2025-02-10",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 100000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e10",
+    "date": "2025-02-12",
+    "type": "gasto",
+    "desc": "Nafta",
+    "amount": 50000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e11",
+    "date": "2025-03-03",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 250000,
+    "cat": "casa"
+   },
+   {
+    "id": "e12",
+    "date": "2025-03-05",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 150000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e13",
+    "date": "2025-03-08",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 200000,
+    "cat": "comida"
+   },
+   {
+    "id": "e14",
+    "date": "2025-03-10",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 100000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e15",
+    "date": "2025-03-12",
+    "type": "gasto",
+    "desc": "Nafta",
+    "amount": 50000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e16",
+    "date": "2025-04-03",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 250000,
+    "cat": "casa"
+   },
+   {
+    "id": "e17",
+    "date": "2025-04-05",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 150000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e18",
+    "date": "2025-04-08",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 200000,
+    "cat": "comida"
+   },
+   {
+    "id": "e19",
+    "date": "2025-04-10",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 100000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e20",
+    "date": "2025-04-12",
+    "type": "gasto",
+    "desc": "Nafta",
+    "amount": 50000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e21",
+    "date": "2025-05-03",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 250000,
+    "cat": "casa"
+   },
+   {
+    "id": "e22",
+    "date": "2025-05-05",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 150000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e23",
+    "date": "2025-05-08",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 200000,
+    "cat": "comida"
+   },
+   {
+    "id": "e24",
+    "date": "2025-05-10",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 100000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e25",
+    "date": "2025-05-12",
+    "type": "gasto",
+    "desc": "Nafta",
+    "amount": 50000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e26",
+    "date": "2025-06-03",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 250000,
+    "cat": "casa"
+   },
+   {
+    "id": "e27",
+    "date": "2025-06-05",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 150000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e28",
+    "date": "2025-06-08",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 200000,
+    "cat": "comida"
+   },
+   {
+    "id": "e29",
+    "date": "2025-06-10",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 100000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e30",
+    "date": "2025-06-12",
+    "type": "gasto",
+    "desc": "Nafta",
+    "amount": 50000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e31",
+    "date": "2025-07-03",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 250000,
+    "cat": "casa"
+   },
+   {
+    "id": "e32",
+    "date": "2025-07-05",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 150000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e33",
+    "date": "2025-07-08",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 200000,
+    "cat": "comida"
+   },
+   {
+    "id": "e34",
+    "date": "2025-07-10",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 100000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e35",
+    "date": "2025-07-12",
+    "type": "gasto",
+    "desc": "Nafta",
+    "amount": 50000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e36",
+    "date": "2025-08-03",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 250000,
+    "cat": "casa"
+   },
+   {
+    "id": "e37",
+    "date": "2025-08-05",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 150000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e38",
+    "date": "2025-08-08",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 200000,
+    "cat": "comida"
+   },
+   {
+    "id": "e39",
+    "date": "2025-08-10",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 100000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e40",
+    "date": "2025-08-12",
+    "type": "gasto",
+    "desc": "Nafta",
+    "amount": 50000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e41",
+    "date": "2025-09-03",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 250000,
+    "cat": "casa"
+   },
+   {
+    "id": "e42",
+    "date": "2025-09-05",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 150000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e43",
+    "date": "2025-09-08",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 200000,
+    "cat": "comida"
+   },
+   {
+    "id": "e44",
+    "date": "2025-09-10",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 100000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e45",
+    "date": "2025-09-12",
+    "type": "gasto",
+    "desc": "Nafta",
+    "amount": 50000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e46",
+    "date": "2025-10-03",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 250000,
+    "cat": "casa"
+   },
+   {
+    "id": "e47",
+    "date": "2025-10-05",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 150000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e48",
+    "date": "2025-10-08",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 200000,
+    "cat": "comida"
+   },
+   {
+    "id": "e49",
+    "date": "2025-10-10",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 100000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e50",
+    "date": "2025-10-12",
+    "type": "gasto",
+    "desc": "Nafta",
+    "amount": 50000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e51",
+    "date": "2025-11-03",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 250000,
+    "cat": "casa"
+   },
+   {
+    "id": "e52",
+    "date": "2025-11-05",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 150000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e53",
+    "date": "2025-11-08",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 50000,
+    "cat": "comida"
+   },
+   {
+    "id": "e54",
+    "date": "2025-11-10",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 100000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e55",
+    "date": "2025-11-12",
+    "type": "gasto",
+    "desc": "Nafta",
+    "amount": 50000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e56",
+    "date": "2025-12-03",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 250000,
+    "cat": "casa"
+   },
+   {
+    "id": "e57",
+    "date": "2025-12-05",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 150000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e58",
+    "date": "2025-12-08",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 50000,
+    "cat": "comida"
+   },
+   {
+    "id": "e59",
+    "date": "2025-12-10",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 100000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e60",
+    "date": "2025-12-12",
+    "type": "gasto",
+    "desc": "Nafta",
+    "amount": 50000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e61",
+    "date": "2026-01-03",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 250000,
+    "cat": "casa"
+   },
+   {
+    "id": "e62",
+    "date": "2026-01-05",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 150000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e63",
+    "date": "2026-01-08",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 50000,
+    "cat": "comida"
+   },
+   {
+    "id": "e64",
+    "date": "2026-01-10",
+    "type": "gasto",
+    "desc": "Tarjeta Visa",
+    "amount": 100000,
+    "cat": "tarjetas"
+   },
+   {
+    "id": "e65",
+    "date": "2026-01-12",
+    "type": "gasto",
+    "desc": "Nafta",
+    "amount": 50000,
+    "cat": "transporte"
+   },
+   {
+    "id": "e66",
+    "date": "2026-02-03",
+    "type": "gasto",
+    "desc": "Alquiler",
+    "amount": 250000,
+    "cat": "casa"
+   },
+   {
+    "id": "e67",
+    "date": "2026-02-05",
+    "type": "gasto",
+    "desc": "Supermercado",
+    "amount": 150000,
+    "cat": "supermercado"
+   },
+   {
+    "id": "e68",
+    "date": "2026-02-08",
+    "type": "gasto",
+    "desc": "Delivery",
+    "amount": 50000,
+    "cat": "comida"
+   }
+  ],
+  "autoFrom": "2025-01-01"
+ }
+}

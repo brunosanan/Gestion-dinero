@@ -13,6 +13,9 @@ y MAYOR cuando cambia mucho. Las notas de cada versión son las que muestra el a
 - Importación de `gastos.json` y `cartera.json` de la versión web, cada uno por separado: valida igual que la web, pasa los pesos a centavos,
   hace backup previo si ya había datos y muestra un popup con lo que no se pudo importar (o "Importación exitosa").
 - Pantalla de inicio con el resumen de lo que hay en la base: balances, totales por tipo y registros de Inversiones.
+- Cálculos de Gastos en Rust (F2): balances, listas y pendientes, meses de sueldo a sueldo, detalle de cada mes,
+  gráfico por año, Mejoras y "Este mes". Se prueban contra la versión web con una muestra sintética y con tus datos.
 
 ### Cambiado
 - La versión web pasa a `web-legacy/` y se sigue usando hasta que la app nueva la reemplace.
+- "Este mes" también compara con los meses cerrados sin gastos (la web los salteaba).

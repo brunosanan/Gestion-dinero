@@ -1,0 +1,9 @@
+{
+ "hoy": "2026-01-15",
+ "gastos": {
+  "version": 1,
+  "ingresos": [],
+  "egresos": [],
+  "autoFrom": "2025-01-01"
+ }
+}

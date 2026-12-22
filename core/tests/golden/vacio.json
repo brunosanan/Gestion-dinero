@@ -1,0 +1,64 @@
+{
+ "hoy": "2026-01-15",
+ "balances": {
+  "liquido": 0,
+  "reservado": 0,
+  "total": 0,
+  "ingresos": 0,
+  "egresos": 0,
+  "count": 0
+ },
+ "ingresos": [],
+ "egresos": [],
+ "pendientes": [],
+ "descripciones": {
+  "ingresos": [],
+  "egresos": []
+ },
+ "periodos": [],
+ "mes_de": {
+  "2026-01-15": "2026-01"
+ },
+ "actual": "2026-01",
+ "meses": [],
+ "detalle": [],
+ "grafico": {
+  "anio": 2026,
+  "este": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "anterior": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "mejoras": {
+  "ok": false,
+  "months": 0,
+  "need": 4
+ },
+ "este_mes": {
+  "ok": false
+ }
+}

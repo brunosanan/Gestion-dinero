@@ -1,0 +1,1269 @@
+{
+ "hoy": "2025-08-20",
+ "balances": {
+  "liquido": -940000,
+  "reservado": 0,
+  "total": -940000,
+  "ingresos": 1600000,
+  "egresos": 2540000,
+  "count": 31
+ },
+ "ingresos": [
+  {
+   "id": "i3",
+   "date": "2025-03-05",
+   "type": "otros",
+   "desc": "Changas",
+   "amount": 500000,
+   "cat": null,
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "i4",
+   "date": "2025-02-10",
+   "type": "impuesto",
+   "desc": "Para impuestos",
+   "amount": 100000,
+   "cat": null,
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "i2",
+   "date": "2025-02-05",
+   "type": "otros",
+   "desc": "Changas",
+   "amount": 500000,
+   "cat": null,
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "i1",
+   "date": "2025-01-05",
+   "type": "otros",
+   "desc": "Changas",
+   "amount": 500000,
+   "cat": null,
+   "calc": null,
+   "auto": null
+  }
+ ],
+ "egresos": [
+  {
+   "id": "e25",
+   "date": "2025-08-20",
+   "type": "gasto",
+   "desc": "Salidas",
+   "amount": 20000,
+   "cat": "ocio",
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "e24",
+   "date": "2025-08-10",
+   "type": "gasto",
+   "desc": "Delivery",
+   "amount": 30000,
+   "cat": "comida",
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "e23",
+   "date": "2025-08-03",
+   "type": "gasto",
+   "desc": "Supermercado",
+   "amount": 100000,
+   "cat": "supermercado",
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "e22",
+   "date": "2025-07-20",
+   "type": "gasto",
+   "desc": "Salidas",
+   "amount": 150000,
+   "cat": "ocio",
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "e21",
+   "date": "2025-07-10",
+   "type": "gasto",
+   "desc": "Delivery",
+   "amount": 30000,
+   "cat": "comida",
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "e20",
+   "date": "2025-07-03",
+   "type": "gasto",
+   "desc": "Supermercado",
+   "amount": 100000,
+   "cat": "supermercado",
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "e19",
+   "date": "2025-06-20",
+   "type": "gasto",
+   "desc": "Salidas",
+   "amount": 150000,
+   "cat": "ocio",
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "e18",
+   "date": "2025-06-10",
+   "type": "gasto",
+   "desc": "Delivery",
+   "amount": 30000,
+   "cat": "comida",
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "e1",
+   "date": "2025-06-10",
+   "type": "impuesto",
+   "desc": "Ganancias",
+   "amount": 100000,
+   "cat": null,
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "e17",
+   "date": "2025-06-03",
+   "type": "gasto",
+   "desc": "Supermercado",
+   "amount": 100000,
+   "cat": "supermercado",
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "e16",
+   "date": "2025-05-20",
+   "type": "gasto",
+   "desc": "Salidas",
+   "amount": 150000,
+   "cat": "ocio",
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "e15",
+   "date": "2025-05-10",
+   "type": "gasto",
+   "desc": "Delivery",
+   "amount": 30000,
+   "cat": "comida",
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "e14",
+   "date": "2025-05-03",
+   "type": "gasto",
+   "desc": "Supermercado",
+   "amount": 100000,
+   "cat": "supermercado",
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "e13",
+   "date": "2025-03-20",
+   "type": "gasto",
+   "desc": "Salidas",
+   "amount": 20000,
+   "cat": "ocio",
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "e12",
+   "date": "2025-03-15",
+   "type": "gasto",
+   "desc": "Tarjeta",
+   "amount": 200000,
+   "cat": "tarjetas",
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "e11",
+   "date": "2025-03-10",
+   "type": "gasto",
+   "desc": "Delivery",
+   "amount": 30000,
+   "cat": "comida",
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "e10",
+   "date": "2025-03-03",
+   "type": "gasto",
+   "desc": "Supermercado",
+   "amount": 100000,
+   "cat": "supermercado",
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "e9",
+   "date": "2025-02-20",
+   "type": "gasto",
+   "desc": "Salidas",
+   "amount": 20000,
+   "cat": "ocio",
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "e8",
+   "date": "2025-02-15",
+   "type": "gasto",
+   "desc": "Tarjeta",
+   "amount": 200000,
+   "cat": "tarjetas",
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "e7",
+   "date": "2025-02-10",
+   "type": "gasto",
+   "desc": "Delivery",
+   "amount": 30000,
+   "cat": "comida",
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "e6",
+   "date": "2025-02-03",
+   "type": "gasto",
+   "desc": "Supermercado",
+   "amount": 100000,
+   "cat": "supermercado",
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "e5",
+   "date": "2025-01-20",
+   "type": "gasto",
+   "desc": "Salidas",
+   "amount": 20000,
+   "cat": "ocio",
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "e4",
+   "date": "2025-01-15",
+   "type": "gasto",
+   "desc": "Tarjeta",
+   "amount": 200000,
+   "cat": "tarjetas",
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "e3",
+   "date": "2025-01-10",
+   "type": "gasto",
+   "desc": "Delivery",
+   "amount": 30000,
+   "cat": "comida",
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "e2",
+   "date": "2025-01-03",
+   "type": "gasto",
+   "desc": "Supermercado",
+   "amount": 100000,
+   "cat": "supermercado",
+   "calc": null,
+   "auto": null
+  }
+ ],
+ "pendientes": [
+  {
+   "id": "e26",
+   "date": "2025-08-25",
+   "type": "gasto",
+   "desc": "Expensas",
+   "amount": 200000,
+   "cat": "casa",
+   "calc": null,
+   "auto": null
+  },
+  {
+   "id": "e27",
+   "date": "2025-09-05",
+   "type": "gasto",
+   "desc": "Expensas",
+   "amount": 200000,
+   "cat": "casa",
+   "calc": null,
+   "auto": null
+  }
+ ],
+ "descripciones": {
+  "ingresos": [
+   {
+    "desc": "Changas",
+    "type": "otros",
+    "cat": ""
+   },
+   {
+    "desc": "Para impuestos",
+    "type": "impuesto",
+    "cat": ""
+   }
+  ],
+  "egresos": [
+   {
+    "desc": "Salidas",
+    "type": "gasto",
+    "cat": "ocio"
+   },
+   {
+    "desc": "Delivery",
+    "type": "gasto",
+    "cat": "comida"
+   },
+   {
+    "desc": "Supermercado",
+    "type": "gasto",
+    "cat": "supermercado"
+   },
+   {
+    "desc": "Ganancias",
+    "type": "impuesto",
+    "cat": ""
+   },
+   {
+    "desc": "Tarjeta",
+    "type": "gasto",
+    "cat": "tarjetas"
+   }
+  ]
+ },
+ "periodos": [],
+ "mes_de": {
+  "2025-01-03": "2025-01",
+  "2025-01-05": "2025-01",
+  "2025-01-10": "2025-01",
+  "2025-01-15": "2025-01",
+  "2025-01-20": "2025-01",
+  "2025-02-03": "2025-02",
+  "2025-02-05": "2025-02",
+  "2025-02-10": "2025-02",
+  "2025-02-15": "2025-02",
+  "2025-02-20": "2025-02",
+  "2025-03-03": "2025-03",
+  "2025-03-05": "2025-03",
+  "2025-03-10": "2025-03",
+  "2025-03-15": "2025-03",
+  "2025-03-20": "2025-03",
+  "2025-05-03": "2025-05",
+  "2025-05-10": "2025-05",
+  "2025-05-20": "2025-05",
+  "2025-06-03": "2025-06",
+  "2025-06-10": "2025-06",
+  "2025-06-20": "2025-06",
+  "2025-07-03": "2025-07",
+  "2025-07-10": "2025-07",
+  "2025-07-20": "2025-07",
+  "2025-08-03": "2025-08",
+  "2025-08-10": "2025-08",
+  "2025-08-20": "2025-08",
+  "2025-08-25": "2025-08",
+  "2025-09-05": "2025-09"
+ },
+ "actual": "2025-08",
+ "meses": [
+  {
+   "m": "2025-09",
+   "from": "2025-09-01",
+   "to": "2025-09-30",
+   "salary": false,
+   "ingresos": 0,
+   "egresos": 200000,
+   "balance": -200000,
+   "gasto": 200000,
+   "inversion": 0,
+   "impuesto": 0,
+   "liquidos": 0,
+   "cats": [
+    [
+     "casa",
+     200000
+    ]
+   ],
+   "gastos": [
+    "e27"
+   ]
+  },
+  {
+   "m": "2025-08",
+   "from": "2025-08-01",
+   "to": "2025-08-31",
+   "salary": false,
+   "ingresos": 0,
+   "egresos": 350000,
+   "balance": -350000,
+   "gasto": 350000,
+   "inversion": 0,
+   "impuesto": 0,
+   "liquidos": 0,
+   "cats": [
+    [
+     "supermercado",
+     100000
+    ],
+    [
+     "comida",
+     30000
+    ],
+    [
+     "ocio",
+     20000
+    ],
+    [
+     "casa",
+     200000
+    ]
+   ],
+   "gastos": [
+    "e23",
+    "e24",
+    "e25",
+    "e26"
+   ]
+  },
+  {
+   "m": "2025-07",
+   "from": "2025-07-01",
+   "to": "2025-07-31",
+   "salary": false,
+   "ingresos": 0,
+   "egresos": 280000,
+   "balance": -280000,
+   "gasto": 280000,
+   "inversion": 0,
+   "impuesto": 0,
+   "liquidos": 0,
+   "cats": [
+    [
+     "supermercado",
+     100000
+    ],
+    [
+     "comida",
+     30000
+    ],
+    [
+     "ocio",
+     150000
+    ]
+   ],
+   "gastos": [
+    "e20",
+    "e21",
+    "e22"
+   ]
+  },
+  {
+   "m": "2025-06",
+   "from": "2025-06-01",
+   "to": "2025-06-30",
+   "salary": false,
+   "ingresos": 0,
+   "egresos": 380000,
+   "balance": -380000,
+   "gasto": 280000,
+   "inversion": 0,
+   "impuesto": 100000,
+   "liquidos": 0,
+   "cats": [
+    [
+     "supermercado",
+     100000
+    ],
+    [
+     "comida",
+     30000
+    ],
+    [
+     "ocio",
+     150000
+    ]
+   ],
+   "gastos": [
+    "e17",
+    "e18",
+    "e19"
+   ]
+  },
+  {
+   "m": "2025-05",
+   "from": "2025-05-01",
+   "to": "2025-05-31",
+   "salary": false,
+   "ingresos": 0,
+   "egresos": 280000,
+   "balance": -280000,
+   "gasto": 280000,
+   "inversion": 0,
+   "impuesto": 0,
+   "liquidos": 0,
+   "cats": [
+    [
+     "supermercado",
+     100000
+    ],
+    [
+     "comida",
+     30000
+    ],
+    [
+     "ocio",
+     150000
+    ]
+   ],
+   "gastos": [
+    "e14",
+    "e15",
+    "e16"
+   ]
+  },
+  {
+   "m": "2025-04",
+   "from": "2025-04-01",
+   "to": "2025-04-30",
+   "salary": false,
+   "ingresos": 0,
+   "egresos": 0,
+   "balance": 0,
+   "gasto": 0,
+   "inversion": 0,
+   "impuesto": 0,
+   "liquidos": 0,
+   "cats": [],
+   "gastos": []
+  },
+  {
+   "m": "2025-03",
+   "from": "2025-03-01",
+   "to": "2025-03-31",
+   "salary": false,
+   "ingresos": 500000,
+   "egresos": 350000,
+   "balance": 150000,
+   "gasto": 350000,
+   "inversion": 0,
+   "impuesto": 0,
+   "liquidos": 500000,
+   "cats": [
+    [
+     "supermercado",
+     100000
+    ],
+    [
+     "comida",
+     30000
+    ],
+    [
+     "tarjetas",
+     200000
+    ],
+    [
+     "ocio",
+     20000
+    ]
+   ],
+   "gastos": [
+    "e10",
+    "e11",
+    "e12",
+    "e13"
+   ]
+  },
+  {
+   "m": "2025-02",
+   "from": "2025-02-01",
+   "to": "2025-02-28",
+   "salary": false,
+   "ingresos": 600000,
+   "egresos": 350000,
+   "balance": 250000,
+   "gasto": 350000,
+   "inversion": 0,
+   "impuesto": 0,
+   "liquidos": 500000,
+   "cats": [
+    [
+     "supermercado",
+     100000
+    ],
+    [
+     "comida",
+     30000
+    ],
+    [
+     "tarjetas",
+     200000
+    ],
+    [
+     "ocio",
+     20000
+    ]
+   ],
+   "gastos": [
+    "e6",
+    "e7",
+    "e8",
+    "e9"
+   ]
+  },
+  {
+   "m": "2025-01",
+   "from": "2025-01-01",
+   "to": "2025-01-31",
+   "salary": false,
+   "ingresos": 500000,
+   "egresos": 350000,
+   "balance": 150000,
+   "gasto": 350000,
+   "inversion": 0,
+   "impuesto": 0,
+   "liquidos": 500000,
+   "cats": [
+    [
+     "supermercado",
+     100000
+    ],
+    [
+     "comida",
+     30000
+    ],
+    [
+     "tarjetas",
+     200000
+    ],
+    [
+     "ocio",
+     20000
+    ]
+   ],
+   "gastos": [
+    "e2",
+    "e3",
+    "e4",
+    "e5"
+   ]
+  }
+ ],
+ "detalle": [
+  {
+   "m": "2025-09",
+   "previos": [
+    "2025-08",
+    "2025-07",
+    "2025-06",
+    "2025-05",
+    "2025-04",
+    "2025-03"
+   ],
+   "promedio_gasto": 256666.66666666666,
+   "dias": 30,
+   "por_dia": 6666.666666666667,
+   "hasta": "2025-09-30",
+   "te_quedo": null,
+   "mas_grandes": [
+    "e27"
+   ],
+   "cats": [
+    {
+     "k": "casa",
+     "v": 200000,
+     "avg": 33333.333333333336,
+     "count": 1
+    }
+   ]
+  },
+  {
+   "m": "2025-08",
+   "previos": [
+    "2025-07",
+    "2025-06",
+    "2025-05",
+    "2025-04",
+    "2025-03",
+    "2025-02"
+   ],
+   "promedio_gasto": 256666.66666666666,
+   "dias": 31,
+   "por_dia": 11290.322580645161,
+   "hasta": "2025-08-31",
+   "te_quedo": null,
+   "mas_grandes": [
+    "e26",
+    "e23",
+    "e24",
+    "e25"
+   ],
+   "cats": [
+    {
+     "k": "casa",
+     "v": 200000,
+     "avg": 0,
+     "count": 1
+    },
+    {
+     "k": "supermercado",
+     "v": 100000,
+     "avg": 83333.33333333333,
+     "count": 1
+    },
+    {
+     "k": "comida",
+     "v": 30000,
+     "avg": 25000,
+     "count": 1
+    },
+    {
+     "k": "ocio",
+     "v": 20000,
+     "avg": 81666.66666666667,
+     "count": 1
+    }
+   ]
+  },
+  {
+   "m": "2025-07",
+   "previos": [
+    "2025-06",
+    "2025-05",
+    "2025-04",
+    "2025-03",
+    "2025-02",
+    "2025-01"
+   ],
+   "promedio_gasto": 268333.3333333333,
+   "dias": 31,
+   "por_dia": 9032.258064516129,
+   "hasta": "2025-07-31",
+   "te_quedo": null,
+   "mas_grandes": [
+    "e22",
+    "e20",
+    "e21"
+   ],
+   "cats": [
+    {
+     "k": "ocio",
+     "v": 150000,
+     "avg": 60000,
+     "count": 1
+    },
+    {
+     "k": "supermercado",
+     "v": 100000,
+     "avg": 83333.33333333333,
+     "count": 1
+    },
+    {
+     "k": "comida",
+     "v": 30000,
+     "avg": 25000,
+     "count": 1
+    }
+   ]
+  },
+  {
+   "m": "2025-06",
+   "previos": [
+    "2025-05",
+    "2025-04",
+    "2025-03",
+    "2025-02",
+    "2025-01"
+   ],
+   "promedio_gasto": 266000,
+   "dias": 30,
+   "por_dia": 9333.333333333334,
+   "hasta": "2025-06-30",
+   "te_quedo": null,
+   "mas_grandes": [
+    "e19",
+    "e17",
+    "e18"
+   ],
+   "cats": [
+    {
+     "k": "ocio",
+     "v": 150000,
+     "avg": 42000,
+     "count": 1
+    },
+    {
+     "k": "supermercado",
+     "v": 100000,
+     "avg": 80000,
+     "count": 1
+    },
+    {
+     "k": "comida",
+     "v": 30000,
+     "avg": 24000,
+     "count": 1
+    }
+   ]
+  },
+  {
+   "m": "2025-05",
+   "previos": [
+    "2025-04",
+    "2025-03",
+    "2025-02",
+    "2025-01"
+   ],
+   "promedio_gasto": 262500,
+   "dias": 31,
+   "por_dia": 9032.258064516129,
+   "hasta": "2025-05-31",
+   "te_quedo": null,
+   "mas_grandes": [
+    "e16",
+    "e14",
+    "e15"
+   ],
+   "cats": [
+    {
+     "k": "ocio",
+     "v": 150000,
+     "avg": 15000,
+     "count": 1
+    },
+    {
+     "k": "supermercado",
+     "v": 100000,
+     "avg": 75000,
+     "count": 1
+    },
+    {
+     "k": "comida",
+     "v": 30000,
+     "avg": 22500,
+     "count": 1
+    }
+   ]
+  },
+  {
+   "m": "2025-04",
+   "previos": [
+    "2025-03",
+    "2025-02",
+    "2025-01"
+   ],
+   "promedio_gasto": 350000,
+   "dias": 30,
+   "por_dia": 0,
+   "hasta": "2025-04-30",
+   "te_quedo": null,
+   "mas_grandes": [],
+   "cats": []
+  },
+  {
+   "m": "2025-03",
+   "previos": [
+    "2025-02",
+    "2025-01"
+   ],
+   "promedio_gasto": 350000,
+   "dias": 31,
+   "por_dia": 11290.322580645161,
+   "hasta": "2025-03-31",
+   "te_quedo": 0.3,
+   "mas_grandes": [
+    "e12",
+    "e10",
+    "e11",
+    "e13"
+   ],
+   "cats": [
+    {
+     "k": "tarjetas",
+     "v": 200000,
+     "avg": 200000,
+     "count": 1
+    },
+    {
+     "k": "supermercado",
+     "v": 100000,
+     "avg": 100000,
+     "count": 1
+    },
+    {
+     "k": "comida",
+     "v": 30000,
+     "avg": 30000,
+     "count": 1
+    },
+    {
+     "k": "ocio",
+     "v": 20000,
+     "avg": 20000,
+     "count": 1
+    }
+   ]
+  },
+  {
+   "m": "2025-02",
+   "previos": [
+    "2025-01"
+   ],
+   "promedio_gasto": 350000,
+   "dias": 28,
+   "por_dia": 12500,
+   "hasta": "2025-02-28",
+   "te_quedo": 0.3,
+   "mas_grandes": [
+    "e8",
+    "e6",
+    "e7",
+    "e9"
+   ],
+   "cats": [
+    {
+     "k": "tarjetas",
+     "v": 200000,
+     "avg": 200000,
+     "count": 1
+    },
+    {
+     "k": "supermercado",
+     "v": 100000,
+     "avg": 100000,
+     "count": 1
+    },
+    {
+     "k": "comida",
+     "v": 30000,
+     "avg": 30000,
+     "count": 1
+    },
+    {
+     "k": "ocio",
+     "v": 20000,
+     "avg": 20000,
+     "count": 1
+    }
+   ]
+  },
+  {
+   "m": "2025-01",
+   "previos": [],
+   "promedio_gasto": 0,
+   "dias": 31,
+   "por_dia": 11290.322580645161,
+   "hasta": "2025-01-31",
+   "te_quedo": 0.3,
+   "mas_grandes": [
+    "e4",
+    "e2",
+    "e3",
+    "e5"
+   ],
+   "cats": [
+    {
+     "k": "tarjetas",
+     "v": 200000,
+     "avg": 0,
+     "count": 1
+    },
+    {
+     "k": "supermercado",
+     "v": 100000,
+     "avg": 0,
+     "count": 1
+    },
+    {
+     "k": "comida",
+     "v": 30000,
+     "avg": 0,
+     "count": 1
+    },
+    {
+     "k": "ocio",
+     "v": 20000,
+     "avg": 0,
+     "count": 1
+    }
+   ]
+  }
+ ],
+ "grafico": {
+  "anio": 2025,
+  "este": [
+   350000,
+   350000,
+   350000,
+   0,
+   280000,
+   280000,
+   280000,
+   350000,
+   200000,
+   0,
+   0,
+   0
+  ],
+  "anterior": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "mejoras": {
+  "ok": true,
+  "win": [
+   "2025-01",
+   "2025-02",
+   "2025-03",
+   "2025-04",
+   "2025-05",
+   "2025-06",
+   "2025-07"
+  ],
+  "recent": [
+   "2025-05",
+   "2025-06",
+   "2025-07"
+  ],
+  "base": [
+   "2025-01",
+   "2025-02",
+   "2025-03",
+   "2025-04"
+  ],
+  "byIncome": false,
+  "gasto": 1890000,
+  "liquidos": 1500000,
+  "avg": 270000,
+  "avgRecent": 280000,
+  "avgBase": 262500,
+  "save": -0.26,
+  "saveRecent": null,
+  "saveBase": 0.30000000000000004,
+  "red": [],
+  "cats": [
+   {
+    "k": "supermercado",
+    "series": [
+     100000,
+     100000,
+     100000,
+     0,
+     100000,
+     100000,
+     100000
+    ],
+    "total": 600000,
+    "avg": 85714.28571428571,
+    "share": 0.31746031746031744,
+    "incomeShare": 0.4,
+    "before": 0.2857142857142857,
+    "now": 0.35714285714285715,
+    "avgRecent": 100000,
+    "avgBase": 75000,
+    "count": 6,
+    "peak": {
+     "m": "2025-01",
+     "v": 100000
+    },
+    "recentTop": {
+     "m": "2025-05",
+     "v": 100000,
+     "part": 0.3333333333333333
+    }
+   },
+   {
+    "k": "tarjetas",
+    "series": [
+     200000,
+     200000,
+     200000,
+     0,
+     0,
+     0,
+     0
+    ],
+    "total": 600000,
+    "avg": 85714.28571428571,
+    "share": 0.31746031746031744,
+    "incomeShare": 0.4,
+    "before": 0.5714285714285714,
+    "now": 0,
+    "avgRecent": 0,
+    "avgBase": 150000,
+    "count": 3,
+    "peak": {
+     "m": "2025-01",
+     "v": 200000
+    },
+    "recentTop": {
+     "m": "2025-05",
+     "v": 0,
+     "part": 0
+    }
+   },
+   {
+    "k": "ocio",
+    "series": [
+     20000,
+     20000,
+     20000,
+     0,
+     150000,
+     150000,
+     150000
+    ],
+    "total": 510000,
+    "avg": 72857.14285714286,
+    "share": 0.2698412698412698,
+    "incomeShare": 0.34,
+    "before": 0.05714285714285714,
+    "now": 0.5357142857142857,
+    "avgRecent": 150000,
+    "avgBase": 15000,
+    "count": 6,
+    "peak": {
+     "m": "2025-05",
+     "v": 150000
+    },
+    "recentTop": {
+     "m": "2025-05",
+     "v": 150000,
+     "part": 0.3333333333333333
+    }
+   },
+   {
+    "k": "comida",
+    "series": [
+     30000,
+     30000,
+     30000,
+     0,
+     30000,
+     30000,
+     30000
+    ],
+    "total": 180000,
+    "avg": 25714.285714285714,
+    "share": 0.09523809523809523,
+    "incomeShare": 0.12,
+    "before": 0.08571428571428572,
+    "now": 0.10714285714285714,
+    "avgRecent": 30000,
+    "avgBase": 22500,
+    "count": 6,
+    "peak": {
+     "m": "2025-01",
+     "v": 30000
+    },
+    "recentTop": {
+     "m": "2025-05",
+     "v": 30000,
+     "part": 0.3333333333333333
+    }
+   }
+  ],
+  "tips": [
+   {
+    "kind": "up",
+    "impact": 134000,
+    "k": "ocio"
+   },
+   {
+    "kind": "up",
+    "impact": 20000.000000000007,
+    "k": "supermercado"
+   },
+   {
+    "kind": "cards",
+    "impact": 0,
+    "k": "tarjetas"
+   }
+  ],
+  "better": []
+ },
+ "este_mes": {
+  "ok": true,
+  "m": "2025-08",
+  "from": "2025-08-01",
+  "end": "2025-09-01",
+  "estimated": false,
+  "day": 20,
+  "left": 12,
+  "prev": [
+   "2025-07",
+   "2025-06",
+   "2025-05",
+   "2025-04",
+   "2025-03",
+   "2025-02"
+  ],
+  "spent": 350000,
+  "pending": 200000,
+  "pace": 256666.66666666666,
+  "normal": 256666.66666666666,
+  "daily": {
+   "avg": 0,
+   "max": 0
+  },
+  "bills": [
+   {
+    "k": "casa",
+    "avg": 0,
+    "max": 0,
+    "paid": 200000,
+    "due": 0,
+    "dueMax": 0
+   }
+  ],
+  "billsDue": 0,
+  "need": 0,
+  "needMax": 0,
+  "have": -940000,
+  "perDay": 0,
+  "usualPerDay": 0
+ }
+}

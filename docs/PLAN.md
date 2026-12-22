@@ -1,6 +1,6 @@
 # Plan: Gestión de dinero como app de escritorio
 
-> **Revisión 9 (22/12/2026).** Todo decidido. F0 y F1 terminadas (F1 a la espera de que la pruebe el usuario).
+> **Revisión 10 (22/12/2026).** Todo decidido. F0, F1 y F2 terminadas.
 
 ## 0. Punto de partida
 
@@ -30,6 +30,10 @@
 | P11 | Calidad | Tests golden con una **muestra sintética** que cubre todos los casos (+ test local opcional con datos reales, fuera de git). Perfil de release: `opt-level = "s"`, `lto`, `codegen-units = 1`, `strip` y `panic = "abort"`. **GitHub Actions desde ya**. Sin objetivos de RAM ni medición de renderers. **Sin firma de código**. Versiones `1.2.3` + `CHANGELOG.md` |
 | P12 | Plataformas | **Windows 10/11 de 64 bits**. Si la placa de video falla, se dibuja por software. Celular y otros sistemas: backlog |
 | P13 | Pasaje desde la web | La web se sigue usando mientras tanto. **Se importa solo desde los JSON**. Un precio cargado a mano **vence cuando la API trae uno nuevo** |
+| F2-1 | Cálculos de Gastos | **Igual que la web**, con un solo cambio: "Este mes" también cuenta los meses sin gastos (ver "Diferencias con la web"). Los movimientos con fecha futura quedan como en la web: los egresos son pendientes (plata ya reservada) y un sueldo futuro ya abre su mes |
+| F2-2 | Precisión | **Mixta**: las sumas en centavos exactos; promedios y porcentajes con decimales (`f64`), redondeados recién al mostrarlos |
+| F2-3 | Dónde se calcula | **En memoria**: los movimientos se leen de la base una vez (≈1 ms con tus datos) y todas las cuentas se hacen en Rust (≈0,2 ms). Se vuelve a leer solo después de un cambio, no al cambiar de pantalla |
+| F2-4 | Muestra para tests | **Varios escenarios chicos**, cada uno con su "hoy" fijo: `completo`, `ahorro-mejora`, `sin-sueldos`, `pocos-meses`, `vacio` |
 
 ## 2. Arquitectura
 
@@ -410,7 +414,7 @@ Gestion-dinero/
 │       ├── main.rs            arranque, instancia única, Velopack
 │       ├── atajos.rs
 │       └── pantallas/         conecta cada pantalla .slint con core
-├── tools/golden/              script de Node que corre la versión JS y genera golden/
+├── tools/golden/              muestra.mjs arma la muestra; golden.mjs corre la versión JS y genera golden/
 ├── web-legacy/                la app web actual, sin cambios hasta que se reemplace
 ├── docs/                      este plan + HU del proyecto Maven
 ├── .github/workflows/
@@ -443,6 +447,18 @@ Datos inventados, chicos y legibles, armados para pasar por **todos** los casos:
   operaciones de Inversiones antes y después de `autoFrom`.
 - **Mejoras y Este mes:** una categoría que sube, una que mejora, gastos chicos que suman, un mes en rojo,
   un gasto que llega de golpe, pagos de tarjeta, el mes en curso a mitad de camino.
+Cómo se regenera (hace falta Node): `node tools/golden/muestra.mjs && node tools/golden/golden.mjs`. Con tus
+datos: `node tools/golden/golden.mjs --local` (usa `core/tests/local/`, fuera de git) y después `cargo test`.
+
+#### Diferencias con la web
+
+Los cálculos dan igual que la web salvo estos cambios acordados. `golden.mjs` los aplica al código JS antes de
+correrlo (lista `CAMBIOS`), así los tests comparan contra lo que tiene que hacer la app nueva.
+
+| Cambio | Decisión |
+|---|---|
+| "Este mes" compara con los últimos 6 meses cerrados **incluidos los que no tuvieron gastos** (la web los salteaba). Así cuenta igual que el detalle de un mes y que Mejoras | F2-1 |
+
 - **Inversiones:** compras y ventas de CEDEARs, un split, una sugerencia de split descartada, BTC medido con
   dólar cripto y con CCL, IBIT, GLD, metas de aportes que cambian, objetivos y compras mínimas para el plan, TIR.
 - **Precios:** una caché fija guardada en el repo, así los tests no dependen de internet.
@@ -464,8 +480,8 @@ flowchart LR
 | Fase | Resultado que se puede probar |
 |---|---|
 | F0 ✅ | `cargo run -p gestion-dinero` abre una ventana Slint vacía; CI en verde en GitHub; HU en `docs/`; Maven archivado (lo hace el usuario) |
-| F1 ✅ | Se crea `gestion.db` y se importan tus JSON (cada módulo por separado, con backup previo y popup de resultado); conteos y balances coinciden con un cálculo independiente sobre tus datos (falta compararlos con la web) |
-| F2 | Balances, meses de sueldo a sueldo, detalle, Mejoras y "Este mes" dan igual que en JS sobre la muestra y sobre tus datos |
+| F1 ✅ | Se crea `gestion.db` y se importan tus JSON (cada módulo por separado, con backup previo y popup de resultado); conteos y balances coinciden con un cálculo independiente y con la web |
+| F2 ✅ | Balances, listas y pendientes, meses de sueldo a sueldo, detalle, gráfico, Mejoras y "Este mes" dan igual que en JS (con los cambios acordados) sobre la muestra y sobre tus datos |
 | F3 | **Ya podés usar Gastos en la app nueva:** cargar, editar, borrar, deshacer, buscar, pendientes, resumen, detalle, Mejoras |
 | F4 | Inversiones completo: precios con F5, valores a mano que vencen solos, CEDEARs, BTC, splits, total, aportes, plan |
 | F5 | Backups solo los días con cambios y con retención; export JSON/CSV; restaurar |

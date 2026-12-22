@@ -1,5 +1,6 @@
 //! Importación de `gastos.json` (formato version 1 de la web, ver `web-legacy/js/data/gastos.js`).
 
+use chrono::NaiveDate;
 use rusqlite::{Transaction, params};
 use serde_json::Value;
 
@@ -52,7 +53,8 @@ pub struct GastosPreparados {
 }
 
 /// Lee y valida el contenido de un `gastos.json`. No toca la base.
-pub fn preparar_gastos(contenido: &str) -> Resultado<GastosPreparados> {
+/// `hoy` es la fecha que se usa si el archivo no trae `autoFrom` (la app pasa la fecha del día).
+pub fn preparar_gastos(contenido: &str, hoy: NaiveDate) -> Resultado<GastosPreparados> {
     let doc: Value = serde_json::from_str(contenido)?;
     let tiene_listas = doc.get("ingresos").is_some_and(Value::is_array)
         || doc.get("egresos").is_some_and(Value::is_array);
@@ -116,7 +118,7 @@ pub fn preparar_gastos(contenido: &str) -> Resultado<GastosPreparados> {
     p.auto_from = match valores::fecha(doc.get("autoFrom")) {
         Ok(f) => f,
         Err(_) => {
-            let hoy = chrono::Local::now().format("%Y-%m-%d").to_string();
+            let hoy = hoy.format("%Y-%m-%d").to_string();
             p.avisos.push(format!(
                 "El archivo no tiene una fecha \"autoFrom\" válida: las operaciones de Inversiones \
                  se van a sumar a Gastos desde hoy ({hoy})."
@@ -205,7 +207,11 @@ impl Preparado for GastosPreparados {
 mod tests {
     use super::*;
     use crate::db::Base;
-    use crate::gastos::balances;
+    use crate::gastos::{Movimientos, balances};
+
+    fn hoy() -> NaiveDate {
+        NaiveDate::from_ymd_opt(2026, 2, 1).unwrap()
+    }
 
     const EJEMPLO: &str = r#"{
       "version": 1,
@@ -228,7 +234,7 @@ mod tests {
 
     #[test]
     fn valida_como_la_web() {
-        let p = preparar_gastos(EJEMPLO).unwrap();
+        let p = preparar_gastos(EJEMPLO, hoy()).unwrap();
         assert_eq!(p.a_importar(), vec![("Ingresos", 2), ("Egresos", 5)]);
         let motivos: Vec<_> = p
             .descartadas
@@ -250,11 +256,11 @@ mod tests {
     #[test]
     fn guarda_en_centavos_y_reemplaza() {
         let mut base = Base::en_memoria().unwrap();
-        preparar_gastos(EJEMPLO)
+        preparar_gastos(EJEMPLO, hoy())
             .unwrap()
             .guardar(&mut base)
             .unwrap();
-        preparar_gastos(EJEMPLO)
+        preparar_gastos(EJEMPLO, hoy())
             .unwrap()
             .guardar(&mut base)
             .unwrap();
@@ -274,7 +280,7 @@ mod tests {
             Some("2026-01-15")
         );
 
-        let b = balances(&base).unwrap();
+        let b = balances(&Movimientos::cargar(&base, hoy()).unwrap());
         // Líquido: 1.000.000 − 18.700 − 300 − 100.000 − 1.500,50
         assert_eq!(b.liquido.centavos(), 87_949_950);
         // Reservado: 50.000 − 20.000
@@ -283,8 +289,15 @@ mod tests {
     }
 
     #[test]
+    fn sin_auto_from_usa_hoy() {
+        let p = preparar_gastos(r#"{"ingresos":[],"egresos":[]}"#, hoy()).unwrap();
+        assert_eq!(p.auto_from, "2026-02-01");
+        assert_eq!(p.avisos.len(), 1);
+    }
+
+    #[test]
     fn avisa_si_es_un_cartera_json() {
-        let err = preparar_gastos(r#"{"version":3,"transactions":[]}"#).unwrap_err();
+        let err = preparar_gastos(r#"{"version":3,"transactions":[]}"#, hoy()).unwrap_err();
         assert!(err.to_string().contains("Inversiones"));
     }
 }
