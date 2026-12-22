@@ -1,0 +1,333 @@
+// Gastos → Resumen: balances, gráfico de gastos por mes y tabla de meses (como paintResumen() de
+// web-legacy/js/views/gastos.js). Los textos y montos ya vienen armados desde Rust.
+
+import { ScrollView } from "std-widgets.slint";
+import { Tema } from "../tema.slint";
+import { Panel, EncabezadoPanel, Stats, Stat } from "../componentes.slint";
+
+// Un mes del gráfico: alto de cada barra (0 a 1 del máximo) y el texto del cartelito.
+export struct BarraUi {
+    etiqueta: string,
+    anterior: float,
+    este: float,
+    tip-titulo: string,
+    tip: string,
+}
+
+// Una fila de la tabla de meses. Los montos en cero vienen como "—".
+export struct FilaMesUi {
+    mes: string,
+    rango: string,
+    ingresos: string,
+    gastos: string,
+    inversiones: string,
+    impuestos: string,
+    balance: string,
+    rojo: bool,
+}
+
+// Gastos de cada mes de este año contra el anterior (drawBarChart() de web-legacy/js/lib/chart.js).
+component GraficoBarras inherits Rectangle {
+    in property <[BarraUi]> barras;
+    // Etiquetas del eje, de abajo (0) hacia arriba.
+    in property <[string]> eje;
+    in property <bool> dos-series;
+    property <length> izq: 80px;
+    property <length> der: 14px;
+    property <length> arriba: 12px;
+    property <length> abajo: 28px;
+    property <length> alto-plot: self.height - self.arriba - self.abajo;
+    property <length> banda: (self.width - self.izq - self.der) / max(1, self.barras.length);
+    property <length> ancho-barra: max(2px, min(18px, self.banda * 0.72 / (self.dos-series ? 2 : 1)));
+    property <int> sobre: -1;
+    height: 260px;
+
+    for e[i] in root.eje: Rectangle {
+        x: root.izq;
+        y: root.arriba + root.alto-plot * (1 - i / 4);
+        width: root.width - root.izq - root.der;
+        height: 1px;
+        background: Tema.line;
+    }
+    for e[i] in root.eje: Text {
+        x: 0;
+        width: root.izq - 8px;
+        y: root.arriba + root.alto-plot * (1 - i / 4) - 8px;
+        text: e;
+        horizontal-alignment: right;
+        font-size: 11px;
+        font-family: Tema.letra-num;
+        color: Tema.muted;
+    }
+    for b[i] in root.barras: Rectangle {
+        x: root.izq + root.banda * i;
+        y: root.arriba;
+        width: root.banda;
+        height: root.alto-plot;
+        property <length> x0: (self.width - root.ancho-barra * (root.dos-series ? 2 : 1)) / 2;
+        if root.dos-series && b.anterior > 0: Rectangle {
+            x: parent.x0;
+            width: root.ancho-barra;
+            height: max(0.5px, root.alto-plot * b.anterior);
+            y: parent.height - self.height;
+            background: Tema.s-other;
+        }
+        if b.este > 0: Rectangle {
+            x: parent.x0 + (root.dos-series ? root.ancho-barra : 0px);
+            width: root.ancho-barra;
+            height: max(0.5px, root.alto-plot * b.este);
+            y: parent.height - self.height;
+            background: Tema.accent;
+        }
+        TouchArea {
+            changed has-hover => {
+                if self.has-hover {
+                    root.sobre = i;
+                } else if root.sobre == i {
+                    root.sobre = -1;
+                }
+            }
+        }
+    }
+    for b[i] in root.barras: Text {
+        x: root.izq + root.banda * i;
+        width: root.banda;
+        y: root.height - 20px;
+        text: b.etiqueta;
+        horizontal-alignment: center;
+        font-size: 11px;
+        font-family: Tema.letra-num;
+        color: Tema.muted;
+    }
+    if root.sobre >= 0: Rectangle {
+        x: 84px;
+        y: 6px;
+        width: tip.preferred-width + 20px;
+        height: 30px;
+        background: Tema.surface;
+        border-color: Tema.line;
+        border-width: 1px;
+        border-radius: 6px;
+        tip := HorizontalLayout {
+            padding-left: 10px;
+            padding-right: 10px;
+            spacing: 6px;
+            Text {
+                text: root.barras[root.sobre].tip-titulo;
+                font-weight: 600;
+                font-size: 12.5px;
+                color: Tema.ink;
+                vertical-alignment: center;
+            }
+            Text {
+                text: root.barras[root.sobre].tip;
+                font-size: 12.5px;
+                color: Tema.ink;
+                vertical-alignment: center;
+            }
+        }
+    }
+}
+
+// Un monto de la tabla: a la derecha, con letra de números; "—" en gris.
+component Celda inherits Text {
+    width: 128px;
+    horizontal-alignment: right;
+    vertical-alignment: center;
+    font-family: Tema.letra-num;
+    font-size: 13.5px;
+    color: self.text == "—" ? Tema.muted : Tema.ink;
+}
+
+component FilaTabla inherits Rectangle {
+    in property <FilaMesUi> f;
+    in property <bool> es-total;
+    height: 50px;
+    background: root.es-total ? Tema.bg : ta.has-hover ? Tema.accent-soft : transparent;
+    Rectangle {
+        y: 0;
+        height: 1px;
+        background: Tema.line;
+    }
+    HorizontalLayout {
+        padding-left: 18px;
+        padding-right: 18px;
+        spacing: 14px;
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            Text {
+                text: root.f.mes;
+                font-size: 13.5px;
+                font-weight: 500;
+                color: Tema.ink;
+            }
+            Text {
+                text: root.f.rango;
+                font-size: 11.5px;
+                color: Tema.muted;
+            }
+        }
+        Celda {
+            text: root.f.ingresos;
+            font-weight: root.es-total ? 500 : 400;
+        }
+        Celda {
+            text: root.f.gastos;
+            font-weight: root.es-total ? 500 : 400;
+        }
+        Celda {
+            text: root.f.inversiones;
+            font-weight: root.es-total ? 500 : 400;
+        }
+        Celda {
+            text: root.f.impuestos;
+            font-weight: root.es-total ? 500 : 400;
+        }
+        Celda {
+            text: root.f.balance;
+            font-weight: 600;
+            color: root.f.rojo ? Tema.loss : Tema.ink;
+        }
+    }
+    ta := TouchArea { }
+}
+
+component Titulos inherits HorizontalLayout {
+    padding-left: 18px;
+    padding-right: 18px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    spacing: 14px;
+    Text {
+        text: "MES";
+        horizontal-stretch: 1;
+        font-size: 11.5px;
+        font-weight: 500;
+        color: Tema.muted;
+    }
+    for t in ["INGRESOS", "GASTOS", "INVERSIONES", "IMPUESTOS", "BALANCE"]: Text {
+        text: t;
+        width: 128px;
+        horizontal-alignment: right;
+        font-size: 11.5px;
+        font-weight: 500;
+        color: Tema.muted;
+    }
+}
+
+export component ResumenGastos inherits Rectangle {
+    in property <[Stat]> stats;
+    in property <[BarraUi]> barras;
+    in property <[string]> eje;
+    in property <bool> dos-series;
+    in property <string> leyenda-anterior;
+    in property <string> leyenda-este;
+    in property <string> nota-grafico;
+    in property <[FilaMesUi]> meses;
+    in property <FilaMesUi> total-meses;
+
+    sv := ScrollView {
+        VerticalLayout {
+            width: sv.visible-width;
+            alignment: start;
+            spacing: 20px;
+            padding-bottom: 28px;
+            Stats {
+                stats: root.stats;
+            }
+            Panel {
+                EncabezadoPanel {
+                    titulo: "Gastos por mes";
+                    HorizontalLayout {
+                        spacing: 16px;
+                        alignment: end;
+                        if root.leyenda-anterior != "": HorizontalLayout {
+                            spacing: 6px;
+                            VerticalLayout {
+                                alignment: center;
+                                Rectangle {
+                                    width: 10px;
+                                    height: 10px;
+                                    border-radius: 3px;
+                                    background: Tema.s-other;
+                                }
+                            }
+                            Text {
+                                text: root.leyenda-anterior;
+                                font-size: 12.5px;
+                                color: Tema.muted;
+                            }
+                        }
+                        if root.leyenda-este != "": HorizontalLayout {
+                            spacing: 6px;
+                            VerticalLayout {
+                                alignment: center;
+                                Rectangle {
+                                    width: 10px;
+                                    height: 10px;
+                                    border-radius: 3px;
+                                    background: Tema.accent;
+                                }
+                            }
+                            Text {
+                                text: root.leyenda-este;
+                                font-size: 12.5px;
+                                color: Tema.muted;
+                            }
+                        }
+                    }
+                }
+                if root.barras.length > 0: HorizontalLayout {
+                    padding-left: 12px;
+                    padding-right: 12px;
+                    GraficoBarras {
+                        barras: root.barras;
+                        eje: root.eje;
+                        dos-series: root.dos-series;
+                    }
+                }
+                HorizontalLayout {
+                    padding-left: 18px;
+                    padding-right: 18px;
+                    padding-bottom: 14px;
+                    Text {
+                        text: root.nota-grafico;
+                        font-size: 12.5px;
+                        color: Tema.muted;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+            Panel {
+                EncabezadoPanel {
+                    titulo: "Detalle por mes";
+                    nota: "En pesos. Cada mes empieza el día que cobrás el sueldo.";
+                }
+                if root.meses.length == 0: HorizontalLayout {
+                    padding-left: 18px;
+                    padding-right: 18px;
+                    padding-top: 20px;
+                    padding-bottom: 24px;
+                    Text {
+                        text: "Cuando cargues ingresos y egresos, acá vas a ver el resumen de cada mes.";
+                        color: Tema.muted;
+                        wrap: word-wrap;
+                    }
+                }
+                if root.meses.length > 0: Titulos { }
+                if root.meses.length > 0: FilaTabla {
+                    f: root.total-meses;
+                    es-total: true;
+                }
+                if root.meses.length > 0: Rectangle {
+                    height: 1px;
+                    background: Tema.line;
+                }
+                for f in root.meses: FilaTabla {
+                    f: f;
+                }
+            }
+        }
+    }
+}

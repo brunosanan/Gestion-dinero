@@ -1,6 +1,6 @@
 # Plan: Gestión de dinero como app de escritorio
 
-> **Revisión 10 (22/12/2026).** Todo decidido. F0, F1 y F2 terminadas.
+> **Revisión 11 (22/12/2026).** Todo decidido. F0, F1 y F2 terminadas; F3 en tres entregas, F3a lista.
 
 ## 0. Punto de partida
 
@@ -34,6 +34,15 @@
 | F2-2 | Precisión | **Mixta**: las sumas en centavos exactos; promedios y porcentajes con decimales (`f64`), redondeados recién al mostrarlos |
 | F2-3 | Dónde se calcula | **En memoria**: los movimientos se leen de la base una vez (≈1 ms con tus datos) y todas las cuentas se hacen en Rust (≈0,2 ms). Se vuelve a leer solo después de un cambio, no al cambiar de pantalla |
 | F2-4 | Muestra para tests | **Varios escenarios chicos**, cada uno con su "hoy" fijo: `completo`, `ahorro-mejora`, `sin-sueldos`, `pocos-meses`, `vacio` |
+| F3-1 | Editar un movimiento | En una **ventana emergente**, que se abre con un **botón de lápiz** al lado del de borrar. Lo que viene de Inversiones no se edita acá |
+| F3-2 | Deshacer | **Un solo historial** para toda la app: Ctrl+Z / Ctrl+Y, **sin límite** mientras está abierta. Muestra qué se deshizo y va a esa lista |
+| F3-3 | Buscar (Ctrl+F) | Por **descripción** (sin importar mayúsculas ni tildes) y por **monto** exacto, con la casilla **"Aproximado"** para ±15% |
+| F3-4 | Convivir con la web | **No hace falta**: la web se cierra antes de usar la app. Los backups diarios quedan para F5 |
+| F3-5 | Varias ventanas | Igual que F3-4: no se contempla usar la web y la app a la vez |
+| F3-6 | Al abrir | **Siempre en Gastos → Resumen**; "Ocultar montos" **se recuerda** (`config.ocultarMontos`) |
+| F3-7 | Tema | **Sigue el claro/oscuro de Windows** |
+| F3-8 | Cambio de día | La app **mira la fecha una vez por minuto** y, si cambió, rehace las cuentas (los pendientes de hoy pasan a la lista) |
+| F3-9 | Entregas | **Tres**: F3a ventana, Resumen y listas con filtros y búsqueda · F3b cargar, editar, borrar y deshacer · F3c detalle del mes, Mejoras y "Este mes" |
 
 ## 2. Arquitectura
 
@@ -482,7 +491,7 @@ flowchart LR
 | F0 ✅ | `cargo run -p gestion-dinero` abre una ventana Slint vacía; CI en verde en GitHub; HU en `docs/`; Maven archivado (lo hace el usuario) |
 | F1 ✅ | Se crea `gestion.db` y se importan tus JSON (cada módulo por separado, con backup previo y popup de resultado); conteos y balances coinciden con un cálculo independiente y con la web |
 | F2 ✅ | Balances, listas y pendientes, meses de sueldo a sueldo, detalle, gráfico, Mejoras y "Este mes" dan igual que en JS (con los cambios acordados) sobre la muestra y sobre tus datos |
-| F3 | **Ya podés usar Gastos en la app nueva:** cargar, editar, borrar, deshacer, buscar, pendientes, resumen, detalle, Mejoras |
+| F3 | **Ya podés usar Gastos en la app nueva:** cargar, editar, borrar, deshacer, buscar, pendientes, resumen, detalle, Mejoras. F3a ✅ (ventana, Resumen, listas con filtros y búsqueda, pendientes) · F3b · F3c |
 | F4 | Inversiones completo: precios con F5, valores a mano que vencen solos, CEDEARs, BTC, splits, total, aportes, plan |
 | F5 | Backups solo los días con cambios y con retención; export JSON/CSV; restaurar |
 | F6 | `Setup.exe` que instala, avisa y aplica actualizaciones (probadas desde una carpeta local) y pregunta por los datos al desinstalar |

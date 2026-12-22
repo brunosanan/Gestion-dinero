@@ -54,7 +54,36 @@ impl Mes {
     pub fn ultimo_dia(self) -> NaiveDate {
         dias(self.siguiente().primer_dia(), -1)
     }
+
+    pub fn anterior(self) -> Mes {
+        if self.mes == 1 {
+            Mes {
+                anio: self.anio - 1,
+                mes: 12,
+            }
+        } else {
+            Mes {
+                anio: self.anio,
+                mes: self.mes - 1,
+            }
+        }
+    }
+
+    /// Como `monthLabel()` de la web: `"dic 2025"` (largo) o `"dic 25"`.
+    pub fn etiqueta(self, largo: bool) -> String {
+        let nombre = MESES[self.mes as usize - 1];
+        if largo {
+            format!("{nombre} {}", self.anio)
+        } else {
+            format!("{nombre} {:02}", self.anio.rem_euclid(100))
+        }
+    }
 }
+
+/// Nombres cortos de los meses, como la web.
+pub const MESES: [&str; 12] = [
+    "ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic",
+];
 
 /// `2026-03`, como la web.
 impl fmt::Display for Mes {

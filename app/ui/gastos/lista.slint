@@ -1,0 +1,419 @@
+// Gastos → Ingresos y Egresos: la lista con filtros, búsqueda (Ctrl+F) y total, y los pendientes
+// (paintList() y paintPending() de web-legacy/js/views/gastos.js). Los textos vienen armados desde Rust.
+
+import { ListView, ComboBox, LineEdit, CheckBox } from "std-widgets.slint";
+import { Tema } from "../tema.slint";
+import { Panel, EncabezadoPanel, Etiqueta } from "../componentes.slint";
+
+// Un movimiento como se muestra.
+export struct MovUi {
+    id: string,
+    fecha: string,
+    // Debajo de la fecha: "mañana", "en 3 días" (pendientes).
+    sub-fecha: string,
+    tipo: string,
+    // Color de la etiqueta: 0 azul, 1 amarillo (Gasto), 2 rojo (Impuesto), 3 naranja (Inversión).
+    tono: int,
+    cat: string,
+    descr: string,
+    auto: bool,
+    monto: string,
+    calc: string,
+}
+
+// Lo que muestra una lista.
+export struct ListaUi {
+    // "12 egresos" o "3 egresos de 459".
+    cuenta: string,
+    filas: [MovUi],
+    total: string,
+    // true si no hay ningún movimiento en la lista (sin contar filtros).
+    vacia: bool,
+    // Texto de abajo sobre lo que viene de Inversiones.
+    nota: string,
+    meses: [string],
+    tipos: [string],
+    cats: [string],
+}
+
+// Anchos de las columnas.
+global Columnas {
+    out property <length> fecha: 92px;
+    out property <length> tipo: 190px;
+    out property <length> monto: 150px;
+    out property <length> acciones: 24px;
+}
+
+component Titulos inherits Rectangle {
+    height: 36px;
+    Rectangle {
+        y: 0;
+        height: 1px;
+        background: Tema.line;
+    }
+    HorizontalLayout {
+        padding-left: 18px;
+        padding-right: 18px;
+        spacing: 14px;
+        Text {
+            text: "FECHA";
+            width: Columnas.fecha;
+            horizontal-alignment: right;
+            vertical-alignment: center;
+            font-size: 11.5px;
+            font-weight: 500;
+            color: Tema.muted;
+        }
+        Text {
+            text: "TIPO";
+            width: Columnas.tipo;
+            vertical-alignment: center;
+            font-size: 11.5px;
+            font-weight: 500;
+            color: Tema.muted;
+        }
+        Text {
+            text: "DESCRIPCIÓN";
+            horizontal-stretch: 1;
+            vertical-alignment: center;
+            font-size: 11.5px;
+            font-weight: 500;
+            color: Tema.muted;
+        }
+        Text {
+            text: "MONTO";
+            width: Columnas.monto;
+            horizontal-alignment: right;
+            vertical-alignment: center;
+            font-size: 11.5px;
+            font-weight: 500;
+            color: Tema.muted;
+        }
+        Rectangle {
+            width: Columnas.acciones;
+        }
+    }
+}
+
+// Una fila (de alto fijo, así la lista puede tener miles sin consumir de más).
+export component FilaMov inherits Rectangle {
+    in property <MovUi> m;
+    height: 52px;
+    background: ta.has-hover ? Tema.bg : transparent;
+    Rectangle {
+        y: 0;
+        height: 1px;
+        background: Tema.line;
+    }
+    HorizontalLayout {
+        padding-left: 18px;
+        padding-right: 18px;
+        spacing: 14px;
+        VerticalLayout {
+            width: Columnas.fecha;
+            alignment: center;
+            Text {
+                text: root.m.fecha;
+                horizontal-alignment: right;
+                font-family: Tema.letra-num;
+                font-size: 13.5px;
+                color: Tema.ink;
+            }
+            if root.m.sub-fecha != "": Text {
+                text: root.m.sub-fecha;
+                horizontal-alignment: right;
+                font-size: 11.5px;
+                color: Tema.muted;
+            }
+        }
+        VerticalLayout {
+            width: Columnas.tipo;
+            alignment: center;
+            spacing: 2px;
+            HorizontalLayout {
+                alignment: start;
+                Etiqueta {
+                    texto: root.m.tipo;
+                    tono: root.m.tono;
+                }
+            }
+            if root.m.cat != "": Text {
+                text: root.m.cat;
+                font-size: 11.5px;
+                color: Tema.muted;
+                overflow: elide;
+            }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            Text {
+                text: root.m.descr;
+                font-size: 13.5px;
+                color: Tema.ink;
+                overflow: elide;
+            }
+            if root.m.auto: Text {
+                text: "Desde Inversiones";
+                font-size: 11.5px;
+                color: Tema.muted;
+            }
+        }
+        VerticalLayout {
+            width: Columnas.monto;
+            alignment: center;
+            Text {
+                text: root.m.monto;
+                horizontal-alignment: right;
+                font-family: Tema.letra-num;
+                font-size: 13.5px;
+                color: Tema.ink;
+            }
+            if root.m.calc != "": Text {
+                text: root.m.calc;
+                horizontal-alignment: right;
+                font-size: 11.5px;
+                color: Tema.muted;
+                overflow: elide;
+            }
+        }
+        Rectangle {
+            width: Columnas.acciones;
+        }
+    }
+    ta := TouchArea { }
+}
+
+// Fila de total, con fondo gris (`tfoot`).
+component FilaTotal inherits Rectangle {
+    in property <string> total;
+    height: 42px;
+    background: Tema.bg;
+    Rectangle {
+        y: 0;
+        height: 1px;
+        background: Tema.line;
+    }
+    HorizontalLayout {
+        padding-left: 18px;
+        padding-right: 18px;
+        spacing: 14px;
+        Text {
+            text: "Total";
+            horizontal-stretch: 1;
+            vertical-alignment: center;
+            font-weight: 500;
+            color: Tema.ink;
+        }
+        Text {
+            text: root.total;
+            width: Columnas.monto;
+            horizontal-alignment: right;
+            vertical-alignment: center;
+            font-family: Tema.letra-num;
+            font-weight: 500;
+            color: Tema.ink;
+        }
+        Rectangle {
+            width: Columnas.acciones;
+        }
+    }
+}
+
+component Filtro inherits HorizontalLayout {
+    in property <string> nombre;
+    in property <[string]> opciones;
+    in-out property <int> elegido;
+    in property <length> ancho: 180px;
+    callback cambio();
+    spacing: 8px;
+    Text {
+        text: root.nombre;
+        font-size: 13px;
+        color: Tema.muted;
+        vertical-alignment: center;
+    }
+    ComboBox {
+        width: root.ancho;
+        model: root.opciones;
+        current-index <=> root.elegido;
+        selected => {
+            root.cambio();
+        }
+    }
+}
+
+// Ingresos o Egresos.
+export component Lista inherits Panel {
+    in property <string> titulo;
+    in property <string> texto-vacio;
+    in property <bool> con-categorias;
+    in property <ListaUi> datos;
+    // Filtros elegidos (posición en cada lista de opciones) y búsqueda.
+    in-out property <int> mes;
+    in-out property <int> tipo;
+    in-out property <int> cat;
+    in-out property <string> buscar;
+    in-out property <bool> aproximado;
+    callback filtrar();
+
+    public function enfocar-busqueda() {
+        campo.focus();
+        campo.select-all();
+    }
+
+    EncabezadoPanel {
+        titulo: root.titulo;
+        nota: root.datos.cuenta;
+    }
+    // Los filtros se esconden (alto 0) si la lista está vacía, como en la web.
+    // Dos renglones: los desplegables arriba y la búsqueda abajo (en uno solo no entran).
+    Rectangle {
+        height: root.datos.vacia ? 0px : 92px;
+        clip: true;
+        VerticalLayout {
+            padding-left: 18px;
+            padding-right: 18px;
+            padding-bottom: 10px;
+            spacing: 10px;
+            HorizontalLayout {
+                alignment: start;
+                spacing: 16px;
+                Filtro {
+                    nombre: "Mes";
+                    ancho: 250px;
+                    opciones: root.datos.meses;
+                    elegido <=> root.mes;
+                    cambio => {
+                        root.filtrar();
+                    }
+                }
+                Filtro {
+                    nombre: "Tipo";
+                    ancho: 190px;
+                    opciones: root.datos.tipos;
+                    elegido <=> root.tipo;
+                    cambio => {
+                        root.filtrar();
+                    }
+                }
+                if root.con-categorias: Filtro {
+                    nombre: "Categoría";
+                    ancho: 230px;
+                    opciones: root.datos.cats;
+                    elegido <=> root.cat;
+                    cambio => {
+                        root.filtrar();
+                    }
+                }
+            }
+            HorizontalLayout {
+                spacing: 16px;
+                // Esc borra la búsqueda.
+                FocusScope {
+                    horizontal-stretch: 1;
+                    key-pressed(e) => {
+                        if e.text == Key.Escape && root.buscar != "" {
+                            root.buscar = "";
+                            root.filtrar();
+                            return accept;
+                        }
+                        reject
+                    }
+                    campo := LineEdit {
+                        width: parent.width;
+                        height: parent.height;
+                        placeholder-text: "Buscar por descripción o monto (Ctrl+F)";
+                        text <=> root.buscar;
+                        edited => {
+                            root.filtrar();
+                        }
+                    }
+                }
+                CheckBox {
+                    text: "Aproximado (±15%)";
+                    checked <=> root.aproximado;
+                    toggled => {
+                        root.filtrar();
+                    }
+                }
+            }
+        }
+    }
+    if root.datos.vacia: HorizontalLayout {
+        padding-left: 18px;
+        padding-right: 18px;
+        padding-top: 20px;
+        padding-bottom: 24px;
+        Text {
+            text: root.texto-vacio;
+            color: Tema.muted;
+        }
+    }
+    if !root.datos.vacia: Titulos { }
+    if !root.datos.vacia && root.datos.filas.length == 0: HorizontalLayout {
+        padding-left: 18px;
+        padding-top: 14px;
+        padding-bottom: 14px;
+        vertical-stretch: 1;
+        Text {
+            text: "No hay " + root.titulo.to-lowercase() + " con esos filtros.";
+            color: Tema.muted;
+        }
+    }
+    if !root.datos.vacia && root.datos.filas.length > 0: ListView {
+        vertical-stretch: 1;
+        for m in root.datos.filas: FilaMov {
+            m: m;
+        }
+    }
+    if !root.datos.vacia && root.datos.filas.length > 0: FilaTotal {
+        total: root.datos.total;
+    }
+    if root.datos.nota != "": HorizontalLayout {
+        padding-left: 18px;
+        padding-right: 18px;
+        padding-top: 10px;
+        padding-bottom: 14px;
+        Text {
+            text: root.datos.nota;
+            font-size: 12.5px;
+            color: Tema.muted;
+            wrap: word-wrap;
+        }
+    }
+}
+
+// Egresos con fecha posterior a hoy, el más próximo primero.
+export component Pendientes inherits Panel {
+    in property <string> cuenta;
+    in property <[MovUi]> filas;
+    in property <string> total;
+    EncabezadoPanel {
+        titulo: "Pendientes";
+        nota: root.cuenta;
+    }
+    Titulos { }
+    // Hasta 3 filas a la vista; si hay más, se desplaza.
+    ListView {
+        height: min(3, root.filas.length) * 52px;
+        for m in root.filas: FilaMov {
+            m: m;
+        }
+    }
+    FilaTotal {
+        total: root.total;
+    }
+    HorizontalLayout {
+        padding-left: 18px;
+        padding-right: 18px;
+        padding-top: 10px;
+        padding-bottom: 14px;
+        Text {
+            text: "Egresos con fecha posterior a hoy. En los balances y en los gastos del mes ya cuentan como gastados, porque esa plata queda apartada. El día de su fecha pasan solos a la lista de egresos.";
+            font-size: 12.5px;
+            color: Tema.muted;
+            wrap: word-wrap;
+        }
+    }
+}

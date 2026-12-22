@@ -9,6 +9,9 @@ use std::fmt;
 /// Espacio que no se corta, el mismo que pone el navegador entre `$` y el número.
 const NBSP: char = '\u{a0}';
 
+/// Lo que se muestra en lugar de un monto con "Ocultar montos" (como la web).
+pub const MASCARA: &str = "•••••";
+
 /// Un monto en pesos, guardado en centavos.
 ///
 /// `#[derive(...)]` le pide al compilador que escriba solo el código para copiarlo,
@@ -40,6 +43,25 @@ impl Pesos {
     pub fn fmt_entero(self) -> String {
         let pesos = (self.0.unsigned_abs() + 50) / 100;
         con_signo(self.0 < 0 && pesos > 0, format!("${NBSP}{}", miles(pesos)))
+    }
+
+    /// Como `money()` de la web: `$ 1.234`, y los negativos con el signo menos tipográfico: `−$ 1.234`.
+    /// Es el formato de los balances y de las tablas de meses.
+    pub fn fmt_balance(self) -> String {
+        if self.0 < 0 {
+            format!("−{}", Pesos(-self.0).fmt_entero())
+        } else {
+            self.fmt_entero()
+        }
+    }
+
+    /// Como `amountText()` de la web: con centavos solo si los tiene (`$ 1.234` o `$ 1.234,56`).
+    pub fn fmt_monto(self) -> String {
+        if self.0 % 100 != 0 {
+            self.fmt_con_centavos()
+        } else {
+            self.fmt_entero()
+        }
     }
 
     /// Formato con centavos, como `ars2` de la versión web: `$ 1.234,56`.
@@ -99,6 +121,55 @@ impl fmt::Display for Pesos {
 /// Redondea como el navegador: sobre el número escrito en decimal más corto, y el 5 redondea
 /// para arriba (`2.675` → `"2,68"`, aunque en binario sea 2,67499…).
 pub fn numero(x: f64, max_decimales: usize) -> String {
+    decimal(x, 0, max_decimales)
+}
+
+/// Como `pct()` de la web: una variación con signo y un decimal. `0.12` → `"+12,0%"`, `-0.05` → `"−5,0%"`.
+pub fn porcentaje(x: f64) -> String {
+    let signo = if x > 0.0 {
+        "+"
+    } else if x < 0.0 {
+        "−"
+    } else {
+        ""
+    };
+    format!("{signo}{}%", decimal((x * 100.0).abs(), 1, 1))
+}
+
+/// Un número escrito a la argentina, como `parseNum()` de la web: `"1.234,5"`, `"$ 1.000"`, `"1234.5"`.
+/// `None` si no se entiende.
+pub fn leer_numero(texto: &str) -> Option<f64> {
+    let mut s: String = texto.chars().filter(|c| !c.is_whitespace()).collect();
+    if let Some(r) = s.strip_prefix('$') {
+        s = r.to_string();
+    }
+    if let Some(r) = s.strip_prefix("US$") {
+        s = r.to_string();
+    }
+    if s.is_empty() {
+        return None;
+    }
+    if s.contains(',') {
+        s = s.replace('.', "").replacen(',', ".", 1);
+    } else if es_miles_con_puntos(&s) {
+        s = s.replace('.', "");
+    }
+    s.parse::<f64>().ok().filter(|n| n.is_finite())
+}
+
+/// `1.234` o `12.345.678`: grupos de 3 dígitos separados por puntos (no un decimal).
+fn es_miles_con_puntos(s: &str) -> bool {
+    let mut grupos = s.split('.');
+    let primero = grupos.next().unwrap_or("");
+    let mut resto = grupos.peekable();
+    resto.peek().is_some()
+        && (1..=3).contains(&primero.len())
+        && primero.bytes().all(|b| b.is_ascii_digit())
+        && resto.all(|g| g.len() == 3 && g.bytes().all(|b| b.is_ascii_digit()))
+}
+
+/// Un número con separador de miles y entre `min` y `max` decimales (sin ceros de más).
+fn decimal(x: f64, min_decimales: usize, max_decimales: usize) -> String {
     let texto = format!("{}", x.abs());
     let (entera, decimales) = texto.split_once('.').unwrap_or((&texto, ""));
     let mut digitos: Vec<u8> = entera
@@ -138,10 +209,13 @@ pub fn numero(x: f64, max_decimales: usize) -> String {
         .iter()
         .map(|d| char::from(b'0' + d))
         .collect();
-    let frac = frac.trim_end_matches('0');
+    let mut frac = frac.trim_end_matches('0').to_string();
+    while frac.len() < min_decimales {
+        frac.push('0');
+    }
     if !frac.is_empty() {
         out.push(',');
-        out.push_str(frac);
+        out.push_str(&frac);
     }
     let es_cero = out == "0";
     con_signo(x < 0.0 && !es_cero, out)
@@ -167,6 +241,41 @@ fn con_signo(negativo: bool, texto: String) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn formatos_de_la_web() {
+        let c = |cent| Pesos::desde_centavos(cent);
+        assert_eq!(ver(c(-123_456).fmt_balance()), "−$ 1.235");
+        assert_eq!(ver(c(123_456).fmt_balance()), "$ 1.235");
+        assert_eq!(ver(c(123_400).fmt_monto()), "$ 1.234");
+        assert_eq!(ver(c(123_456).fmt_monto()), "$ 1.234,56");
+        assert_eq!(porcentaje(0.12), "+12,0%");
+        assert_eq!(porcentaje(-0.0549), "−5,5%");
+        assert_eq!(porcentaje(0.0), "0,0%");
+        assert_eq!(porcentaje(12.5), "+1.250,0%");
+    }
+
+    #[test]
+    fn lee_numeros_como_la_web() {
+        // Los mismos casos que parseNum() en la web.
+        let casos = [
+            ("1.234,5", Some(1234.5)),
+            ("$ 1.000", Some(1000.0)),
+            ("US$12", Some(12.0)),
+            ("1234.5", Some(1234.5)),
+            ("1.234", Some(1234.0)),
+            ("12.345.678", Some(12_345_678.0)),
+            ("1.23", Some(1.23)),
+            ("12000", Some(12000.0)),
+            (" 7 500 ", Some(7500.0)),
+            ("", None),
+            ("abc", None),
+            ("1,2,3", None),
+        ];
+        for (texto, esperado) in casos {
+            assert_eq!(leer_numero(texto), esperado, "leer_numero({texto:?})");
+        }
+    }
 
     #[test]
     fn cantidades_como_el_navegador() {

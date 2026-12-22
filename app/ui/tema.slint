@@ -1,0 +1,34 @@
+// Colores y letras de la app: los mismos de la versión web (web-legacy/css/base.css).
+// Claro u oscuro según el modo de Windows (decisión F3-7), como la web sigue al navegador.
+
+import { Palette } from "std-widgets.slint";
+
+export global Tema {
+    out property <bool> oscuro: Palette.color-scheme == ColorScheme.dark;
+
+    out property <color> bg: oscuro ? #0E151B : #F3F6F8;
+    out property <color> surface: oscuro ? #151E26 : #FFFFFF;
+    out property <color> line: oscuro ? #26323D : #DCE3E9;
+    out property <color> ink: oscuro ? #E6EDF3 : #14212D;
+    out property <color> muted: oscuro ? #93A2B1 : #5A6A79;
+    out property <color> accent: oscuro ? #5BA8DC : #1A6BA5;
+    out property <color> on-accent: oscuro ? #0B1218 : #FFFFFF;
+    out property <color> accent-soft: oscuro ? #19303F : #E4F0F8;
+    out property <color> gain: oscuro ? #4CC9A0 : #12795A;
+    out property <color> loss: oscuro ? #F08373 : #BC3A2C;
+    out property <color> warn-bg: oscuro ? #3A2F10 : #FFF4D9;
+    out property <color> warn-ink: oscuro ? #F3DDA0 : #5C4300;
+    // Etiquetas de tipo: Gasto amarillo, Impuesto rojo, Inversión naranja.
+    out property <color> tag-y-bg: oscuro ? #3A3110 : #FFF1BF;
+    out property <color> tag-y-ink: oscuro ? #F5DC8A : #5C4300;
+    out property <color> tag-r-bg: oscuro ? #3E1A16 : #FCE3DF;
+    out property <color> tag-r-ink: oscuro ? #F5A396 : #9B2C1F;
+    out property <color> tag-o-bg: oscuro ? #3D2511 : #FFE6D2;
+    out property <color> tag-o-ink: oscuro ? #F7B984 : #8A3F00;
+    // Serie "otra" de los gráficos (el año anterior en Gastos por mes).
+    out property <color> s-other: oscuro ? #6B7A88 : #8C99A6;
+
+    // La web usa IBM Plex Sans y Mono (bajadas de internet); acá, las de Windows que la web usa de respaldo.
+    out property <string> letra: "Segoe UI";
+    out property <string> letra-num: "Consolas";
+}

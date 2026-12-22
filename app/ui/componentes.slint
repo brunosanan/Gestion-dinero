@@ -1,0 +1,307 @@
+// Piezas que se repiten en todas las pantallas, con el aspecto de la web (web-legacy/css/components.css).
+
+import { ListView, VerticalBox } from "std-widgets.slint";
+import { Tema } from "tema.slint";
+
+// Una línea de texto con un detalle (en el diálogo y en el resumen de Inversiones).
+export struct Linea {
+    texto: string,
+    detalle: string,
+}
+
+// Un número grande de los de arriba (balance líquido, etc.).
+export struct Stat {
+    k: string,
+    v: string,
+    s: string,
+    rojo: bool,
+}
+
+// Tarjeta con borde (`.panel` de la web). Lo de adentro va uno abajo del otro.
+export component Panel inherits Rectangle {
+    in property <length> espacio: 0px;
+    background: Tema.surface;
+    border-color: Tema.line;
+    border-width: 1px;
+    border-radius: 10px;
+    clip: true;
+    VerticalLayout {
+        spacing: root.espacio;
+        @children
+    }
+}
+
+// Título de un panel con una nota a la derecha (`.panel-head`).
+export component EncabezadoPanel inherits HorizontalLayout {
+    in property <string> titulo;
+    in property <string> nota;
+    padding-left: 18px;
+    padding-right: 18px;
+    padding-top: 16px;
+    padding-bottom: 10px;
+    spacing: 16px;
+    Text {
+        text: root.titulo;
+        font-size: 15px;
+        font-weight: 600;
+        color: Tema.ink;
+        vertical-alignment: center;
+    }
+    Text {
+        text: root.nota;
+        font-size: 12.5px;
+        color: Tema.muted;
+        horizontal-alignment: right;
+        horizontal-stretch: 1;
+        vertical-alignment: center;
+        wrap: word-wrap;
+    }
+    @children
+}
+
+// Fila de números grandes separados por una línea (`.stats`).
+export component Stats inherits Rectangle {
+    in property <[Stat]> stats;
+    background: Tema.line;
+    border-radius: 10px;
+    clip: true;
+    HorizontalLayout {
+        padding: 1px;
+        spacing: 1px;
+        // Todas del mismo ancho, como la grilla de la web.
+        for st in root.stats: Rectangle {
+            background: Tema.surface;
+            width: (root.width - 2px - (root.stats.length - 1) * 1px) / max(1, root.stats.length);
+            VerticalLayout {
+                padding-left: 18px;
+                padding-right: 18px;
+                padding-top: 16px;
+                padding-bottom: 16px;
+                spacing: 2px;
+                Text {
+                    text: st.k.to-uppercase();
+                    font-size: 12px;
+                    color: Tema.muted;
+                    letter-spacing: 0.5px;
+                }
+                Text {
+                    text: st.v;
+                    font-family: Tema.letra-num;
+                    font-size: 24px;
+                    font-weight: 500;
+                    color: st.rojo ? Tema.loss : Tema.ink;
+                }
+                Text {
+                    text: st.s;
+                    font-size: 12.5px;
+                    color: Tema.muted;
+                    wrap: word-wrap;
+                    vertical-alignment: top;
+                    // Lugar para dos líneas: los textos largos no entran en una.
+                    min-height: 36px;
+                }
+            }
+        }
+    }
+}
+
+// Etiqueta redondeada (`.tag`). tono: 0 azul, 1 amarillo (Gasto), 2 rojo (Impuesto), 3 naranja (Inversión).
+export component Etiqueta inherits Rectangle {
+    in property <string> texto;
+    in property <int> tono;
+    height: 20px;
+    width: t.preferred-width + 16px;
+    border-radius: 10px;
+    background: root.tono == 1 ? Tema.tag-y-bg : root.tono == 2 ? Tema.tag-r-bg : root.tono == 3 ? Tema.tag-o-bg : Tema.accent-soft;
+    t := Text {
+        text: root.texto;
+        font-size: 11.5px;
+        font-weight: 500;
+        color: root.tono == 1 ? Tema.tag-y-ink : root.tono == 2 ? Tema.tag-r-ink : root.tono == 3 ? Tema.tag-o-ink : Tema.accent;
+    }
+}
+
+// Botón como los de la web: normal, primario (azul) o discreto (sin borde).
+export component Boton inherits Rectangle {
+    in property <string> texto;
+    in property <bool> primario;
+    in property <bool> discreto;
+    in property <bool> activo: true;
+    callback clic();
+    min-height: root.discreto ? 28px : 34px;
+    min-width: t.preferred-width + (root.discreto ? 16px : 24px);
+    border-radius: 6px;
+    border-width: root.primario || root.discreto ? 0px : 1px;
+    border-color: Tema.line;
+    background: root.primario ? Tema.accent : (root.discreto && ta.has-hover) ? Tema.accent-soft : root.discreto ? transparent : Tema.surface;
+    opacity: root.activo ? 1 : 0.5;
+    t := Text {
+        text: root.texto;
+        font-size: 13.5px;
+        font-weight: 500;
+        color: root.primario ? Tema.on-accent : (root.discreto && !ta.has-hover) ? Tema.muted : Tema.ink;
+    }
+    ta := TouchArea {
+        enabled: root.activo;
+        mouse-cursor: pointer;
+        clicked => {
+            root.clic();
+        }
+    }
+}
+
+// Una pestaña de la barra (`.tabs button`).
+export component Pestania inherits Rectangle {
+    in property <string> texto;
+    in property <bool> elegida;
+    callback clic();
+    height: 38px;
+    width: t.preferred-width + 28px;
+    t := Text {
+        text: root.texto;
+        font-size: 14px;
+        font-weight: root.elegida ? 600 : 400;
+        color: root.elegida || ta.has-hover ? Tema.ink : Tema.muted;
+    }
+    Rectangle {
+        y: parent.height - 2px;
+        height: 2px;
+        background: root.elegida ? Tema.accent : transparent;
+    }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            root.clic();
+        }
+    }
+}
+
+// Botón del menú lateral (`.side-nav button`), con un ícono dibujado como en la web.
+export component BotonModulo inherits Rectangle {
+    in property <string> texto;
+    in property <string> icono;
+    in property <bool> actual;
+    callback clic();
+    height: 38px;
+    border-radius: 6px;
+    clip: true;
+    background: root.actual || ta.has-hover ? Tema.accent-soft : transparent;
+    property <color> color-texto: root.actual || ta.has-hover ? Tema.ink : Tema.muted;
+    Rectangle {
+        x: 0;
+        width: root.actual ? 3px : 0px;
+        background: Tema.accent;
+    }
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 10px;
+        VerticalLayout {
+            alignment: center;
+            Path {
+                width: 18px;
+                height: 18px;
+                viewbox-width: 20;
+                viewbox-height: 20;
+                commands: root.icono;
+                stroke: root.color-texto;
+                stroke-width: 1.6px;
+                stroke-line-cap: round;
+                stroke-line-join: round;
+            }
+        }
+        Text {
+            text: root.texto;
+            font-size: 14px;
+            font-weight: root.actual ? 600 : 400;
+            color: root.color-texto;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+        }
+    }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            root.clic();
+        }
+    }
+}
+
+// Ventana emergente: una pregunta (Cancelar / confirmar) o un aviso (Aceptar).
+export component Dialogo inherits Rectangle {
+    in property <string> titulo;
+    in property <string> mensaje;
+    in property <[Linea]> lineas;
+    in property <bool> es-pregunta;
+    in property <string> texto-confirmar: "Aceptar";
+    callback confirmar();
+    callback cancelar();
+
+    background: #00000088;
+    // Bloquea los clics a lo que hay detrás.
+    TouchArea { }
+
+    Rectangle {
+        width: min(620px, root.width - 48px);
+        height: min(root.lineas.length > 0 ? 520px : 240px, root.height - 48px);
+        background: Tema.surface;
+        border-radius: 10px;
+        drop-shadow-blur: 16px;
+        drop-shadow-color: #00000066;
+
+        VerticalLayout {
+            padding: 20px;
+            spacing: 12px;
+            Text {
+                text: root.titulo;
+                font-size: 18px;
+                font-weight: 600;
+                color: Tema.ink;
+            }
+            Text {
+                text: root.mensaje;
+                wrap: word-wrap;
+                color: Tema.ink;
+            }
+            if root.lineas.length > 0: ListView {
+                vertical-stretch: 1;
+                for l in root.lineas: VerticalLayout {
+                    padding-top: 4px;
+                    padding-bottom: 4px;
+                    Text {
+                        text: l.texto;
+                        wrap: word-wrap;
+                        color: Tema.ink;
+                        font-weight: l.detalle == "" ? 600 : 400;
+                    }
+                    if l.detalle != "": Text {
+                        text: l.detalle;
+                        wrap: word-wrap;
+                        font-size: 11px;
+                        color: Tema.muted;
+                    }
+                }
+            }
+            if root.lineas.length == 0: Rectangle {
+                vertical-stretch: 1;
+            }
+            HorizontalLayout {
+                alignment: end;
+                spacing: 8px;
+                if root.es-pregunta: Boton {
+                    texto: "Cancelar";
+                    clic => {
+                        root.cancelar();
+                    }
+                }
+                Boton {
+                    texto: root.es-pregunta ? root.texto-confirmar : "Aceptar";
+                    primario: true;
+                    clic => {
+                        root.confirmar();
+                    }
+                }
+            }
+        }
+    }
+}

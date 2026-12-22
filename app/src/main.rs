@@ -2,14 +2,19 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod dibujo;
-mod inicio;
+mod estado;
+mod gastos_ui;
+mod importar_ui;
+mod inversiones_ui;
 mod rutas;
 
 use std::cell::RefCell;
 use std::rc::Rc;
+use std::time::Duration;
 
 use dibujo::Dibujo;
 use gestion_core::db::{self, Base};
+use slint::{ComponentHandle, Timer, TimerMode};
 
 // Trae el código que build.rs generó a partir de ui/main.slint (por ejemplo, `VentanaPrincipal`).
 slint::include_modules!();
@@ -23,7 +28,7 @@ fn main() -> Result<(), slint::PlatformError> {
     ventana.set_version(env!("CARGO_PKG_VERSION").into());
     ventana.set_dibujo(preferida.nombre().into());
 
-    // Abrir (o crear) la base. Si falla, la ventana lo muestra y los botones quedan desactivados.
+    // Abrir (o crear) la base. Si falla, la ventana lo muestra y no se puede importar.
     let carpeta = rutas::carpeta_datos();
     let base = match Base::abrir(&carpeta) {
         Ok(base) => {
@@ -42,9 +47,19 @@ fn main() -> Result<(), slint::PlatformError> {
         }
     };
 
-    let estado = Rc::new(RefCell::new(inicio::Estado::new(base)));
-    inicio::refrescar(&ventana, &estado.borrow());
-    inicio::conectar(&ventana, estado);
+    // Siempre abre en Gastos → Resumen (lo pone main.slint); "Ocultar montos" se recuerda.
+    let app = Rc::new(RefCell::new(estado::App::nueva(base)));
+    estado::refrescar(&ventana, &mut app.borrow_mut());
+    estado::conectar(&ventana, app.clone());
+
+    // Una vez por minuto se fija si cambió el día (decisión F3-8).
+    let reloj = Timer::default();
+    let v = ventana.as_weak();
+    reloj.start(TimerMode::Repeated, Duration::from_secs(60), move || {
+        if let (Some(ventana), Ok(mut app)) = (v.upgrade(), app.try_borrow_mut()) {
+            estado::revisar_fecha(&ventana, &mut app);
+        }
+    });
 
     // Muestra la ventana y espera hasta que se cierre.
     ventana.run()

@@ -13,6 +13,7 @@
 //! `hoy` se pasa siempre de afuera (la app usa la fecha del día; los tests, una fija).
 
 mod balances;
+mod busqueda;
 mod este_mes;
 mod mejoras;
 mod meses;
@@ -20,11 +21,12 @@ mod movimientos;
 mod periodos;
 
 pub use balances::{Balances, TotalPorTipo, balances};
+pub use busqueda::{Busqueda, MARGEN_APROXIMADO};
 pub use este_mes::{DiaADia, EsteMes, PAGOS, PREVIOS, Pago, este_mes};
 pub use mejoras::{Analisis, CatAnalisis, Consejo, Mejora, Mejoras, RECIENTES, VENTANA, analizar};
 pub use meses::{CatDelMes, DetalleMes, FilaMes, Grafico, MESES_PROMEDIO, Resumen};
 pub use movimientos::{Descripcion, Movimiento, Movimientos, Origen};
-pub use periodos::{InfoMes, Inicio, Mes, Periodos};
+pub use periodos::{InfoMes, Inicio, MESES, Mes, Periodos};
 
 /// Ingreso o egreso.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -98,6 +100,92 @@ pub const TIPOS_EGRESO: &[Tipo] = &[
     tipo("inversion", "Inversión", Pozo::Liquido, false),
     tipo("impuesto", "Impuesto", Pozo::Reservado, false),
 ];
+
+/// Una categoría de los gastos.
+#[derive(Debug)]
+pub struct Categoria {
+    /// Clave que se guarda en la base: no cambiarla.
+    pub k: &'static str,
+    pub label: &'static str,
+}
+
+/// Las categorías de los gastos, en el orden de la web (y de la migración inicial).
+pub const CATEGORIAS: &[Categoria] = &[
+    Categoria {
+        k: "supermercado",
+        label: "Supermercado",
+    },
+    Categoria {
+        k: "comida",
+        label: "Comida y delivery",
+    },
+    Categoria {
+        k: "ocio",
+        label: "Ocio y salidas",
+    },
+    Categoria {
+        k: "futbol",
+        label: "Fútbol",
+    },
+    Categoria {
+        k: "deporte",
+        label: "Deporte y gimnasio",
+    },
+    Categoria {
+        k: "auto",
+        label: "Auto",
+    },
+    Categoria {
+        k: "transporte",
+        label: "Transporte",
+    },
+    Categoria {
+        k: "casa",
+        label: "Alquiler y casa",
+    },
+    Categoria {
+        k: "tarjetas",
+        label: "Tarjetas de crédito",
+    },
+    Categoria {
+        k: "salud",
+        label: "Salud y cuidado personal",
+    },
+    Categoria {
+        k: "tecnologia",
+        label: "Tecnología",
+    },
+    Categoria {
+        k: "ropa",
+        label: "Ropa",
+    },
+    Categoria {
+        k: "regalos",
+        label: "Regalos",
+    },
+    Categoria {
+        k: "viajes",
+        label: "Viajes",
+    },
+    Categoria {
+        k: "deudas",
+        label: "Deudas",
+    },
+    Categoria {
+        k: "varios",
+        label: "Varios y efectivo",
+    },
+];
+
+/// La categoría con esa clave, o None si no existe.
+pub fn categoria(k: &str) -> Option<&'static Categoria> {
+    CATEGORIAS.iter().find(|c| c.k == k)
+}
+
+/// El nombre de una categoría para mostrar ("Sin categoría" si no tiene o no existe), como `catLabel()`.
+pub fn etiqueta_categoria(k: &str) -> &'static str {
+    categoria(k).map_or("Sin categoría", |c| c.label)
+}
 
 /// El tipo con esa clave, o None si no existe para ese kind.
 pub fn tipo_de(kind: Kind, k: &str) -> Option<&'static Tipo> {

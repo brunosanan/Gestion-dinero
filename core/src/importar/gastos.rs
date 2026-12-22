@@ -8,27 +8,7 @@ use super::valores::{self, Ids};
 use super::{Conteo, Descartada, Modulo, Preparado};
 use crate::db;
 use crate::error::{Error, Resultado};
-use crate::gastos::{Kind, tipo_de};
-
-/// Las categorías que existen en la migración inicial. Las que vienen en el archivo se validan contra estas.
-const CATEGORIAS: &[&str] = &[
-    "supermercado",
-    "comida",
-    "ocio",
-    "futbol",
-    "deporte",
-    "auto",
-    "transporte",
-    "casa",
-    "tarjetas",
-    "salud",
-    "tecnologia",
-    "ropa",
-    "regalos",
-    "viajes",
-    "deudas",
-    "varios",
-];
+use crate::gastos::{Kind, categoria, tipo_de};
 
 #[derive(Debug)]
 struct Movimiento {
@@ -143,7 +123,7 @@ fn movimiento(fila: &Value, kind: Kind) -> Result<Movimiento, String> {
         valores::positivo(fila.get("amount")).ok_or("el monto no es un número mayor que cero")?;
     let calc = valores::texto(fila.get("calc")).map(|c| c.chars().take(120).collect());
     let cat = match fila.get("cat").and_then(Value::as_str) {
-        Some(c) if kind == Kind::Egreso && tipo == "gasto" && CATEGORIAS.contains(&c) => {
+        Some(c) if kind == Kind::Egreso && tipo == "gasto" && categoria(c).is_some() => {
             Some(c.to_string())
         }
         _ => None,

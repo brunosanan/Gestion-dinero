@@ -1,205 +1,458 @@
-// Ventana principal. En F1 muestra qué hay en la base y permite importar los JSON de la versión web.
-// Las pantallas de Gastos e Inversiones llegan en F3 y F4.
+// Ventana principal: menú, barra lateral con los módulos, encabezado, pestañas y pantallas.
+// Arma la estructura de la web (web-legacy/index.html); los datos los pone Rust (app/src).
 
-import { Button, GroupBox, ListView, Palette, ScrollView, VerticalBox, HorizontalBox } from "std-widgets.slint";
+import { ScrollView } from "std-widgets.slint";
+import { Tema } from "tema.slint";
+import { Linea, Stat, Panel, EncabezadoPanel, Boton, Pestania, BotonModulo, Dialogo } from "componentes.slint";
+import { ResumenGastos, BarraUi, FilaMesUi } from "gastos/resumen.slint";
+import { Lista, Pendientes, ListaUi, MovUi } from "gastos/lista.slint";
 
-// Una línea de texto con un valor a la derecha (en los resúmenes) o un detalle debajo (en el diálogo).
-export struct Linea {
-    texto: string,
-    detalle: string,
-}
+export { Linea, Stat, BarraUi, FilaMesUi, ListaUi, MovUi }
 
-// Lista de pares "texto ... valor".
-component Resumen inherits VerticalLayout {
-    in property <[Linea]> lineas;
-    spacing: 4px;
-    for l in root.lineas: HorizontalLayout {
-        spacing: 12px;
-        Text {
-            text: l.texto;
-            horizontal-stretch: 1;
-            font-weight: l.detalle == "" ? 600 : 400;
-        }
-        Text {
-            text: l.detalle;
-            horizontal-alignment: right;
-        }
-    }
-}
-
-// Ventana emergente: una pregunta (Cancelar / Reemplazar) o un aviso (Aceptar).
-component Dialogo inherits Rectangle {
-    in property <string> titulo;
-    in property <string> mensaje;
-    in property <[Linea]> lineas;
-    in property <bool> es-pregunta;
-    in property <string> texto-confirmar: "Aceptar";
-    callback confirmar();
-    callback cancelar();
-
-    background: #00000088;
-    // Bloquea los clics a lo que hay detrás.
-    TouchArea { }
-
-    Rectangle {
-        width: min(620px, root.width - 48px);
-        height: min(root.lineas.length > 0 ? 520px : 240px, root.height - 48px);
-        background: Palette.background;
-        border-radius: 8px;
-        drop-shadow-blur: 16px;
-        drop-shadow-color: #00000066;
-
-        VerticalBox {
-            Text {
-                text: root.titulo;
-                font-size: 18px;
-                font-weight: 600;
-            }
-            Text {
-                text: root.mensaje;
-                wrap: word-wrap;
-            }
-            if root.lineas.length > 0: ListView {
-                vertical-stretch: 1;
-                for l in root.lineas: VerticalLayout {
-                    padding-top: 4px;
-                    padding-bottom: 4px;
-                    Text {
-                        text: l.texto;
-                        wrap: word-wrap;
-                        font-weight: l.detalle == "" ? 600 : 400;
-                    }
-                    if l.detalle != "": Text {
-                        text: l.detalle;
-                        wrap: word-wrap;
-                        font-size: 11px;
-                        opacity: 0.7;
-                    }
-                }
-            }
-            if root.lineas.length == 0: Rectangle {
-                vertical-stretch: 1;
-            }
-            HorizontalLayout {
-                alignment: end;
-                spacing: 8px;
-                if root.es-pregunta: Button {
-                    text: "Cancelar";
-                    clicked => {
-                        root.cancelar();
-                    }
-                }
-                Button {
-                    text: root.texto-confirmar;
-                    primary: true;
-                    clicked => {
-                        root.confirmar();
-                    }
-                }
-            }
-        }
-    }
-}
+// Módulos (barra lateral) y pestañas de Gastos.
+export enum Modulo { inversiones, gastos }
 
 export component VentanaPrincipal inherits Window {
     title: "Gestión de dinero";
-    preferred-width: 1100px;
-    preferred-height: 720px;
-    min-width: 720px;
-    min-height: 480px;
+    background: Tema.bg;
+    default-font-family: Tema.letra;
+    default-font-size: 14px;
+    preferred-width: 1240px;
+    preferred-height: 820px;
+    min-width: 900px;
+    min-height: 600px;
 
-    // Datos que pone el código Rust (app/src/main.rs).
+    // Pie de la barra lateral.
     in property <string> version;
     in property <string> dibujo;
+    // Si la base no se pudo abrir, se muestra el error y no se puede hacer nada más.
     in property <bool> base-ok;
     in property <string> estado-base;
-    in property <[Linea]> resumen-gastos;
+
+    in-out property <Modulo> modulo: Modulo.gastos;
+    // 0 Resumen, 1 Ingresos, 2 Egresos, 3 Mejoras.
+    in-out property <int> pestania: 0;
+    in property <bool> ocultar;
+
+    // Gastos → Resumen
+    in property <[Stat]> stats;
+    in property <[BarraUi]> barras;
+    in property <[string]> eje;
+    in property <bool> dos-series;
+    in property <string> leyenda-anterior;
+    in property <string> leyenda-este;
+    in property <string> nota-grafico;
+    in property <[FilaMesUi]> meses;
+    in property <FilaMesUi> total-meses;
+
+    // Gastos → Ingresos y Egresos (0 ingresos, 1 egresos en los callbacks).
+    in property <ListaUi> ingresos;
+    in property <ListaUi> egresos;
+    in-out property <int> ingresos-mes;
+    in-out property <int> ingresos-tipo;
+    in-out property <string> ingresos-buscar;
+    in-out property <bool> ingresos-aproximado;
+    in-out property <int> egresos-mes;
+    in-out property <int> egresos-tipo;
+    in-out property <int> egresos-cat;
+    in-out property <string> egresos-buscar;
+    in-out property <bool> egresos-aproximado;
+    in property <string> pendientes-cuenta;
+    in property <[MovUi]> pendientes;
+    in property <string> pendientes-total;
+
+    // Inversiones (hasta F4: lo que hay importado).
     in property <[Linea]> resumen-inversiones;
 
+    // Ventana emergente (importación).
     in property <bool> dialogo-visible;
     in property <string> dialogo-titulo;
     in property <string> dialogo-mensaje;
     in property <[Linea]> dialogo-lineas;
     in property <bool> dialogo-pregunta;
-    in property <string> dialogo-confirmar: "Aceptar";
+    in property <string> dialogo-confirmar;
 
-    // 0 = Gastos, 1 = Inversiones.
+    // 0 = gastos.json, 1 = cartera.json
     callback importar(int);
     callback dialogo-confirmado();
     callback dialogo-cancelado();
+    callback abrir-carpeta();
+    callback salir();
+    callback cambiar-ocultar();
+    callback filtrar(int);
 
-    VerticalBox {
-        HorizontalLayout {
-            Text {
-                text: "Gestión de dinero";
-                font-size: 24px;
-                font-weight: 600;
-                horizontal-stretch: 1;
+    // Ctrl+F: va a la lista (Egresos si no está en una) y pone el cursor en la búsqueda.
+    function buscar() {
+        root.modulo = Modulo.gastos;
+        if root.pestania != 1 && root.pestania != 2 {
+            root.pestania = 2;
+        }
+        if root.pestania == 1 {
+            lista-i.enfocar-busqueda();
+        } else {
+            lista-e.enfocar-busqueda();
+        }
+    }
+
+    function pestania-siguiente(paso: int) {
+        if root.modulo == Modulo.gastos {
+            root.pestania = Math.mod(root.pestania + paso + 4, 4);
+        }
+    }
+
+    MenuBar {
+        Menu {
+            title: "Archivo";
+            MenuItem {
+                title: "Importar gastos.json de la web…";
+                enabled: root.base-ok;
+                activated => {
+                    root.importar(0);
+                }
             }
-            Text {
-                text: "Versión " + root.version + " · dibujando " + root.dibujo;
-                vertical-alignment: center;
-                opacity: 0.6;
+            MenuItem {
+                title: "Importar cartera.json de la web…";
+                enabled: root.base-ok;
+                activated => {
+                    root.importar(1);
+                }
+            }
+            MenuSeparator { }
+            MenuItem {
+                title: "Abrir carpeta de datos";
+                activated => {
+                    root.abrir-carpeta();
+                }
+            }
+            MenuSeparator { }
+            MenuItem {
+                title: "Salir";
+                activated => {
+                    root.salir();
+                }
             }
         }
-
-        Text {
-            text: root.estado-base;
-            wrap: word-wrap;
-            color: root.base-ok ? Palette.foreground : #c62828;
+        Menu {
+            title: "Ver";
+            MenuItem {
+                title: "Inversiones";
+                shortcut: @keys(Control + "1");
+                activated => {
+                    root.modulo = Modulo.inversiones;
+                }
+            }
+            MenuItem {
+                title: "Gastos";
+                shortcut: @keys(Control + "2");
+                activated => {
+                    root.modulo = Modulo.gastos;
+                }
+            }
+            MenuSeparator { }
+            MenuItem {
+                title: "Pestaña siguiente";
+                shortcut: @keys(Control + Tab);
+                activated => {
+                    root.pestania-siguiente(1);
+                }
+            }
+            MenuItem {
+                title: "Pestaña anterior";
+                shortcut: @keys(Control + Shift + Tab);
+                activated => {
+                    root.pestania-siguiente(-1);
+                }
+            }
+            MenuSeparator { }
+            MenuItem {
+                title: "Buscar en la lista";
+                shortcut: @keys(Control + F);
+                activated => {
+                    root.buscar();
+                }
+            }
+            MenuItem {
+                title: root.ocultar ? "Mostrar montos" : "Ocultar montos";
+                shortcut: @keys(Control + H);
+                activated => {
+                    root.cambiar-ocultar();
+                }
+            }
         }
+    }
 
-        ScrollView {
-            vertical-stretch: 1;
-            HorizontalBox {
-                alignment: start;
-                GroupBox {
-                    title: "Gastos";
-                    width: 460px;
-                    VerticalBox {
-                        alignment: start;
-                        Resumen {
-                            lineas: root.resumen-gastos;
+    HorizontalLayout {
+        // Barra lateral (`.sidebar`).
+        Rectangle {
+            width: 210px;
+            background: Tema.surface;
+            Rectangle {
+                x: parent.width - 1px;
+                width: 1px;
+                background: Tema.line;
+            }
+            VerticalLayout {
+                padding-top: 26px;
+                padding-bottom: 16px;
+                padding-left: 12px;
+                padding-right: 12px;
+                spacing: 20px;
+                HorizontalLayout {
+                    padding-left: 10px;
+                    Text {
+                        text: "Gestión de dinero";
+                        font-size: 15px;
+                        font-weight: 600;
+                        color: Tema.ink;
+                    }
+                }
+                VerticalLayout {
+                    spacing: 2px;
+                    BotonModulo {
+                        texto: "Inversiones";
+                        icono: "M3 16h14M4 13l4-4 3 3 5-6";
+                        actual: root.modulo == Modulo.inversiones;
+                        clic => {
+                            root.modulo = Modulo.inversiones;
                         }
-                        Button {
-                            text: "Importar gastos.json…";
-                            enabled: root.base-ok;
-                            clicked => {
-                                root.importar(0);
+                    }
+                    BotonModulo {
+                        texto: "Gastos";
+                        icono: "M5 5h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM3 9h14M13 12.5h1.5";
+                        actual: root.modulo == Modulo.gastos;
+                        clic => {
+                            root.modulo = Modulo.gastos;
+                        }
+                    }
+                }
+                Rectangle {
+                    vertical-stretch: 1;
+                }
+                HorizontalLayout {
+                    padding-left: 10px;
+                    Text {
+                        text: "Versión " + root.version + " · dibujo: " + root.dibujo;
+                        font-size: 11.5px;
+                        color: Tema.muted;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+        }
+
+        // Contenido, centrado y con el ancho máximo de la web (`.wrap`). El ancho se calcula (y no
+        // lo decide un layout centrado) para que los textos largos hagan salto de línea en vez de
+        // empujar el contenido fuera de la ventana.
+        Rectangle {
+            horizontal-stretch: 1;
+            VerticalLayout {
+                width: min(1080px, parent.width - 48px);
+                height: parent.height - 28px;
+                x: (parent.width - self.width) / 2;
+                y: 28px;
+                spacing: 20px;
+
+                // Encabezado: título, bajada y botones.
+                HorizontalLayout {
+                    spacing: 24px;
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        spacing: 4px;
+                        Text {
+                            text: root.modulo == Modulo.gastos ? "Gastos" : "Inversiones";
+                            font-size: 26px;
+                            font-weight: 600;
+                            color: Tema.ink;
+                        }
+                        Text {
+                            text: root.modulo == Modulo.gastos
+                                ? "Ingresos y egresos en pesos. Cada movimiento suma o resta del balance líquido o del reservado para impuestos."
+                                : "CEDEARs y Bitcoin en dólares. Cada operación guarda el dólar de su fecha.";
+                            color: Tema.muted;
+                            wrap: word-wrap;
+                        }
+                    }
+                    VerticalLayout {
+                        alignment: end;
+                        Boton {
+                            texto: root.ocultar ? "Mostrar montos" : "Ocultar montos";
+                            clic => {
+                                root.cambiar-ocultar();
                             }
                         }
                     }
                 }
 
-                GroupBox {
-                    title: "Inversiones";
-                    width: 400px;
-                    VerticalBox {
-                        alignment: start;
-                        Resumen {
-                            lineas: root.resumen-inversiones;
+                if !root.base-ok: Panel {
+                    EncabezadoPanel {
+                        titulo: "No se pudo abrir la base de datos";
+                    }
+                    HorizontalLayout {
+                        padding-left: 18px;
+                        padding-right: 18px;
+                        padding-bottom: 18px;
+                        Text {
+                            text: root.estado-base;
+                            color: Tema.loss;
+                            wrap: word-wrap;
                         }
-                        Button {
-                            text: "Importar cartera.json…";
-                            enabled: root.base-ok;
-                            clicked => {
-                                root.importar(1);
+                    }
+                }
+
+                // Pestañas de Gastos (`.navbar`).
+                if root.modulo == Modulo.gastos: Rectangle {
+                    height: 38px;
+                    Rectangle {
+                        y: parent.height - 1px;
+                        height: 1px;
+                        background: Tema.line;
+                    }
+                    HorizontalLayout {
+                        alignment: start;
+                        spacing: 4px;
+                        for t[i] in ["Resumen", "Ingresos", "Egresos", "Mejoras"]: Pestania {
+                            texto: t;
+                            elegida: root.pestania == i;
+                            clic => {
+                                root.pestania = i;
+                            }
+                        }
+                    }
+                }
+
+                // Las pantallas. Todas existen a la vez y se muestra una (así Ctrl+F llega a la búsqueda).
+                Rectangle {
+                    vertical-stretch: 1;
+                    property <bool> en-gastos: root.modulo == Modulo.gastos;
+
+                    ResumenGastos {
+                        visible: parent.en-gastos && root.pestania == 0;
+                        stats: root.stats;
+                        barras: root.barras;
+                        eje: root.eje;
+                        dos-series: root.dos-series;
+                        leyenda-anterior: root.leyenda-anterior;
+                        leyenda-este: root.leyenda-este;
+                        nota-grafico: root.nota-grafico;
+                        meses: root.meses;
+                        total-meses: root.total-meses;
+                    }
+
+                    Rectangle {
+                        visible: parent.en-gastos && root.pestania == 1;
+                        VerticalLayout {
+                            padding-bottom: 24px;
+                            lista-i := Lista {
+                                titulo: "Ingresos";
+                                texto-vacio: "Acá van a aparecer tus ingresos.";
+                                datos: root.ingresos;
+                                mes <=> root.ingresos-mes;
+                                tipo <=> root.ingresos-tipo;
+                                buscar <=> root.ingresos-buscar;
+                                aproximado <=> root.ingresos-aproximado;
+                                filtrar => {
+                                    root.filtrar(0);
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        visible: parent.en-gastos && root.pestania == 2;
+                        VerticalLayout {
+                            padding-bottom: 24px;
+                            spacing: 20px;
+                            if root.pendientes.length > 0: Pendientes {
+                                cuenta: root.pendientes-cuenta;
+                                filas: root.pendientes;
+                                total: root.pendientes-total;
+                            }
+                            lista-e := Lista {
+                                titulo: "Egresos";
+                                texto-vacio: "Acá van a aparecer tus egresos.";
+                                con-categorias: true;
+                                datos: root.egresos;
+                                mes <=> root.egresos-mes;
+                                tipo <=> root.egresos-tipo;
+                                cat <=> root.egresos-cat;
+                                buscar <=> root.egresos-buscar;
+                                aproximado <=> root.egresos-aproximado;
+                                filtrar => {
+                                    root.filtrar(1);
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        visible: parent.en-gastos && root.pestania == 3;
+                        VerticalLayout {
+                            alignment: start;
+                            Panel {
+                                EncabezadoPanel {
+                                    titulo: "Mejoras";
+                                }
+                                HorizontalLayout {
+                                    padding-left: 18px;
+                                    padding-right: 18px;
+                                    padding-bottom: 18px;
+                                    Text {
+                                        text: "Esta pestaña (con \"Este mes\") llega en la próxima entrega (F3c). Los cálculos ya están listos y probados.";
+                                        color: Tema.muted;
+                                        wrap: word-wrap;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        visible: !parent.en-gastos;
+                        VerticalLayout {
+                            alignment: start;
+                            Panel {
+                                EncabezadoPanel {
+                                    titulo: "Lo que hay importado";
+                                    nota: "Las pantallas de Inversiones llegan en F4.";
+                                }
+                                VerticalLayout {
+                                    padding-left: 18px;
+                                    padding-right: 18px;
+                                    padding-bottom: 18px;
+                                    spacing: 4px;
+                                    for l in root.resumen-inversiones: HorizontalLayout {
+                                        spacing: 12px;
+                                        Text {
+                                            text: l.texto;
+                                            horizontal-stretch: 1;
+                                            color: Tema.ink;
+                                            font-weight: l.detalle == "" ? 600 : 400;
+                                        }
+                                        Text {
+                                            text: l.detalle;
+                                            horizontal-alignment: right;
+                                            color: Tema.ink;
+                                            font-family: Tema.letra-num;
+                                        }
+                                    }
+                                    Text {
+                                        text: "Cuando cargues operaciones nuevas en la web, importá de nuevo el cartera.json (Archivo → Importar): no toca lo de Gastos, y sus compras y ventas aparecen solas como egresos de tipo Inversión e ingresos de tipo Rescate.";
+                                        font-size: 12.5px;
+                                        color: Tema.muted;
+                                        wrap: word-wrap;
+                                    }
+                                }
                             }
                         }
                     }
                 }
             }
-        }
-
-        Text {
-            text: "Compará estos números con los de la versión web. Cada importación reemplaza solo los datos de su módulo, y antes hace un backup.";
-            wrap: word-wrap;
-            font-size: 11px;
-            opacity: 0.6;
         }
     }
 
     if root.dialogo-visible: Dialogo {
+        x: 0;
+        y: 0;
         width: root.width;
         height: root.height;
         titulo: root.dialogo-titulo;
