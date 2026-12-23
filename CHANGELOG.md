@@ -31,6 +31,11 @@ y MAYOR cuando cambia mucho. Las notas de cada versión son las que muestra el a
   12 meses: dónde estás gastando de más, lo que mejoraste y cada categoría mes a mes.
 - Con la ventana angosta, los números de arriba pasan a dos filas, las tablas se corren de costado y el detalle
   del mes va en una sola columna.
+- Cálculos de Inversiones en Rust (F4a, todavía sin pantallas): precios de CEDEARs, CCL, BTC y dólar cripto de
+  las mismas fuentes que la web, pedidos en paralelo y guardados en `cache.db`; valores a mano que vencen cuando
+  la API trae el de hoy; posiciones, TIR, BTC e IBIT, total y torta, variación del día, gráficos de evolución,
+  aportes, "¿Qué compro?" y sugerencias de splits. Se prueban contra la versión web con escenarios sintéticos
+  y con tus datos.
 
 ### Cambiado
 - La versión web pasa a `web-legacy/` y se sigue usando hasta que la app nueva la reemplace.

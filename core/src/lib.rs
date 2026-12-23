@@ -9,6 +9,7 @@ pub mod error;
 pub mod fechas;
 pub mod gastos;
 pub mod importar;
+pub mod inversiones;
 pub mod respaldo;
 
 pub use error::{Error, Resultado};

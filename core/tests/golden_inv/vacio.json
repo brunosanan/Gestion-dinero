@@ -1,0 +1,157 @@
+{
+ "hoy": "2026-03-18",
+ "posiciones": {
+  "open": [],
+  "realizedUsd": 0,
+  "bad": null
+ },
+ "cotizaciones": {
+  "px": {
+   "IBIT": null,
+   "NVDA": null
+  },
+  "ccl": null,
+  "btc": null,
+  "cripto": null
+ },
+ "cedears": {
+  "rows": [],
+  "value": 0,
+  "valueArs": 0,
+  "costAll": 0,
+  "costPriced": 0,
+  "tir": null
+ },
+ "cripto": {
+  "cripto": {
+   "qty": 0,
+   "costUsd": 0,
+   "costArs": 0,
+   "realizedUsd": 0,
+   "bad": null,
+   "missing": 0
+  },
+  "ccl": {
+   "qty": 0,
+   "costUsd": 0,
+   "costArs": 0,
+   "realizedUsd": 0,
+   "bad": null,
+   "missing": 0
+  }
+ },
+ "ibit": {
+  "cripto": null,
+  "ccl": null,
+  "entry": null
+ },
+ "libro": {
+  "cripto": {
+   "priceArs": null,
+   "unitUsd": null,
+   "dValue": 0,
+   "dArs": 0,
+   "iArs": 0,
+   "iValue": 0,
+   "iEqNow": 0,
+   "has": false,
+   "open": false,
+   "value": 0,
+   "valueArs": 0,
+   "qtyNow": 0,
+   "costOk": true,
+   "cost": 0,
+   "eqBasis": 0,
+   "entry": null,
+   "realized": 0
+  },
+  "ccl": {
+   "priceArs": null,
+   "unitUsd": null,
+   "dValue": 0,
+   "dArs": 0,
+   "iArs": 0,
+   "iValue": 0,
+   "iEqNow": 0,
+   "has": false,
+   "open": false,
+   "value": 0,
+   "valueArs": 0,
+   "qtyNow": 0,
+   "costOk": true,
+   "cost": 0,
+   "eqBasis": 0,
+   "entry": null,
+   "realized": 0
+  }
+ },
+ "total": {
+  "items": [],
+  "missing": [],
+  "value": 0,
+  "ars": 0,
+  "cost": 0,
+  "costAll": 0,
+  "costOk": true,
+  "btcCostGap": false,
+  "realized": 0,
+  "open": 0,
+  "tir": null
+ },
+ "colores": {
+  "BTC": "s2",
+  "NVDA": "s-other"
+ },
+ "torta": [],
+ "variacion": {
+  "cedears": {},
+  "btc": null
+ },
+ "historicos": {},
+ "ajustes": [],
+ "evolucion": {
+  "cedears": {
+   "pts": [],
+   "noHist": [],
+   "est": null,
+   "err": "Cargá operaciones para ver la evolución."
+  },
+  "btcCcl": {
+   "pts": [],
+   "err": ""
+  },
+  "nota": "",
+  "total": {
+   "pts": null,
+   "nota": "Cargá operaciones para ver la evolución."
+  },
+  "bitcoin": {
+   "cripto": {
+    "pts": null,
+    "nota": "Cargá operaciones de BTC o IBIT para ver la evolución."
+   },
+   "ccl": {
+    "pts": null,
+    "nota": "Cargá operaciones de BTC o IBIT para ver la evolución."
+   }
+  }
+ },
+ "aportes": {
+  "months": [],
+  "assets": [],
+  "totals": null
+ },
+ "planes": [
+  {
+   "grupos": {
+    "vals": {},
+    "keys": []
+   },
+   "res": {
+    "error": "Cargá tus objetivos para ver qué comprar."
+   }
+  }
+ ],
+ "sugerencias": [],
+ "btcFrom": null
+}

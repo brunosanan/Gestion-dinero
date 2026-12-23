@@ -1,6 +1,6 @@
 # Plan: Gestión de dinero como app de escritorio
 
-> **Revisión 13 (22/12/2026).** Todo decidido. F0, F1, F2 y F3 terminadas (F3 en tres entregas: F3a, F3b y F3c).
+> **Revisión 15 (24/12/2026).** Todo decidido. F0, F1, F2 y F3 terminadas. F4 en tres entregas: F4a terminada (precios, caché y cálculos), sigue F4b.
 
 ## 0. Punto de partida
 
@@ -57,6 +57,14 @@
 | F3c-3 | "Este mes" | **Arriba de todo en la pestaña Mejoras**, como en la web |
 | F3c-4 | Teclado en la tabla de meses | **Solo mouse** por ahora. Queda la opción de sumar ↑/↓ y Enter para abrir un mes |
 | F3c-5 | Cuándo se calculan Mejoras y "Este mes" | **Cada vez que se repinta Gastos**, junto con el resumen (son cuentas chicas, sin caché) |
+| F4-1 | Entregas | **Tres, como Gastos**: F4a precios, caché y cálculos probados contra la web, sin pantallas · F4b pantallas para ver (pestañas y gráficos) · F4c cargar y borrar operaciones, splits, metas, objetivos, mínimos y el plan |
+| F4-2 | HTTPS | **`native-tls`**: el cifrado de Windows (SChannel) y sus certificados, que se actualizan con Windows Update. El exe casi no crece |
+| F4-3 | Estado de los precios | **Una línea arriba de Inversiones** ("Precios de hace 3 min · Actualizar (F5)", "Actualizando…", "No respondió data912: se usan los de ayer"). Sin ventanas emergentes. El valor de hoy se puede escribir en su recuadro, como en la web |
+| F4-4 | Cargar operaciones | **Ventana emergente como en Gastos** (Ctrl+N o "+ Nueva operación"), con precio y CCL que se completan según la fecha, "Para cargar" y "Cargar" |
+| F4-5 | Editar operaciones | **Lápiz al lado de borrar**, como en Gastos (la web solo dejaba borrar) |
+| F4-6 | Gráficos | **Como la web**: línea vertical y cartel con fecha y valores al pasar el mouse. Como mucho un punto por píxel. Elegir el período (6M, 1A, Todo) queda para el backlog |
+| F4-7 | Splits | **Como la web**: botón "Splits" en CEDEARs que abre una ventana para cargarlos, y aviso para confirmar o descartar los saltos de precio que parecen un split |
+| F4-8 | Pestañas | **Total · CEDEARs · Bitcoin · Aportes · Plan**. "¿Qué compro este mes?" pasa a su propia pestaña, Plan (en la web estaba dentro de Aportes). Inversiones abre en Total |
 
 ## 2. Arquitectura
 
@@ -278,6 +286,11 @@ sequenceDiagram
 
 **Valores a mano:** si una API no responde, se puede escribir el valor de hoy (precio de un CEDEAR, CCL, BTC,
 dólar cripto), que se muestra con la marca "a mano". **Vence solo** apenas la API trae un valor más nuevo.
+Lo vence solo un valor **de hoy** (precios en vivo, CCL de hoy, BTC de hoy, dólar cripto de hoy) llegado
+**después** de cargarlo; una serie histórica no lo vence, porque su último dato puede ser de ayer.
+
+**Conexión:** `ureq` con el cifrado de Windows (SChannel) y los certificados de Windows, los mismos que usa el
+navegador. Cada pedido espera 10 s como máximo; los de cada fuente van en paralelo.
 
 ## 7. Atajos de teclado (todos en la v1)
 
@@ -417,8 +430,8 @@ Gestion-dinero/
 │   │   ├── dinero.rs          tipo Pesos (centavos), formato es-AR, parser de cuentas
 │   │   ├── fechas.rs
 │   │   ├── gastos/            tipos, categorías, balances, meses, detalle, mejoras, este_mes
-│   │   ├── inversiones/       cedears, bitcoin, splits, total, aportes, plan, returns (TIR)
-│   │   ├── mercado/           fuentes, caché, cotizaciones, históricos, valores a mano
+│   │   ├── inversiones/       cartera, cálculo (posiciones, TIR), historia (gráficos), cedears, bitcoin,
+│   │   │                      total, aportes, plan, splits; precios (caché y valores a mano), red, cache_db
 │   │   ├── db/                conexión, migraciones, repositorios
 │   │   ├── importar.rs        cartera.json / gastos.json → SQLite
 │   │   └── respaldo.rs        backups, retención, export JSON/CSV, restaurar
@@ -426,6 +439,8 @@ Gestion-dinero/
 │   └── tests/
 │       ├── muestra/           datos sintéticos que cubren todos los casos (en git)
 │       ├── golden/            resultados de la versión JS sobre esa muestra (en git)
+│       ├── muestra_inv/       escenarios de Inversiones: cartera + precios fijos + valores a mano + planes
+│       ├── golden_inv/        resultados de la versión JS sobre esos escenarios
 │       └── local/             test opcional con tus datos reales (fuera de git)
 ├── app/
 │   ├── build.rs               compila los .slint
@@ -440,6 +455,7 @@ Gestion-dinero/
 │       ├── atajos.rs
 │       └── pantallas/         conecta cada pantalla .slint con core
 ├── tools/golden/              muestra.mjs arma la muestra; golden.mjs corre la versión JS y genera golden/
+│                              (muestra_inv.mjs y golden_inv.mjs, lo mismo para Inversiones)
 ├── web-legacy/                la app web actual, sin cambios hasta que se reemplace
 ├── docs/                      este plan + HU del proyecto Maven
 ├── .github/workflows/
@@ -455,7 +471,7 @@ Gestion-dinero/
 |---|---|---|
 | `lib/calc.js`, `model/*.js` | `core/gastos`, `core/inversiones` | Port 1:1, con tests golden |
 | `lib/format.js` | `core/dinero.rs`, `core/fechas.rs` | Formato `$ 1.234,56` y fechas es-AR |
-| `data/market.js`, `quotes.js`, `history.js` | `core/mercado` | Las mismas fuentes y respaldos |
+| `data/market.js`, `quotes.js`, `history.js` | `core/inversiones` (`precios`, `red`, `historia`) | Las mismas fuentes y respaldos |
 | `data/state.js`, `data/gastos.js` | `core/db` + migración inicial | Las validaciones `clean…` pasan a la importación |
 | `data/folder.js`, `data/file.js`, `lib/storage.js` | Se borran | Los reemplaza SQLite |
 | `views/*.js` + `index.html` | `app/ui/**/*.slint` + `app/src/pantallas` | Mismo look |
@@ -489,6 +505,10 @@ correrlo (lista `CAMBIOS`), así los tests comparan contra lo que tiene que hace
   dólar cripto y con CCL, IBIT, GLD, metas de aportes que cambian, objetivos y compras mínimas para el plan, TIR.
 - **Precios:** una caché fija guardada en el repo, así los tests no dependen de internet.
 
+Cómo se regenera: `node tools/golden/muestra_inv.mjs && node tools/golden/golden_inv.mjs`. Con tus datos:
+`cargo run -p gestion-core --example foto_mercado` baja los precios de hoy a `core/tests/local/mercado.json`
+(con el mismo código de red que la app), después `node tools/golden/golden_inv.mjs --local` y `cargo test`.
+
 ## 10. Fases de desarrollo
 
 ```mermaid
@@ -509,7 +529,7 @@ flowchart LR
 | F1 ✅ | Se crea `gestion.db` y se importan tus JSON (cada módulo por separado, con backup previo y popup de resultado); conteos y balances coinciden con un cálculo independiente y con la web |
 | F2 ✅ | Balances, listas y pendientes, meses de sueldo a sueldo, detalle, gráfico, Mejoras y "Este mes" dan igual que en JS (con los cambios acordados) sobre la muestra y sobre tus datos |
 | F3 | **Ya podés usar Gastos en la app nueva:** cargar, editar, borrar, deshacer, buscar, pendientes, resumen, detalle, Mejoras. F3a ✅ (ventana, Resumen, listas con filtros y búsqueda, pendientes) · F3b ✅ (cargar, editar, borrar, deshacer) · F3c ✅ (detalle del mes, Mejoras, "Este mes"; con la ventana angosta las tablas se corren de costado y el detalle va en una columna, como la web) |
-| F4 | Inversiones completo: precios con F5, valores a mano que vencen solos, CEDEARs, BTC, splits, total, aportes, plan |
+| F4 | Inversiones completo: precios con F5, valores a mano que vencen solos, CEDEARs, BTC, splits, total, aportes, plan. F4a ✅ (precios, `cache.db` y todos los cálculos y gráficos, iguales a la web sobre la muestra y sobre tus datos; sin pantallas) · F4b (pantallas para ver) · F4c (cargar, editar y el plan) |
 | F5 | Backups solo los días con cambios y con retención; export JSON/CSV; restaurar |
 | F6 | `Setup.exe` que instala, avisa y aplica actualizaciones (probadas desde una carpeta local) y pregunta por los datos al desinstalar |
 | F7 | Todos los atajos, Acerca de (con la mención de Slint), se deja de usar la web |
@@ -530,6 +550,9 @@ versión web intacta (misma ruta, misma carpeta de datos). En F7 se une `desktop
 | RAM (working set) | 81–108 MB | **19 MB** |
 | Ventana visible | ~315 ms | ~350 ms |
 | Tamaño del exe | 7,7 MB | 7,7 MB |
+
+**F4a:** la red (`ureq` + `native-tls`) suma 0,43 MB al exe de release (12,16 → 12,59 MB, medido llamándola
+desde `main`). Bajar todos los precios de una cartera real tarda menos de medio segundo.
 
 ## 11. Backlog (después de la v1)
 

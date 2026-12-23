@@ -1,0 +1,329 @@
+{
+ "hoy": "2026-05-20",
+ "posiciones": {
+  "open": [
+   {
+    "ticker": "SPY",
+    "qty": 3,
+    "costUsd": 91.13924050632912,
+    "costArs": 144000,
+    "avgUsd": 30.37974683544304
+   }
+  ],
+  "realizedUsd": 0,
+  "bad": null
+ },
+ "cotizaciones": {
+  "px": {
+   "SPY": {
+    "v": 52000,
+    "src": "live",
+    "date": null,
+    "from": null
+   },
+   "IBIT": null,
+   "NVDA": null
+  },
+  "ccl": {
+   "v": 1610,
+   "src": "live",
+   "date": "2026-05-20",
+   "from": null
+  },
+  "btc": {
+   "v": 104000,
+   "src": "live",
+   "date": null,
+   "from": "CoinGecko"
+  },
+  "cripto": {
+   "v": 1625,
+   "src": "live",
+   "date": "2026-05-20",
+   "from": null
+  }
+ },
+ "cedears": {
+  "rows": [
+   {
+    "ticker": "SPY",
+    "px": 52000,
+    "usd": 96.8944099378882,
+    "ars": 156000,
+    "pnl": 5.755169431559082,
+    "pct": 0.0631469979296066,
+    "tir": {
+     "short": true,
+     "days": 20
+    }
+   }
+  ],
+  "value": 96.8944099378882,
+  "valueArs": 156000,
+  "costAll": 91.13924050632912,
+  "costPriced": 91.13924050632912,
+  "tir": {
+   "short": true,
+   "days": 20
+  }
+ },
+ "cripto": {
+  "cripto": {
+   "qty": 0.001,
+   "costUsd": 100.62893081761007,
+   "costArs": 160000,
+   "realizedUsd": 0,
+   "bad": null,
+   "missing": 0
+  },
+  "ccl": {
+   "qty": 0.001,
+   "costUsd": 0,
+   "costArs": 160000,
+   "realizedUsd": 0,
+   "bad": null,
+   "missing": 1
+  }
+ },
+ "ibit": {
+  "cripto": null,
+  "ccl": null,
+  "entry": null
+ },
+ "libro": {
+  "cripto": {
+   "priceArs": 169000000,
+   "unitUsd": 104000,
+   "dValue": 104,
+   "dArs": 169000,
+   "iArs": 0,
+   "iValue": 0,
+   "iEqNow": 0,
+   "has": true,
+   "open": true,
+   "value": 104,
+   "valueArs": 169000,
+   "qtyNow": 0.001,
+   "costOk": true,
+   "cost": 100.62893081761007,
+   "eqBasis": 0.001,
+   "entry": 100628.93081761006,
+   "realized": 0
+  },
+  "ccl": {
+   "priceArs": 169000000,
+   "unitUsd": 104968.94409937889,
+   "dValue": 104.96894409937889,
+   "dArs": 169000,
+   "iArs": 0,
+   "iValue": 0,
+   "iEqNow": 0,
+   "has": true,
+   "open": true,
+   "value": 104.96894409937889,
+   "valueArs": 169000,
+   "qtyNow": 0.001,
+   "costOk": false,
+   "cost": 0,
+   "eqBasis": 0.001,
+   "entry": 0,
+   "realized": 0
+  }
+ },
+ "total": {
+  "items": [
+   {
+    "key": "SPY",
+    "name": "SPY",
+    "usd": 96.8944099378882,
+    "ars": 156000,
+    "cost": 91.13924050632912,
+    "qty": null
+   },
+   {
+    "key": "BTC",
+    "name": "Bitcoin",
+    "usd": 104.96894409937889,
+    "ars": 169000,
+    "cost": null,
+    "qty": 0.001
+   }
+  ],
+  "missing": [],
+  "value": 201.86335403726707,
+  "ars": 325000,
+  "cost": 91.13924050632912,
+  "costAll": 91.13924050632912,
+  "costOk": false,
+  "btcCostGap": true,
+  "realized": 0,
+  "open": 2,
+  "tir": {
+   "short": true,
+   "days": 20
+  }
+ },
+ "colores": {
+  "SPY": "s1",
+  "BTC": "s2",
+  "NVDA": "s-other"
+ },
+ "torta": [
+  {
+   "key": "BTC",
+   "name": "Bitcoin",
+   "usd": 104.96894409937889,
+   "ars": 169000,
+   "color": "s2",
+   "members": null
+  },
+  {
+   "key": "SPY",
+   "name": "SPY",
+   "usd": 96.8944099378882,
+   "ars": 156000,
+   "color": "s1",
+   "members": null
+  }
+ ],
+ "variacion": {
+  "cedears": {
+   "SPY": {
+    "pct": 0.0625,
+    "px": 52000,
+    "when": "rueda del 19/05/2026"
+   }
+  },
+  "btc": {
+   "pct": 0.004854368932038833,
+   "px": 104000,
+   "when": "cierre del 19/05/2026"
+  }
+ },
+ "historicos": {
+  "SPY": {
+   "est": false,
+   "s": [
+    [
+     "2026-04-30",
+     48000
+    ],
+    [
+     "2026-05-19",
+     51000
+    ]
+   ]
+  }
+ },
+ "ajustes": [
+  1
+ ],
+ "evolucion": {
+  "cedears": {
+   "pts": [
+    {
+     "d": "2026-05-19",
+     "v": 95.625,
+     "n": 91.13924050632912
+    }
+   ],
+   "noHist": [],
+   "est": [],
+   "err": "Hace falta más de un día de datos para dibujar la evolución."
+  },
+  "btcCcl": {
+   "pts": [
+    {
+     "d": "2026-05-19",
+     "v": 104.79375,
+     "n": 0
+    }
+   ],
+   "err": ""
+  },
+  "nota": "",
+  "total": {
+   "pts": null,
+   "nota": "Hace falta más de un día de datos para dibujar la evolución."
+  },
+  "bitcoin": {
+   "cripto": {
+    "pts": [
+     {
+      "d": "2026-05-18",
+      "v": 103,
+      "n": 100.62893081761007
+     },
+     {
+      "d": "2026-05-19",
+      "v": 103.5,
+      "n": 100.62893081761007
+     }
+    ],
+    "nota": "El histórico de BTC empieza el 18/05/2026. "
+   },
+   "ccl": {
+    "pts": null,
+    "nota": "Hace falta más de un día de datos para dibujar la evolución."
+   }
+  }
+ },
+ "aportes": {
+  "months": [
+   {
+    "m": "2026-04",
+    "by": {
+     "SPY": 91.13924050632912
+    },
+    "total": 91.13924050632912,
+    "goal": null
+   },
+   {
+    "m": "2026-05",
+    "by": {},
+    "total": 0,
+    "goal": null
+   }
+  ],
+  "assets": [
+   "SPY"
+  ],
+  "totals": {
+   "SPY": 91.13924050632912
+  }
+ },
+ "planes": [
+  {
+   "grupos": {
+    "vals": {
+     "SPY": 96.8944099378882,
+     "BTC": 104.96894409937889
+    },
+    "keys": [
+     "BTC",
+     "SPY"
+    ]
+   },
+   "res": {
+    "rows": [
+     {
+      "k": "SPY",
+      "pesos": 260000,
+      "after": 0.6656000000000001,
+      "units": 5
+     },
+     {
+      "k": "BTC",
+      "pesos": 40000,
+      "after": 0.33440000000000003,
+      "units": null
+     }
+    ],
+    "used": 300000,
+    "left": 0
+   }
+  }
+ ],
+ "sugerencias": [],
+ "btcFrom": "2026-04-15"
+}
