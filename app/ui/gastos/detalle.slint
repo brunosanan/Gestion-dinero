@@ -1,0 +1,389 @@
+// Gastos → Resumen → el detalle de un mes, debajo de su fila en la tabla de meses (decisión F3c-1).
+// Como monthDetail() de web-legacy/js/views/gastos.js; los textos y montos vienen armados desde Rust.
+
+import { Tema } from "../tema.slint";
+import { Boton } from "../componentes.slint";
+
+// Una categoría del mes. Los anchos van de 0 a 1 (del máximo entre lo gastado y los promedios).
+export struct CatMesUi {
+    k: string,
+    nombre: string,
+    monto: string,
+    // "23%" del mes.
+    parte: string,
+    // "+12,0%", "nuevo" o "" contra el promedio; tono 1 rojo (gastaste más), 2 verde.
+    vs: string,
+    vs-tono: int,
+    ancho: float,
+    // Dónde va la marca del promedio; negativo si no hay.
+    promedio: float,
+    // El cartel al pasar el mouse.
+    tip: string,
+}
+
+// Un número del costado. tono: 0 normal, 1 rojo.
+export struct KpiUi {
+    k: string,
+    v: string,
+    tono: int,
+    s: styled-text,
+}
+
+export struct GastoGrandeUi {
+    descr: string,
+    sub: string,
+    monto: string,
+}
+
+export struct DetalleMesUi {
+    titulo: string,
+    rango: string,
+    // Sin gastos en el mes: solo se muestra el aviso.
+    vacio: bool,
+    // "los 6 meses anteriores" o "" si no hay con qué comparar.
+    prom-nombre: string,
+    cats: [CatMesUi],
+    kpis: [KpiUi],
+    grandes: [GastoGrandeUi],
+}
+
+component FilaCat inherits Rectangle {
+    in property <CatMesUi> c;
+    callback ver(string);
+    height: 26px;
+    border-radius: 6px;
+    // "Sin categoría" no se puede filtrar en Egresos.
+    property <bool> se-puede: root.c.k != "";
+    background: ta.has-hover ? Tema.bg : transparent;
+    HorizontalLayout {
+        padding-left: 4px;
+        padding-right: 4px;
+        spacing: 10px;
+        Text {
+            width: 150px;
+            text: root.c.nombre;
+            font-size: 13px;
+            color: Tema.ink;
+            overflow: elide;
+            vertical-alignment: center;
+        }
+        Rectangle {
+            horizontal-stretch: 1;
+            min-width: 60px;
+            pista := Rectangle {
+                height: 12px;
+                Rectangle {
+                    x: 0;
+                    width: max(2px, pista.width * root.c.ancho);
+                    background: Tema.accent;
+                    border-top-right-radius: 4px;
+                    border-bottom-right-radius: 4px;
+                }
+                if root.c.promedio >= 0: Rectangle {
+                    x: pista.width * root.c.promedio - 1px;
+                    y: -3px;
+                    width: 2px;
+                    height: 18px;
+                    border-radius: 1px;
+                    background: Tema.ink;
+                }
+            }
+        }
+        Text {
+            min-width: 90px;
+            text: root.c.monto;
+            font-family: Tema.letra-num;
+            font-size: 13px;
+            color: Tema.ink;
+            horizontal-alignment: right;
+            vertical-alignment: center;
+        }
+        Text {
+            width: 58px;
+            text: root.c.parte;
+            font-size: 12px;
+            color: Tema.muted;
+            horizontal-alignment: right;
+            vertical-alignment: center;
+        }
+        Text {
+            width: 58px;
+            text: root.c.vs;
+            font-size: 12px;
+            color: root.c.vs-tono == 1 ? Tema.loss : root.c.vs-tono == 2 ? Tema.gain : Tema.muted;
+            horizontal-alignment: right;
+            vertical-alignment: center;
+        }
+    }
+    ta := TouchArea {
+        mouse-cursor: root.se-puede ? pointer : default;
+        clicked => {
+            if root.se-puede {
+                root.ver(root.c.k);
+            }
+        }
+    }
+    // El cartel va arriba de la fila (lo que está antes no lo tapa: se dibuja después).
+    if ta.has-hover: Rectangle {
+        x: 0;
+        y: -self.height - 4px;
+        width: min(parent.width, tip.preferred-width + 20px);
+        height: tip.preferred-height + 12px;
+        background: Tema.surface;
+        border-color: Tema.line;
+        border-width: 1px;
+        border-radius: 6px;
+        tip := Text {
+            x: 10px;
+            width: parent.width - 20px;
+            text: root.c.tip + (root.se-puede ? " · Clic: ver en Egresos" : "");
+            font-size: 12.5px;
+            color: Tema.ink;
+            wrap: word-wrap;
+        }
+    }
+}
+
+component Kpi inherits VerticalLayout {
+    in property <KpiUi> k;
+    spacing: 1px;
+    Text {
+        text: root.k.k.to-uppercase();
+        font-size: 11.5px;
+        color: Tema.muted;
+        letter-spacing: 0.4px;
+    }
+    Text {
+        text: root.k.v;
+        font-family: Tema.letra-num;
+        font-size: 20px;
+        font-weight: 500;
+        color: root.k.tono == 1 ? Tema.loss : Tema.ink;
+    }
+    StyledText {
+        text: root.k.s;
+        default-font-size: 12px;
+        default-color: Tema.muted;
+    }
+}
+
+// Las categorías del mes, con su barra (columna izquierda del detalle).
+component Categorias inherits VerticalLayout {
+    in property <DetalleMesUi> d;
+    callback ver-categoria(string);
+    alignment: start;
+        HorizontalLayout {
+            padding-left: 4px;
+            padding-right: 4px;
+            padding-top: 4px;
+            padding-bottom: 8px;
+            spacing: 16px;
+            HorizontalLayout {
+                spacing: 6px;
+                VerticalLayout {
+                    alignment: center;
+                    Rectangle {
+                        width: 10px;
+                        height: 10px;
+                        border-radius: 3px;
+                        background: Tema.accent;
+                    }
+                }
+                Text {
+                    text: "Este mes";
+                    font-size: 12px;
+                    color: Tema.muted;
+                }
+            }
+            if root.d.prom-nombre != "": HorizontalLayout {
+                spacing: 8px;
+                VerticalLayout {
+                    alignment: center;
+                    Rectangle {
+                        width: 2px;
+                        height: 12px;
+                        background: Tema.ink;
+                    }
+                }
+                Text {
+                    text: "Promedio de " + root.d.prom-nombre;
+                    font-size: 12px;
+                    color: Tema.muted;
+                }
+            }
+            Rectangle {
+                horizontal-stretch: 1;
+            }
+            HorizontalLayout {
+                spacing: 10px;
+                for t in ["% DEL MES", "VS. PROM."]: Text {
+                    width: 58px;
+                    text: t;
+                    font-size: 11px;
+                    color: Tema.muted;
+                    horizontal-alignment: right;
+                }
+            }
+        }
+        for c in root.d.cats: FilaCat {
+            c: c;
+            ver(k) => {
+                root.ver-categoria(k);
+            }
+        }
+}
+
+// Los números del mes y los gastos más grandes (columna derecha del detalle).
+component Lado inherits VerticalLayout {
+    in property <DetalleMesUi> d;
+    alignment: start;
+    spacing: 12px;
+        for k in root.d.kpis: Kpi {
+            k: k;
+        }
+        Text {
+            text: "LOS GASTOS MÁS GRANDES";
+            font-size: 11.5px;
+            font-weight: 500;
+            color: Tema.muted;
+            letter-spacing: 0.4px;
+        }
+        VerticalLayout {
+            for g in root.d.grandes: VerticalLayout {
+                Rectangle {
+                    height: 1px;
+                    background: Tema.line;
+                }
+                HorizontalLayout {
+                    padding-top: 6px;
+                    padding-bottom: 6px;
+                    spacing: 12px;
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        Text {
+                            text: g.descr;
+                            font-size: 13px;
+                            color: Tema.ink;
+                            overflow: elide;
+                        }
+                        Text {
+                            text: g.sub;
+                            font-size: 11.5px;
+                            color: Tema.muted;
+                            overflow: elide;
+                        }
+                    }
+                    Text {
+                        text: g.monto;
+                        font-family: Tema.letra-num;
+                        font-size: 13px;
+                        color: Tema.ink;
+                        horizontal-alignment: right;
+                    }
+                }
+            }
+        }
+}
+
+export component DetalleMes inherits Rectangle {
+    in property <DetalleMesUi> d;
+    callback cerrar();
+    // Clic en una categoría: Egresos con ese mes y esa categoría (decisión F3c-2).
+    callback ver-categoria(string);
+    // La parte de la tabla que se ve y cuánto está corrida de costado: el detalle se queda en esa
+    // parte, así no se corta cuando la tabla no entra y se corre.
+    in property <length> ancho-visible: self.width;
+    in property <length> corrimiento: 0px;
+    // Sin lugar para las dos columnas: van una abajo de la otra, como la web (`.md-grid` debajo de
+    // 860px de ventana).
+    property <bool> angosto: self.ancho-visible < 760px;
+    background: Tema.surface;
+    height: cuerpo.preferred-height;
+
+    cuerpo := VerticalLayout {
+        x: root.corrimiento;
+        y: 0;
+        width: min(root.ancho-visible, root.width);
+        height: root.height;
+        HorizontalLayout {
+            padding-left: 18px;
+            padding-right: 18px;
+            padding-top: 14px;
+            padding-bottom: 4px;
+            spacing: 6px;
+            Text {
+                text: root.d.titulo;
+                font-size: 14px;
+                font-weight: 600;
+                color: Tema.ink;
+                vertical-alignment: center;
+            }
+            Text {
+                text: "· " + root.d.rango;
+                font-size: 14px;
+                color: Tema.muted;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+            }
+            Boton {
+                texto: "Cerrar";
+                discreto: true;
+                clic => {
+                    root.cerrar();
+                }
+            }
+        }
+
+        if root.d.vacio: HorizontalLayout {
+            padding-left: 18px;
+            padding-right: 18px;
+            padding-top: 8px;
+            padding-bottom: 18px;
+            Text {
+                text: "No hay gastos cargados en este mes.";
+                color: Tema.muted;
+            }
+        }
+
+        if !root.d.vacio && !root.angosto: HorizontalLayout {
+            padding-left: 18px;
+            padding-right: 18px;
+            padding-top: 6px;
+            padding-bottom: 18px;
+            spacing: 28px;
+            Categorias {
+                horizontal-stretch: 1.6;
+                d: root.d;
+                ver-categoria(k) => {
+                    root.ver-categoria(k);
+                }
+            }
+            Lado {
+                horizontal-stretch: 1;
+                min-width: 240px;
+                d: root.d;
+            }
+        }
+        if !root.d.vacio && root.angosto: VerticalLayout {
+            padding-left: 18px;
+            padding-right: 18px;
+            padding-top: 6px;
+            padding-bottom: 18px;
+            spacing: 16px;
+            Categorias {
+                d: root.d;
+                ver-categoria(k) => {
+                    root.ver-categoria(k);
+                }
+            }
+            Lado {
+                d: root.d;
+            }
+        }
+
+        Rectangle {
+            height: 2px;
+            background: Tema.line;
+        }
+    }
+}

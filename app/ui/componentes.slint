@@ -15,6 +15,7 @@ export struct Stat {
     v: string,
     s: string,
     rojo: bool,
+    verde: bool,
 }
 
 // Tarjeta con borde (`.panel` de la web). Lo de adentro va uno abajo del otro.
@@ -59,65 +60,87 @@ export component EncabezadoPanel inherits HorizontalLayout {
     @children
 }
 
-// Fila de números grandes separados por una línea (`.stats`).
+// Números grandes separados por una línea (`.stats`). Como la grilla de la web
+// (`repeat(auto-fit, minmax(220px, 1fr))`): entran tantos por fila como permite el ancho, todos del
+// mismo ancho, y los que sobran bajan a otra fila.
 export component Stats inherits Rectangle {
     in property <[Stat]> stats;
+    // El ancho mínimo de cada número (`.stats.five` usa 190px).
+    in property <length> minimo: 220px;
+    property <int> cols: max(1, min(self.stats.length, floor((self.width - 2px + 1px) / (self.minimo + 1px))));
+    property <int> filas: ceil(self.stats.length / self.cols);
+    property <length> ancho-celda: (self.width - 2px - (self.cols - 1) * 1px) / self.cols;
+    // Las rayas entre los números (y el borde) son el fondo que se ve entre las celdas.
     background: Tema.line;
     border-radius: 10px;
     clip: true;
-    HorizontalLayout {
+    VerticalLayout {
         padding: 1px;
         spacing: 1px;
-        // Todas del mismo ancho, como la grilla de la web.
-        for st in root.stats: Rectangle {
-            background: Tema.surface;
-            width: (root.width - 2px - (root.stats.length - 1) * 1px) / max(1, root.stats.length);
-            VerticalLayout {
-                padding-left: 18px;
-                padding-right: 18px;
-                padding-top: 16px;
-                padding-bottom: 16px;
-                spacing: 2px;
-                Text {
-                    text: st.k.to-uppercase();
-                    font-size: 12px;
-                    color: Tema.muted;
-                    letter-spacing: 0.5px;
-                }
-                Text {
-                    text: st.v;
-                    font-family: Tema.letra-num;
-                    font-size: 24px;
-                    font-weight: 500;
-                    color: st.rojo ? Tema.loss : Tema.ink;
-                }
-                Text {
-                    text: st.s;
-                    font-size: 12.5px;
-                    color: Tema.muted;
-                    wrap: word-wrap;
-                    vertical-alignment: top;
-                    // Lugar para dos líneas: los textos largos no entran en una.
-                    min-height: 36px;
+        for r in root.filas: HorizontalLayout {
+            spacing: 1px;
+            alignment: start;
+            for c in root.cols: Rectangle {
+                property <int> n: r * root.cols + c;
+                property <Stat> st: root.stats[self.n];
+                width: root.ancho-celda;
+                // En la última fila, los lugares vacíos quedan del color de la raya, como en la web.
+                background: self.n < root.stats.length ? Tema.surface : transparent;
+                // Sin `if`: un `if` no le pasa su alto a la fila. Los lugares vacíos tienen `st` vacío.
+                VerticalLayout {
+                    padding-left: 18px;
+                    padding-right: 18px;
+                    padding-top: 16px;
+                    padding-bottom: 16px;
+                    spacing: 2px;
+                    Text {
+                        text: st.k.to-uppercase();
+                        font-size: 12px;
+                        color: Tema.muted;
+                        letter-spacing: 0.5px;
+                    }
+                    Text {
+                        text: st.v;
+                        font-family: Tema.letra-num;
+                        font-size: 24px;
+                        font-weight: 500;
+                        color: st.rojo ? Tema.loss : st.verde ? Tema.gain : Tema.ink;
+                    }
+                    // El texto va dentro de un Rectangle con su ancho calculado acá: dentro de un
+                    // layout, Slint lo mide como si entrara en una sola línea y lo corta.
+                    Rectangle {
+                        min-height: max(36px, sub.preferred-height);
+                        sub := Text {
+                            x: 0;
+                            y: 0;
+                            width: root.ancho-celda - 36px;
+                            text: st.s;
+                            font-size: 12.5px;
+                            color: Tema.muted;
+                            wrap: word-wrap;
+                            vertical-alignment: top;
+                        }
+                    }
                 }
             }
         }
     }
 }
 
-// Etiqueta redondeada (`.tag`). tono: 0 azul, 1 amarillo (Gasto), 2 rojo (Impuesto), 3 naranja (Inversión).
+// Etiqueta redondeada (`.tag`). tono: 0 azul, 1 amarillo (Gasto), 2 rojo (Impuesto), 3 naranja (Inversión),
+// 4 aviso (`.tag.warn`).
 export component Etiqueta inherits Rectangle {
     in property <string> texto;
     in property <int> tono;
     height: 20px;
     width: t.preferred-width + 16px;
     border-radius: 10px;
-    background: root.tono == 1 ? Tema.tag-y-bg : root.tono == 2 ? Tema.tag-r-bg : root.tono == 3 ? Tema.tag-o-bg : Tema.accent-soft;
+    background: root.tono == 1 ? Tema.tag-y-bg : root.tono == 2 ? Tema.tag-r-bg : root.tono == 3 ? Tema.tag-o-bg : root.tono == 4 ? Tema.warn-bg : Tema.accent-soft;
     t := Text {
         text: root.texto;
         font-size: 11.5px;
         font-weight: 500;
-        color: root.tono == 1 ? Tema.tag-y-ink : root.tono == 2 ? Tema.tag-r-ink : root.tono == 3 ? Tema.tag-o-ink : Tema.accent;
+        color: root.tono == 1 ? Tema.tag-y-ink : root.tono == 2 ? Tema.tag-r-ink : root.tono == 3 ? Tema.tag-o-ink : root.tono == 4 ? Tema.warn-ink : Tema.accent;
     }
 }
 
@@ -160,6 +183,7 @@ export global Iconos {
     out property <string> calendario: "M5 5h10a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 8.5h12M7.5 3.5v3M12.5 3.5v3";
     out property <string> izquierda: "M12 5l-5 5 5 5";
     out property <string> derecha: "M8 5l5 5-5 5";
+    out property <string> abajo: "M5 8l5 5 5-5";
 }
 
 // Botón chico con un ícono (editar, borrar, ver en Inversiones...).

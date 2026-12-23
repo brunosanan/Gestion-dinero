@@ -7,8 +7,11 @@ import { Linea, Stat, Panel, EncabezadoPanel, Boton, Pestania, BotonModulo, Dial
 import { ResumenGastos, BarraUi, FilaMesUi } from "gastos/resumen.slint";
 import { Lista, Pendientes, ListaUi, MovUi } from "gastos/lista.slint";
 import { VentanaFormulario, Form, DiaCal } from "gastos/formulario.slint";
+import { DetalleMesUi, CatMesUi, KpiUi, GastoGrandeUi } from "gastos/detalle.slint";
+import { MejorasGastos, MejorasUi, EsteMesUi, ConsejoUi, CatMejUi, SparkUi } from "gastos/mejoras.slint";
 
-export { Linea, Stat, BarraUi, FilaMesUi, ListaUi, MovUi, Form, DiaCal }
+export { Linea, Stat, BarraUi, FilaMesUi, ListaUi, MovUi, Form, DiaCal, Tema }
+export { DetalleMesUi, CatMesUi, KpiUi, GastoGrandeUi, MejorasUi, EsteMesUi, ConsejoUi, CatMejUi, SparkUi }
 
 // Módulos (barra lateral) y pestañas de Gastos.
 export enum Modulo { inversiones, gastos }
@@ -45,6 +48,11 @@ export component VentanaPrincipal inherits Window {
     in property <string> nota-grafico;
     in property <[FilaMesUi]> meses;
     in property <FilaMesUi> total-meses;
+    in property <DetalleMesUi> detalle;
+
+    // Gastos → Mejoras
+    in property <EsteMesUi> este-mes;
+    in property <MejorasUi> mejoras;
 
     // Gastos → Ingresos y Egresos (0 ingresos, 1 egresos en los callbacks).
     in property <ListaUi> ingresos;
@@ -88,6 +96,16 @@ export component VentanaPrincipal inherits Window {
     callback deshacer();
     callback rehacer();
     callback solo-inversiones();
+    // Resumen: abrir o cerrar el detalle de un mes (su posición en `meses`), y una categoría de ese
+    // detalle en Egresos.
+    callback abrir-mes(int);
+    callback ver-categoria(string);
+    // Windows pasó de tema claro a oscuro o al revés: los textos resaltados se arman de nuevo.
+    callback tema-cambiado();
+    property <bool> oscuro: Tema.oscuro;
+    changed oscuro => {
+        root.tema-cambiado();
+    }
 
     // Cartel de abajo ("Borrado · Ctrl+Z para deshacer"). Rust lo borra a los pocos segundos.
     in property <string> aviso;
@@ -392,6 +410,13 @@ export component VentanaPrincipal inherits Window {
                         nota-grafico: root.nota-grafico;
                         meses: root.meses;
                         total-meses: root.total-meses;
+                        detalle: root.detalle;
+                        abrir-mes(i) => {
+                            root.abrir-mes(i);
+                        }
+                        ver-categoria(k) => {
+                            root.ver-categoria(k);
+                        }
                     }
 
                     Rectangle {
@@ -485,26 +510,10 @@ export component VentanaPrincipal inherits Window {
                         }
                     }
 
-                    Rectangle {
+                    MejorasGastos {
                         visible: parent.en-gastos && root.pestania == 3;
-                        VerticalLayout {
-                            alignment: start;
-                            Panel {
-                                EncabezadoPanel {
-                                    titulo: "Mejoras";
-                                }
-                                HorizontalLayout {
-                                    padding-left: 18px;
-                                    padding-right: 18px;
-                                    padding-bottom: 18px;
-                                    Text {
-                                        text: "Esta pestaña (con \"Este mes\") llega en la próxima entrega (F3c). Los cálculos ya están listos y probados.";
-                                        color: Tema.muted;
-                                        wrap: word-wrap;
-                                    }
-                                }
-                            }
-                        }
+                        este-mes: root.este-mes;
+                        mejoras: root.mejoras;
                     }
 
                     Rectangle {

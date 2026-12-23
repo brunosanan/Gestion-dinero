@@ -24,6 +24,13 @@ y MAYOR cuando cambia mucho. Las notas de cada versión son las que muestra el a
   ("7.500 + 11.200"), fecha dd/mm/aaaa con +/−/H y calendario, sugerencias de descripciones ya usadas que
   proponen tipo y categoría. Lápiz o doble clic para editar; tacho o Supr para borrar, con confirmación en la fila.
   Las filas se eligen con clic o ↑/↓. Ctrl+Z / Ctrl+Y deshacen y rehacen sin límite mientras la app está abierta.
+- Detalle del mes, Mejoras y "Este mes" (F3c): un clic en un mes de la tabla abre debajo sus gastos por
+  categoría (con el promedio de los 6 meses anteriores), cuánto gastaste por día, qué parte del sueldo te quedó y
+  los gastos más grandes; un clic en una categoría lleva a Egresos filtrado por ese mes y esa categoría. La pestaña
+  Mejoras muestra arriba "Este mes" (cuánto necesitás para llegar al sueldo) y abajo el análisis de los últimos
+  12 meses: dónde estás gastando de más, lo que mejoraste y cada categoría mes a mes.
+- Con la ventana angosta, los números de arriba pasan a dos filas, las tablas se corren de costado y el detalle
+  del mes va en una sola columna.
 
 ### Cambiado
 - La versión web pasa a `web-legacy/` y se sigue usando hasta que la app nueva la reemplace.

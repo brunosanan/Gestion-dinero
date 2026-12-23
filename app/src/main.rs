@@ -2,12 +2,15 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod cambios_ui;
+mod detalle_ui;
 mod dibujo;
 mod estado;
 mod form_ui;
 mod gastos_ui;
 mod importar_ui;
 mod inversiones_ui;
+mod md;
+mod mejoras_ui;
 mod rutas;
 
 use std::cell::RefCell;

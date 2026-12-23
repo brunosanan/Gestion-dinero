@@ -12,6 +12,7 @@ use slint::{ModelRc, SharedString, VecModel};
 
 use crate::estado::App;
 use crate::{BarraUi, FilaMesUi, ListaUi, MovUi, Stat, VentanaPrincipal};
+use crate::{detalle_ui, mejoras_ui};
 
 /// Los filtros y la búsqueda de una lista. Se guardan las claves (el mes, el tipo, la categoría) y
 /// no la posición en el desplegable, así no se pierden cuando cambian las opciones.
@@ -51,7 +52,7 @@ fn textos(kind: Kind) -> Textos {
 }
 
 /// Como `money()` de la web: `$ 1.234` o `−$ 1.234`, tapado con "Ocultar montos".
-fn plata(p: Pesos, ocultar: bool) -> String {
+pub fn plata(p: Pesos, ocultar: bool) -> String {
     if ocultar {
         MASCARA.into()
     } else {
@@ -60,7 +61,7 @@ fn plata(p: Pesos, ocultar: bool) -> String {
 }
 
 /// Como `ars0` de la web: sin signo especial, tapado con "Ocultar montos".
-fn entero(p: Pesos, ocultar: bool) -> String {
+pub fn entero(p: Pesos, ocultar: bool) -> String {
     if ocultar {
         MASCARA.into()
     } else {
@@ -78,7 +79,7 @@ fn celda(p: Pesos, ocultar: bool) -> String {
 }
 
 /// "3/11 – 2/12", o "desde 3/12" si el mes sigue abierto.
-fn rango(desde: NaiveDate, hasta: Option<NaiveDate>) -> String {
+pub fn rango(desde: NaiveDate, hasta: Option<NaiveDate>) -> String {
     match hasta {
         Some(h) => format!("{} – {}", fechas::dia_mes(desde), fechas::dia_mes(h)),
         None => format!("desde {}", fechas::dia_mes(desde)),
@@ -97,7 +98,7 @@ fn suma<'a>(movs: impl IntoIterator<Item = &'a Movimiento>) -> Pesos {
     total
 }
 
-fn modelo<T: Clone + 'static>(v: Vec<T>) -> ModelRc<T> {
+pub fn modelo<T: Clone + 'static>(v: Vec<T>) -> ModelRc<T> {
     ModelRc::new(VecModel::from(v))
 }
 
@@ -121,6 +122,7 @@ pub fn pintar_resumen(ventana: &VentanaPrincipal, app: &App) {
         v: valor.into(),
         s: s.into(),
         rojo,
+        verde: false,
     };
 
     // Los pendientes que salen del balance líquido (los impuestos salen del reservado).
@@ -206,7 +208,9 @@ pub fn pintar_resumen(ventana: &VentanaPrincipal, app: &App) {
     ventana.set_stats(modelo(stats));
 
     pintar_grafico(ventana, &r, ocultar);
-    pintar_meses(ventana, &r, ocultar);
+    pintar_meses(ventana, &r, ocultar, app.mes_abierto);
+    detalle_ui::pintar(ventana, app, &r);
+    mejoras_ui::pintar(ventana, app, &r, &b);
 }
 
 /// Gastos de cada mes de este año contra el anterior (paintChart() y drawBarChart() de la web).
@@ -306,7 +310,7 @@ fn pintar_grafico(ventana: &VentanaPrincipal, r: &Resumen, ocultar: bool) {
 }
 
 /// La tabla de meses, del más nuevo al más viejo, y el total.
-fn pintar_meses(ventana: &VentanaPrincipal, r: &Resumen, ocultar: bool) {
+fn pintar_meses(ventana: &VentanaPrincipal, r: &Resumen, ocultar: bool, abierto: Option<Mes>) {
     let filas: Vec<FilaMesUi> = r
         .meses
         .iter()
@@ -324,6 +328,7 @@ fn pintar_meses(ventana: &VentanaPrincipal, r: &Resumen, ocultar: bool) {
                 impuestos: celda(f.impuesto, ocultar).into(),
                 balance: plata(f.balance, ocultar).into(),
                 rojo: f.balance < Pesos::CERO,
+                abierto: abierto == Some(f.mes),
             }
         })
         .collect();
@@ -345,6 +350,7 @@ fn pintar_meses(ventana: &VentanaPrincipal, r: &Resumen, ocultar: bool) {
         impuestos: plata(t[3], ocultar).into(),
         balance: plata(t[4], ocultar).into(),
         rojo: t[4] < Pesos::CERO,
+        abierto: false,
     };
     ventana.set_meses(modelo(filas));
     ventana.set_total_meses(total);
@@ -412,6 +418,15 @@ pub fn leer_filtro(ventana: &VentanaPrincipal, app: &mut App, kind: Kind) {
         .and_then(|i| gastos::CATEGORIAS.get(i))
         .map(|c| c.k);
     f.busqueda = Busqueda::nueva(&buscar, aproximado);
+}
+
+/// Egresos con solo los gastos de un mes y una categoría (desde el detalle de un mes, F3c-2).
+pub fn filtrar_mes_y_categoria(app: &mut App, mes: Mes, cat: &'static str) {
+    app.filtros[indice(Kind::Egreso)] = Filtro {
+        mes: Some(mes),
+        cat: Some(cat),
+        ..Default::default()
+    };
 }
 
 fn indice(kind: Kind) -> usize {

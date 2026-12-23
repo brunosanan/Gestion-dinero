@@ -3,7 +3,8 @@
 
 import { ScrollView } from "std-widgets.slint";
 import { Tema } from "../tema.slint";
-import { Panel, EncabezadoPanel, Stats, Stat } from "../componentes.slint";
+import { Panel, EncabezadoPanel, Stats, Stat, Iconos } from "../componentes.slint";
+import { DetalleMes, DetalleMesUi } from "detalle.slint";
 
 // Un mes del gráfico: alto de cada barra (0 a 1 del máximo) y el texto del cartelito.
 export struct BarraUi {
@@ -24,6 +25,8 @@ export struct FilaMesUi {
     impuestos: string,
     balance: string,
     rojo: bool,
+    // Su detalle está abierto.
+    abierto: bool,
 }
 
 // Gastos de cada mes de este año contra el anterior (drawBarChart() de web-legacy/js/lib/chart.js).
@@ -131,7 +134,7 @@ component GraficoBarras inherits Rectangle {
 
 // Un monto de la tabla: a la derecha, con letra de números; "—" en gris.
 component Celda inherits Text {
-    width: 128px;
+    width: 104px;
     horizontal-alignment: right;
     vertical-alignment: center;
     font-family: Tema.letra-num;
@@ -142,8 +145,10 @@ component Celda inherits Text {
 component FilaTabla inherits Rectangle {
     in property <FilaMesUi> f;
     in property <bool> es-total;
+    // Un clic abre o cierra el detalle del mes.
+    callback clic();
     height: 50px;
-    background: root.es-total ? Tema.bg : ta.has-hover ? Tema.accent-soft : transparent;
+    background: root.es-total ? Tema.bg : ta.has-hover || root.f.abierto ? Tema.accent-soft : transparent;
     Rectangle {
         y: 0;
         height: 1px;
@@ -153,6 +158,20 @@ component FilaTabla inherits Rectangle {
         padding-left: 18px;
         padding-right: 18px;
         spacing: 14px;
+        if !root.es-total: VerticalLayout {
+            alignment: center;
+            Path {
+                width: 12px;
+                height: 12px;
+                viewbox-width: 20;
+                viewbox-height: 20;
+                commands: root.f.abierto ? Iconos.abajo : Iconos.derecha;
+                stroke: Tema.muted;
+                stroke-width: 2px;
+                stroke-line-cap: round;
+                stroke-line-join: round;
+            }
+        }
         VerticalLayout {
             alignment: center;
             horizontal-stretch: 1;
@@ -190,7 +209,14 @@ component FilaTabla inherits Rectangle {
             color: root.f.rojo ? Tema.loss : Tema.ink;
         }
     }
-    ta := TouchArea { }
+    ta := TouchArea {
+        mouse-cursor: root.es-total ? default : pointer;
+        clicked => {
+            if !root.es-total {
+                root.clic();
+            }
+        }
+    }
 }
 
 component Titulos inherits HorizontalLayout {
@@ -208,7 +234,7 @@ component Titulos inherits HorizontalLayout {
     }
     for t in ["INGRESOS", "GASTOS", "INVERSIONES", "IMPUESTOS", "BALANCE"]: Text {
         text: t;
-        width: 128px;
+        width: 104px;
         horizontal-alignment: right;
         font-size: 11.5px;
         font-weight: 500;
@@ -226,6 +252,10 @@ export component ResumenGastos inherits Rectangle {
     in property <string> nota-grafico;
     in property <[FilaMesUi]> meses;
     in property <FilaMesUi> total-meses;
+    in property <DetalleMesUi> detalle;
+    // La posición del mes en `meses`.
+    callback abrir-mes(int);
+    callback ver-categoria(string);
 
     sv := ScrollView {
         VerticalLayout {
@@ -315,17 +345,40 @@ export component ResumenGastos inherits Rectangle {
                         wrap: word-wrap;
                     }
                 }
-                if root.meses.length > 0: Titulos { }
-                if root.meses.length > 0: FilaTabla {
-                    f: root.total-meses;
-                    es-total: true;
-                }
-                if root.meses.length > 0: Rectangle {
-                    height: 1px;
-                    background: Tema.line;
-                }
-                for f in root.meses: FilaTabla {
-                    f: f;
+                // Si no entra, la tabla se corre de costado dentro del panel (`.scroll` de la web).
+                if root.meses.length > 0: tsv := ScrollView {
+                    height: tabla.preferred-height;
+                    tabla := VerticalLayout {
+                        width: max(tsv.visible-width, self.min-width);
+                        Titulos { }
+                        FilaTabla {
+                            f: root.total-meses;
+                            es-total: true;
+                        }
+                        Rectangle {
+                            height: 1px;
+                            background: Tema.line;
+                        }
+                        for f[i] in root.meses: VerticalLayout {
+                            FilaTabla {
+                                f: f;
+                                clic => {
+                                    root.abrir-mes(i);
+                                }
+                            }
+                            if f.abierto: DetalleMes {
+                                d: root.detalle;
+                                ancho-visible: tsv.visible-width;
+                                corrimiento: -tsv.content-x;
+                                cerrar => {
+                                    root.abrir-mes(i);
+                                }
+                                ver-categoria(k) => {
+                                    root.ver-categoria(k);
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

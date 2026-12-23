@@ -1,6 +1,6 @@
 # Plan: Gestión de dinero como app de escritorio
 
-> **Revisión 12 (22/12/2026).** Todo decidido. F0, F1 y F2 terminadas; F3 en tres entregas, F3a y F3b listas.
+> **Revisión 13 (22/12/2026).** Todo decidido. F0, F1, F2 y F3 terminadas (F3 en tres entregas: F3a, F3b y F3c).
 
 ## 0. Punto de partida
 
@@ -52,6 +52,11 @@
 | F3b-6 | Historial para deshacer | **En memoria, la inversa de cada cambio** (cargar ↔ borrar con el mismo id y orden; editar guarda cómo estaba). Cada cambio se escribe en una transacción. Importar no se deshace y vacía el historial |
 | F3b-7 | Backup antes de cambiar | **Queda para F5**: la app no se usa en serio hasta tener todo |
 | F3b-8 | Ids nuevos | **Como la web**: `g` + hora en base 36 + 3 letras al azar |
+| F3c-1 | Detalle de un mes | **Debajo de la fila del mes**, en la misma tabla, con una flecha que muestra si está abierto. Un solo mes abierto a la vez: abrir otro cierra el anterior; "Cerrar" o un clic en la fila lo cierra |
+| F3c-2 | Clic en el detalle | **Solo en una categoría**: lleva a Egresos con el filtro de ese mes y esa categoría. Los gastos más grandes no se editan desde ahí ("Sin categoría" no tiene filtro, así que no se puede tocar) |
+| F3c-3 | "Este mes" | **Arriba de todo en la pestaña Mejoras**, como en la web |
+| F3c-4 | Teclado en la tabla de meses | **Solo mouse** por ahora. Queda la opción de sumar ↑/↓ y Enter para abrir un mes |
+| F3c-5 | Cuándo se calculan Mejoras y "Este mes" | **Cada vez que se repinta Gastos**, junto con el resumen (son cuentas chicas, sin caché) |
 
 ## 2. Arquitectura
 
@@ -503,7 +508,7 @@ flowchart LR
 | F0 ✅ | `cargo run -p gestion-dinero` abre una ventana Slint vacía; CI en verde en GitHub; HU en `docs/`; Maven archivado (lo hace el usuario) |
 | F1 ✅ | Se crea `gestion.db` y se importan tus JSON (cada módulo por separado, con backup previo y popup de resultado); conteos y balances coinciden con un cálculo independiente y con la web |
 | F2 ✅ | Balances, listas y pendientes, meses de sueldo a sueldo, detalle, gráfico, Mejoras y "Este mes" dan igual que en JS (con los cambios acordados) sobre la muestra y sobre tus datos |
-| F3 | **Ya podés usar Gastos en la app nueva:** cargar, editar, borrar, deshacer, buscar, pendientes, resumen, detalle, Mejoras. F3a ✅ (ventana, Resumen, listas con filtros y búsqueda, pendientes) · F3b ✅ (cargar, editar, borrar, deshacer) · F3c |
+| F3 | **Ya podés usar Gastos en la app nueva:** cargar, editar, borrar, deshacer, buscar, pendientes, resumen, detalle, Mejoras. F3a ✅ (ventana, Resumen, listas con filtros y búsqueda, pendientes) · F3b ✅ (cargar, editar, borrar, deshacer) · F3c ✅ (detalle del mes, Mejoras, "Este mes"; con la ventana angosta las tablas se corren de costado y el detalle va en una columna, como la web) |
 | F4 | Inversiones completo: precios con F5, valores a mano que vencen solos, CEDEARs, BTC, splits, total, aportes, plan |
 | F5 | Backups solo los días con cambios y con retención; export JSON/CSV; restaurar |
 | F6 | `Setup.exe` que instala, avisa y aplica actualizaciones (probadas desde una carpeta local) y pregunta por los datos al desinstalar |

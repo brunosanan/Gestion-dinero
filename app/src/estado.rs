@@ -9,13 +9,13 @@ use std::time::Duration;
 
 use gestion_core::db::Base;
 use gestion_core::fechas::{self, NaiveDate};
-use gestion_core::gastos::{Historial, Kind, Movimientos};
+use gestion_core::gastos::{Historial, Kind, Mes, Movimientos};
 use gestion_core::importar::Preparado;
 use slint::{ComponentHandle, Timer, TimerMode};
 
 use crate::form_ui::{self, FormEstado};
 use crate::gastos_ui::{self, Filtro};
-use crate::{VentanaPrincipal, cambios_ui, importar_ui, inversiones_ui};
+use crate::{VentanaPrincipal, cambios_ui, detalle_ui, importar_ui, inversiones_ui};
 
 /// Clave de la tabla `config` donde se recuerda "Ocultar montos" (decisión F3-6).
 const CLAVE_OCULTAR: &str = "ocultarMontos";
@@ -40,6 +40,8 @@ pub struct App {
     pub movs: Option<Movimientos>,
     /// Filtros y búsqueda de Ingresos (0) y Egresos (1).
     pub filtros: [Filtro; 2],
+    /// El mes del Resumen con el detalle abierto (uno a la vez, como en la web).
+    pub mes_abierto: Option<Mes>,
     pub pregunta: Option<Pregunta>,
     /// El formulario de cargar o editar, si está abierto.
     pub form: Option<FormEstado>,
@@ -60,6 +62,7 @@ impl App {
             ocultar,
             movs: None,
             filtros: Default::default(),
+            mes_abierto: None,
             pregunta: None,
             form: None,
             historial: Historial::default(),
@@ -136,6 +139,13 @@ pub fn conectar(ventana: &VentanaPrincipal, app: Rc<RefCell<App>>) {
     importar_ui::conectar(ventana, app.clone());
     form_ui::conectar(ventana, app.clone());
     cambios_ui::conectar(ventana, app.clone());
+    detalle_ui::conectar(ventana, app.clone());
+
+    let v = ventana.as_weak();
+    let a = app.clone();
+    ventana.on_tema_cambiado(move || {
+        pintar(&v.unwrap(), &mut a.borrow_mut());
+    });
 
     let v = ventana.as_weak();
     let a = app.clone();

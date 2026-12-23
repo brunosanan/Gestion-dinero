@@ -1,0 +1,597 @@
+// Gastos → Mejoras: "Este mes" arriba (decisión F3c-3) y el análisis de los últimos 12 meses.
+// Como paint() y paintMonth() de web-legacy/js/views/mejoras.js; los textos vienen armados desde Rust.
+
+import { ScrollView } from "std-widgets.slint";
+import { Tema } from "../tema.slint";
+import { Panel, EncabezadoPanel, Stats, Stat, Etiqueta } from "../componentes.slint";
+
+// Una barra de un mini-gráfico de 12 meses. alto: 0 a 1. tono: 0 sin gastos, 1 meses anteriores,
+// 2 los últimos 3 (los que se comparan).
+export struct SparkUi {
+    alto: float,
+    tono: int,
+    tip: string,
+}
+
+// Un consejo de "Dónde estás gastando de más". tono de la etiqueta: 0 azul, 2 rojo, 4 aviso.
+export struct ConsejoUi {
+    etiqueta: string,
+    tono: int,
+    titulo: string,
+    cuerpo: string,
+    spark: [SparkUi],
+    // "Volviendo a lo de antes" y "≈ $ 12.000"; vacíos si el consejo no tiene monto.
+    gana-k: string,
+    gana-v: string,
+}
+
+// Una fila de "Categorías en los últimos 12 meses". tono del cambio: 1 rojo (subió), 2 verde (bajó).
+export struct CatMejUi {
+    nombre: string,
+    cantidad: string,
+    spark: [SparkUi],
+    total: string,
+    promedio: string,
+    parte: string,
+    cambio: string,
+    tono: int,
+}
+
+export struct EsteMesUi {
+    ok: bool,
+    sub: string,
+    stats: [Stat],
+    // La barra, de 0 a 1 del máximo: lo gastado, lo que suele faltar y la marca de un mes normal.
+    gastado: float,
+    falta: float,
+    normal: float,
+    tip-gastado: string,
+    tip-falta: string,
+    tip-normal: string,
+    proyeccion: styled-text,
+    items: [styled-text],
+    nota: string,
+}
+
+export struct MejorasUi {
+    ok: bool,
+    // Si todavía no hay meses suficientes.
+    vacio: string,
+    rango: string,
+    stats: [Stat],
+    consejos: [ConsejoUi],
+    mejoras: [styled-text],
+    cats-sub: string,
+    cats-ref: string,
+    cats: [CatMejUi],
+}
+
+// Barras de los 12 meses de una categoría (spark() de la web).
+component Spark inherits Rectangle {
+    in property <[SparkUi]> barras;
+    property <length> hueco: 2px;
+    property <length> ancho-barra: (self.width - self.hueco * (self.barras.length - 1)) / max(1, self.barras.length);
+    property <int> sobre: -1;
+    width: 132px;
+    height: 26px;
+    for b[i] in root.barras: Rectangle {
+        x: (root.ancho-barra + root.hueco) * i;
+        width: root.ancho-barra;
+        Rectangle {
+            y: parent.height - self.height;
+            height: root.height * b.alto;
+            border-radius: 1.5px;
+            background: b.tono == 2 ? Tema.accent : b.tono == 1 ? Tema.s-other : Tema.line;
+        }
+        TouchArea {
+            changed has-hover => {
+                if self.has-hover {
+                    root.sobre = i;
+                } else if root.sobre == i {
+                    root.sobre = -1;
+                }
+            }
+        }
+    }
+    if root.sobre >= 0: Rectangle {
+        x: 0;
+        y: -self.height - 4px;
+        width: t.preferred-width + 16px;
+        height: 24px;
+        border-radius: 4px;
+        background: Tema.ink;
+        t := Text {
+            text: root.barras[root.sobre].tip;
+            font-size: 12px;
+            color: Tema.bg;
+        }
+    }
+}
+
+// Título de panel con una línea de texto abajo (`.panel-head` con `<p>`).
+component Encabezado inherits VerticalLayout {
+    in property <string> titulo;
+    in property <string> sub;
+    padding-left: 18px;
+    padding-right: 18px;
+    padding-top: 16px;
+    padding-bottom: 10px;
+    spacing: 4px;
+    Text {
+        text: root.titulo;
+        font-size: 15px;
+        font-weight: 600;
+        color: Tema.ink;
+        wrap: word-wrap;
+    }
+    if root.sub != "": Text {
+        text: root.sub;
+        font-size: 12.5px;
+        color: Tema.muted;
+        wrap: word-wrap;
+    }
+}
+
+// Una línea de una lista, con una raya arriba salvo la primera.
+component Renglon inherits VerticalLayout {
+    in property <styled-text> texto;
+    in property <bool> primero;
+    if !root.primero: Rectangle {
+        height: 1px;
+        background: Tema.line;
+    }
+    HorizontalLayout {
+        padding-top: 8px;
+        padding-bottom: 8px;
+        StyledText {
+            text: root.texto;
+            default-font-size: 13.5px;
+            default-color: Tema.ink;
+        }
+    }
+}
+
+component EsteMes inherits Panel {
+    in property <EsteMesUi> e;
+    property <int> sobre: -1;
+    Encabezado {
+        titulo: "Este mes: cuánto necesitás para llegar al sueldo";
+        sub: root.e.sub;
+    }
+    VerticalLayout {
+        padding-left: 18px;
+        padding-right: 18px;
+        Stats {
+            stats: root.e.stats;
+        }
+    }
+    // La barra: gastado + lo que suele faltar, contra un mes normal.
+    VerticalLayout {
+        padding-left: 18px;
+        padding-right: 18px;
+        padding-top: 16px;
+        padding-bottom: 4px;
+        spacing: 10px;
+        pista := Rectangle {
+            height: 14px;
+            border-radius: 4px;
+            background: Tema.line;
+            Rectangle {
+                x: 0;
+                width: pista.width * root.e.gastado;
+                background: Tema.accent;
+                border-top-left-radius: 4px;
+                border-bottom-left-radius: 4px;
+                TouchArea {
+                    changed has-hover => {
+                        root.sobre = self.has-hover ? 0 : -1;
+                    }
+                }
+            }
+            Rectangle {
+                x: pista.width * root.e.gastado + 2px;
+                width: max(0px, pista.width * root.e.falta - 2px);
+                background: Tema.accent.with-alpha(0.35);
+                border-color: Tema.accent.with-alpha(0.7);
+                border-width: 1px;
+                border-top-right-radius: 4px;
+                border-bottom-right-radius: 4px;
+                TouchArea {
+                    changed has-hover => {
+                        root.sobre = self.has-hover ? 1 : -1;
+                    }
+                }
+            }
+            Rectangle {
+                x: pista.width * root.e.normal - 1px;
+                y: -4px;
+                width: 2px;
+                height: 22px;
+                border-radius: 1px;
+                background: Tema.ink;
+                TouchArea {
+                    x: -4px;
+                    width: 10px;
+                    changed has-hover => {
+                        root.sobre = self.has-hover ? 2 : -1;
+                    }
+                }
+            }
+            if root.sobre >= 0: Rectangle {
+                x: 0;
+                y: -self.height - 8px;
+                width: tt.preferred-width + 16px;
+                height: 24px;
+                border-radius: 4px;
+                background: Tema.ink;
+                tt := Text {
+                    text: root.sobre == 0 ? root.e.tip-gastado : root.sobre == 1 ? root.e.tip-falta : root.e.tip-normal;
+                    font-size: 12px;
+                    color: Tema.bg;
+                }
+            }
+        }
+        HorizontalLayout {
+            spacing: 16px;
+            alignment: start;
+            HorizontalLayout {
+                spacing: 6px;
+                VerticalLayout {
+                    alignment: center;
+                    Rectangle {
+                        width: 12px;
+                        height: 10px;
+                        border-radius: 2px;
+                        background: Tema.accent;
+                    }
+                }
+                Text {
+                    text: "Gastado";
+                    font-size: 12px;
+                    color: Tema.muted;
+                }
+            }
+            HorizontalLayout {
+                spacing: 6px;
+                VerticalLayout {
+                    alignment: center;
+                    Rectangle {
+                        width: 12px;
+                        height: 10px;
+                        border-radius: 2px;
+                        background: Tema.accent.with-alpha(0.35);
+                        border-color: Tema.accent.with-alpha(0.7);
+                        border-width: 1px;
+                    }
+                }
+                Text {
+                    text: "Lo que suele faltar";
+                    font-size: 12px;
+                    color: Tema.muted;
+                }
+            }
+            HorizontalLayout {
+                spacing: 6px;
+                VerticalLayout {
+                    alignment: center;
+                    Rectangle {
+                        width: 2px;
+                        height: 12px;
+                        background: Tema.ink;
+                    }
+                }
+                Text {
+                    text: "Un mes normal";
+                    font-size: 12px;
+                    color: Tema.muted;
+                }
+            }
+        }
+        StyledText {
+            text: root.e.proyeccion;
+            default-font-size: 13.5px;
+            default-color: Tema.ink;
+        }
+    }
+    // De dónde sale lo ideal.
+    VerticalLayout {
+        padding-left: 18px;
+        padding-right: 18px;
+        padding-top: 6px;
+        padding-bottom: 4px;
+        for t[i] in root.e.items: Renglon {
+            texto: t;
+            primero: i == 0;
+        }
+    }
+    HorizontalLayout {
+        padding-left: 18px;
+        padding-right: 18px;
+        padding-bottom: 14px;
+        Text {
+            text: root.e.nota;
+            font-size: 12.5px;
+            color: Tema.muted;
+            wrap: word-wrap;
+        }
+    }
+}
+
+component Tarjeta inherits Rectangle {
+    in property <ConsejoUi> c;
+    border-color: Tema.line;
+    border-width: 1px;
+    border-radius: 8px;
+    HorizontalLayout {
+        padding-left: 16px;
+        padding-right: 16px;
+        padding-top: 14px;
+        padding-bottom: 14px;
+        spacing: 24px;
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 4px;
+            HorizontalLayout {
+                alignment: start;
+                Etiqueta {
+                    texto: root.c.etiqueta;
+                    tono: root.c.tono;
+                }
+            }
+            Text {
+                text: root.c.titulo;
+                font-size: 14.5px;
+                font-weight: 600;
+                color: Tema.ink;
+                wrap: word-wrap;
+            }
+            Text {
+                text: root.c.cuerpo;
+                font-size: 13px;
+                color: Tema.muted;
+                wrap: word-wrap;
+            }
+            if root.c.spark.length > 0: HorizontalLayout {
+                alignment: start;
+                padding-top: 6px;
+                Spark {
+                    barras: root.c.spark;
+                }
+            }
+        }
+        if root.c.gana-v != "": VerticalLayout {
+            min-width: 150px;
+            alignment: center;
+            Text {
+                text: root.c.gana-k;
+                font-size: 12px;
+                color: Tema.muted;
+                horizontal-alignment: right;
+            }
+            Text {
+                text: root.c.gana-v;
+                font-family: Tema.letra-num;
+                font-size: 20px;
+                font-weight: 500;
+                color: Tema.gain;
+                horizontal-alignment: right;
+            }
+            Text {
+                text: "por mes";
+                font-size: 12px;
+                color: Tema.muted;
+                horizontal-alignment: right;
+            }
+        }
+    }
+}
+
+// Una celda de número de la tabla de categorías.
+component Num inherits Text {
+    width: 96px;
+    horizontal-alignment: right;
+    vertical-alignment: center;
+    font-family: Tema.letra-num;
+    font-size: 13px;
+    color: Tema.ink;
+}
+
+component Titulo inherits Text {
+    width: 96px;
+    horizontal-alignment: right;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: Tema.muted;
+}
+
+export component MejorasGastos inherits Rectangle {
+    in property <EsteMesUi> este-mes;
+    in property <MejorasUi> mejoras;
+
+    sv := ScrollView {
+        VerticalLayout {
+            width: sv.visible-width;
+            alignment: start;
+            spacing: 20px;
+            padding-bottom: 28px;
+
+            if root.este-mes.ok: EsteMes {
+                e: root.este-mes;
+            }
+
+            if !root.mejoras.ok: Panel {
+                HorizontalLayout {
+                    padding: 18px;
+                    Text {
+                        text: root.mejoras.vacio;
+                        color: Tema.muted;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+
+            if root.mejoras.ok: VerticalLayout {
+                spacing: 20px;
+                Text {
+                    text: root.mejoras.rango;
+                    font-size: 13px;
+                    color: Tema.muted;
+                    wrap: word-wrap;
+                }
+                Stats {
+                    stats: root.mejoras.stats;
+                }
+
+                Panel {
+                    Encabezado {
+                        titulo: "Dónde estás gastando de más";
+                        sub: "Primero, lo que más plata te ahorraría.";
+                    }
+                    VerticalLayout {
+                        padding-left: 18px;
+                        padding-right: 18px;
+                        padding-bottom: 16px;
+                        spacing: 10px;
+                        if root.mejoras.consejos.length == 0: Text {
+                            text: "No encontramos categorías en las que estés gastando de más. Seguí así.";
+                            color: Tema.muted;
+                        }
+                        for c in root.mejoras.consejos: Tarjeta {
+                            c: c;
+                        }
+                    }
+                }
+
+                if root.mejoras.mejoras.length > 0: Panel {
+                    EncabezadoPanel {
+                        titulo: "Lo que mejoraste";
+                    }
+                    VerticalLayout {
+                        padding-left: 18px;
+                        padding-right: 18px;
+                        padding-bottom: 12px;
+                        for t[i] in root.mejoras.mejoras: Renglon {
+                            texto: t;
+                            primero: i == 0;
+                        }
+                    }
+                }
+
+                Panel {
+                    Encabezado {
+                        titulo: "Categorías en los últimos 12 meses";
+                        sub: root.mejoras.cats-sub;
+                    }
+                    // Si no entra, la tabla se corre de costado dentro del panel (`.scroll` de la web).
+                    tsv := ScrollView {
+                        height: tabla.preferred-height;
+                        tabla := VerticalLayout {
+                            width: max(tsv.visible-width, self.min-width);
+                            HorizontalLayout {
+                                padding-left: 18px;
+                                padding-right: 18px;
+                                padding-top: 4px;
+                                padding-bottom: 10px;
+                                spacing: 14px;
+                                Text {
+                                    text: "CATEGORÍA";
+                                    horizontal-stretch: 1;
+                                    font-size: 11.5px;
+                                    font-weight: 500;
+                                    color: Tema.muted;
+                                }
+                                Text {
+                                    width: 132px;
+                                    text: "MES A MES";
+                                    font-size: 11.5px;
+                                    font-weight: 500;
+                                    color: Tema.muted;
+                                }
+                                Titulo {
+                                    text: "TOTAL";
+                                }
+                                Titulo {
+                                    text: "POR MES";
+                                }
+                                Titulo {
+                                    width: 124px;
+                                    text: root.mejoras.cats-ref.to-uppercase();
+                                }
+                                Titulo {
+                                    width: 130px;
+                                    text: "ANTES → ÚLTIMOS 3";
+                                }
+                            }
+                            for c in root.mejoras.cats: VerticalLayout {
+                                Rectangle {
+                                    height: 1px;
+                                    background: Tema.line;
+                                }
+                                HorizontalLayout {
+                                    padding-left: 18px;
+                                    padding-right: 18px;
+                                    padding-top: 6px;
+                                    padding-bottom: 6px;
+                                    spacing: 14px;
+                                    VerticalLayout {
+                                        horizontal-stretch: 1;
+                                        alignment: center;
+                                        Text {
+                                            min-width: 120px;
+                                    text: c.nombre;
+                                            font-size: 13.5px;
+                                            color: Tema.ink;
+                                            overflow: elide;
+                                        }
+                                        Text {
+                                            text: c.cantidad;
+                                            font-size: 11.5px;
+                                            color: Tema.muted;
+                                        }
+                                    }
+                                    VerticalLayout {
+                                        alignment: center;
+                                        Spark {
+                                            barras: c.spark;
+                                        }
+                                    }
+                                    Num {
+                                        text: c.total;
+                                    }
+                                    Num {
+                                        text: c.promedio;
+                                    }
+                                    Num {
+                                        width: 124px;
+                                        text: c.parte;
+                                    }
+                                    Num {
+                                        width: 130px;
+                                        text: c.cambio;
+                                        color: c.tono == 1 ? Tema.loss : c.tono == 2 ? Tema.gain : Tema.ink;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Rectangle {
+                        height: 1px;
+                        background: Tema.line;
+                    }
+                    HorizontalLayout {
+                        padding-left: 18px;
+                        padding-right: 18px;
+                        padding-top: 10px;
+                        padding-bottom: 14px;
+                        Text {
+                            text: "Las comparaciones usan qué parte de lo que cobrás (sueldo, ganancias y otros ingresos) se fue en cada categoría, no los pesos: así la inflación no hace parecer que todo sube. En rojo, lo que subió; en verde, lo que bajó.";
+                            font-size: 12.5px;
+                            color: Tema.muted;
+                            wrap: word-wrap;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
