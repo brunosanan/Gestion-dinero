@@ -1,6 +1,6 @@
 # Plan: Gestión de dinero como app de escritorio
 
-> **Revisión 15 (24/12/2026).** Todo decidido. F0, F1, F2 y F3 terminadas. F4 en tres entregas: F4a terminada (precios, caché y cálculos), sigue F4b.
+> **Revisión 15 (24/12/2026).** Todo decidido. F0, F1, F2 y F3 terminadas. F4 en tres entregas: F4a terminada (precios, caché y cálculos), F4b terminada (pantallas para ver), sigue F4c.
 
 ## 0. Punto de partida
 
@@ -529,7 +529,7 @@ flowchart LR
 | F1 ✅ | Se crea `gestion.db` y se importan tus JSON (cada módulo por separado, con backup previo y popup de resultado); conteos y balances coinciden con un cálculo independiente y con la web |
 | F2 ✅ | Balances, listas y pendientes, meses de sueldo a sueldo, detalle, gráfico, Mejoras y "Este mes" dan igual que en JS (con los cambios acordados) sobre la muestra y sobre tus datos |
 | F3 | **Ya podés usar Gastos en la app nueva:** cargar, editar, borrar, deshacer, buscar, pendientes, resumen, detalle, Mejoras. F3a ✅ (ventana, Resumen, listas con filtros y búsqueda, pendientes) · F3b ✅ (cargar, editar, borrar, deshacer) · F3c ✅ (detalle del mes, Mejoras, "Este mes"; con la ventana angosta las tablas se corren de costado y el detalle va en una columna, como la web) |
-| F4 | Inversiones completo: precios con F5, valores a mano que vencen solos, CEDEARs, BTC, splits, total, aportes, plan. F4a ✅ (precios, `cache.db` y todos los cálculos y gráficos, iguales a la web sobre la muestra y sobre tus datos; sin pantallas) · F4b (pantallas para ver) · F4c (cargar, editar y el plan) |
+| F4 | Inversiones completo: precios con F5, valores a mano que vencen solos, CEDEARs, BTC, splits, total, aportes, plan. F4a ✅ (precios, `cache.db` y todos los cálculos y gráficos, iguales a la web sobre la muestra y sobre tus datos; sin pantallas) · F4b ✅ (pestañas Total, CEDEARs, Bitcoin y Aportes con sus gráficos y tablas, línea de estado de los precios, valores de hoy escritos a mano) · F4c (cargar, editar y borrar operaciones, splits, metas, objetivos, mínimos y la pestaña Plan) |
 | F5 | Backups solo los días con cambios y con retención; export JSON/CSV; restaurar |
 | F6 | `Setup.exe` que instala, avisa y aplica actualizaciones (probadas desde una carpeta local) y pregunta por los datos al desinstalar |
 | F7 | Todos los atajos, Acerca de (con la mención de Slint), se deja de usar la web |

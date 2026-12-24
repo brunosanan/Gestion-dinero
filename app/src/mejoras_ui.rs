@@ -64,6 +64,7 @@ fn stat(k: &str, v: String, s: String, rojo: bool, verde: bool) -> Stat {
         s: s.into(),
         rojo,
         verde,
+        editable: false,
     }
 }
 

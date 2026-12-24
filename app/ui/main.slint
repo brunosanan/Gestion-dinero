@@ -9,9 +9,16 @@ import { Lista, Pendientes, ListaUi, MovUi } from "gastos/lista.slint";
 import { VentanaFormulario, Form, DiaCal } from "gastos/formulario.slint";
 import { DetalleMesUi, CatMesUi, KpiUi, GastoGrandeUi } from "gastos/detalle.slint";
 import { MejorasGastos, MejorasUi, EsteMesUi, ConsejoUi, CatMejUi, SparkUi } from "gastos/mejoras.slint";
+import { GraficoUi, EjeUi, MarcaUi, PuntoUi, LeyendaUi, TablaUi, FilaUi, CeldaUi, ColUi } from "inversiones/comun.slint";
+import { TotalInv, TotalUi, TortaUi, PorcionUi } from "inversiones/total.slint";
+import { CedearsInv, CedearsUi } from "inversiones/cedears.slint";
+import { BitcoinInv, BitcoinUi } from "inversiones/bitcoin.slint";
+import { AportesInv, AportesUi, BarraApUi, TramoUi } from "inversiones/aportes.slint";
 
 export { Linea, Stat, BarraUi, FilaMesUi, ListaUi, MovUi, Form, DiaCal, Tema }
 export { DetalleMesUi, CatMesUi, KpiUi, GastoGrandeUi, MejorasUi, EsteMesUi, ConsejoUi, CatMejUi, SparkUi }
+export { GraficoUi, EjeUi, MarcaUi, PuntoUi, LeyendaUi, TablaUi, FilaUi, CeldaUi, ColUi }
+export { TotalUi, TortaUi, PorcionUi, CedearsUi, BitcoinUi, AportesUi, BarraApUi, TramoUi }
 
 // Módulos (barra lateral) y pestañas de Gastos.
 export enum Modulo { inversiones, gastos }
@@ -70,8 +77,15 @@ export component VentanaPrincipal inherits Window {
     in property <[MovUi]> pendientes;
     in property <string> pendientes-total;
 
-    // Inversiones (hasta F4: lo que hay importado).
-    in property <[Linea]> resumen-inversiones;
+    // Inversiones. inv-pestania: 0 Total, 1 CEDEARs, 2 Bitcoin, 3 Aportes (abre en Total, F4-8).
+    in-out property <int> inv-pestania: 0;
+    in property <TotalUi> inv-total;
+    in property <CedearsUi> inv-cedears;
+    in property <BitcoinUi> inv-bitcoin;
+    in property <AportesUi> inv-aportes;
+    // La línea de estado de los precios (F4-3) y si se están bajando.
+    in property <string> precios-estado;
+    in property <bool> precios-actualizando;
 
     // Ventana emergente (importación).
     in property <bool> dialogo-visible;
@@ -96,6 +110,15 @@ export component VentanaPrincipal inherits Window {
     callback deshacer();
     callback rehacer();
     callback solo-inversiones();
+    // Inversiones: bajar los precios de nuevo (F5), el ancho de un gráfico (0 Total, 1 CEDEARs,
+    // 2 Bitcoin), un valor de hoy escrito a mano ("ccl", "btc", "cripto" o "px:TICKER") y en qué
+    // dólar medir BTC (0 cripto, 1 CCL).
+    callback actualizar-precios();
+    // El hilo de los precios terminó (lo llama Rust, desde el hilo de la ventana).
+    callback precios-llegaron();
+    callback ancho-grafico(int, length);
+    callback valor-escrito(string, string);
+    callback medir-btc(int);
     // Resumen: abrir o cerrar el detalle de un mes (su posición en `meses`), y una categoría de ese
     // detalle en Egresos.
     callback abrir-mes(int);
@@ -129,6 +152,8 @@ export component VentanaPrincipal inherits Window {
     function pestania-siguiente(paso: int) {
         if root.modulo == Modulo.gastos {
             root.pestania = Math.mod(root.pestania + paso + 4, 4);
+        } else {
+            root.inv-pestania = Math.mod(root.inv-pestania + paso + 4, 4);
         }
     }
 
@@ -236,6 +261,14 @@ export component VentanaPrincipal inherits Window {
                 }
             }
             MenuSeparator { }
+            MenuItem {
+                title: "Actualizar precios";
+                shortcut: @keys(F5);
+                enabled: root.libre && !root.precios-actualizando;
+                activated => {
+                    root.actualizar-precios();
+                }
+            }
             MenuItem {
                 title: "Buscar en la lista";
                 shortcut: @keys(Control + F);
@@ -348,11 +381,33 @@ export component VentanaPrincipal inherits Window {
                     }
                     VerticalLayout {
                         alignment: end;
-                        Boton {
-                            texto: root.ocultar ? "Mostrar montos" : "Ocultar montos";
-                            clic => {
-                                root.cambiar-ocultar();
+                        spacing: 6px;
+                        HorizontalLayout {
+                            alignment: end;
+                            spacing: 8px;
+                            if root.modulo == Modulo.inversiones: Boton {
+                                texto: "Actualizar precios";
+                                primario: true;
+                                activo: !root.precios-actualizando;
+                                clic => {
+                                    root.actualizar-precios();
+                                }
                             }
+                            Boton {
+                                texto: root.ocultar ? "Mostrar montos" : "Ocultar montos";
+                                clic => {
+                                    root.cambiar-ocultar();
+                                }
+                            }
+                        }
+                        // `#price-status` de la web: cuándo son los precios, o qué no se pudo traer.
+                        if root.modulo == Modulo.inversiones: Text {
+                            text: root.precios-estado;
+                            max-width: 420px;
+                            horizontal-alignment: right;
+                            font-size: 12.5px;
+                            color: Tema.muted;
+                            wrap: word-wrap;
                         }
                     }
                 }
@@ -369,6 +424,27 @@ export component VentanaPrincipal inherits Window {
                             text: root.estado-base;
                             color: Tema.loss;
                             wrap: word-wrap;
+                        }
+                    }
+                }
+
+                // Pestañas de Inversiones (`.navbar`).
+                if root.modulo == Modulo.inversiones: Rectangle {
+                    height: 38px;
+                    Rectangle {
+                        y: parent.height - 1px;
+                        height: 1px;
+                        background: Tema.line;
+                    }
+                    HorizontalLayout {
+                        alignment: start;
+                        spacing: 4px;
+                        for t[i] in ["Total", "CEDEARs", "Bitcoin", "Aportes"]: Pestania {
+                            texto: t;
+                            elegida: root.inv-pestania == i;
+                            clic => {
+                                root.inv-pestania = i;
+                            }
                         }
                     }
                 }
@@ -516,44 +592,50 @@ export component VentanaPrincipal inherits Window {
                         mejoras: root.mejoras;
                     }
 
-                    Rectangle {
-                        visible: !parent.en-gastos;
-                        VerticalLayout {
-                            alignment: start;
-                            Panel {
-                                EncabezadoPanel {
-                                    titulo: "Lo que hay importado";
-                                    nota: "Las pantallas de Inversiones llegan en F4.";
-                                }
-                                VerticalLayout {
-                                    padding-left: 18px;
-                                    padding-right: 18px;
-                                    padding-bottom: 18px;
-                                    spacing: 4px;
-                                    for l in root.resumen-inversiones: HorizontalLayout {
-                                        spacing: 12px;
-                                        Text {
-                                            text: l.texto;
-                                            horizontal-stretch: 1;
-                                            color: Tema.ink;
-                                            font-weight: l.detalle == "" ? 600 : 400;
-                                        }
-                                        Text {
-                                            text: l.detalle;
-                                            horizontal-alignment: right;
-                                            color: Tema.ink;
-                                            font-family: Tema.letra-num;
-                                        }
-                                    }
-                                    Text {
-                                        text: "Cuando cargues operaciones nuevas en la web, importá de nuevo el cartera.json (Archivo → Importar): no toca lo de Gastos, y sus compras y ventas aparecen solas como egresos de tipo Inversión e ingresos de tipo Rescate.";
-                                        font-size: 12.5px;
-                                        color: Tema.muted;
-                                        wrap: word-wrap;
-                                    }
-                                }
+                    TotalInv {
+                        visible: !parent.en-gastos && root.inv-pestania == 0;
+                        d: root.inv-total;
+                        ancho-grafico(w) => {
+                            root.ancho-grafico(0, w);
+                        }
+                    }
+                    CedearsInv {
+                        visible: !parent.en-gastos && root.inv-pestania == 1;
+                        d: root.inv-cedears;
+                        ancho-grafico(w) => {
+                            root.ancho-grafico(1, w);
+                        }
+                        stat-escrito(i, t) => {
+                            // El cuarto número es el CCL de hoy.
+                            if i == 3 {
+                                root.valor-escrito("ccl", t);
                             }
                         }
+                        precio-escrito(ticker, t) => {
+                            root.valor-escrito("px:" + ticker, t);
+                        }
+                    }
+                    BitcoinInv {
+                        visible: !parent.en-gastos && root.inv-pestania == 2;
+                        d: root.inv-bitcoin;
+                        ancho-grafico(w) => {
+                            root.ancho-grafico(2, w);
+                        }
+                        stat-escrito(i, t) => {
+                            // El cuarto número es BTC hoy y el quinto, el dólar cripto de hoy.
+                            if i == 3 {
+                                root.valor-escrito("btc", t);
+                            } else if i == 4 {
+                                root.valor-escrito("cripto", t);
+                            }
+                        }
+                        medir(i) => {
+                            root.medir-btc(i);
+                        }
+                    }
+                    AportesInv {
+                        visible: !parent.en-gastos && root.inv-pestania == 3;
+                        d: root.inv-aportes;
                     }
                 }
             }

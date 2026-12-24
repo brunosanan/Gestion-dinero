@@ -1,0 +1,123 @@
+// Inversiones → Bitcoin: BTC directo + IBIT, medido en dólar cripto o en CCL (como
+// web-legacy/js/views/bitcoin.js). Cargar, editar y borrar llega en F4c.
+
+import { ScrollView, ComboBox } from "std-widgets.slint";
+import { Tema } from "../tema.slint";
+import { Panel, EncabezadoPanel, Stats, Stat } from "../componentes.slint";
+import { GraficoLinea, GraficoUi, Leyenda, Nota, Tabla, TablaUi } from "comun.slint";
+import { Vacio } from "cedears.slint";
+
+export struct BitcoinUi {
+    // 0 dólar cripto, 1 CCL.
+    medir: int,
+    medir-nota: string,
+    stats: [Stat],
+    hay-ibit: bool,
+    ibit: TablaUi,
+    ibit-nota: string,
+    grafico: GraficoUi,
+    operaciones: TablaUi,
+    ops-cuenta: string,
+}
+
+export component BitcoinInv inherits Rectangle {
+    in property <BitcoinUi> d;
+    callback ancho-grafico(length);
+    callback stat-escrito(int, string);
+    // Se eligió en qué dólar medir (0 cripto, 1 CCL).
+    callback medir(int);
+
+    sv := ScrollView {
+        VerticalLayout {
+            width: sv.visible-width;
+            alignment: start;
+            spacing: 20px;
+            padding-bottom: 28px;
+            // `.refbar`
+            Panel {
+                HorizontalLayout {
+                    padding-left: 18px;
+                    padding-right: 18px;
+                    padding-top: 12px;
+                    padding-bottom: 12px;
+                    spacing: 16px;
+                    Text {
+                        text: "Medir en";
+                        font-size: 13px;
+                        color: Tema.muted;
+                        vertical-alignment: center;
+                    }
+                    cb := ComboBox {
+                        width: 270px;
+                        model: ["Dólar cripto (USDT)", "Dólar CCL (como los CEDEARs)"];
+                        current-index: root.d.medir;
+                        selected => {
+                            root.medir(self.current-index);
+                        }
+                    }
+                    Text {
+                        horizontal-stretch: 1;
+                        text: root.d.medir-nota;
+                        font-size: 12.5px;
+                        color: Tema.muted;
+                        wrap: word-wrap;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+            Stats {
+                stats: root.d.stats;
+                minimo: 190px;
+                editado(i, t) => {
+                    root.stat-escrito(i, t);
+                }
+            }
+            if root.d.hay-ibit: Panel {
+                EncabezadoPanel {
+                    titulo: "BTC directo y vía IBIT";
+                    nota: "Las compras de IBIT cuentan como el BTC que comprabas con esos pesos ese día.";
+                }
+                Tabla {
+                    t: root.d.ibit;
+                }
+                Nota {
+                    texto: root.d.ibit-nota;
+                }
+            }
+            Panel {
+                EncabezadoPanel {
+                    titulo: "Evolución de BTC e IBIT en dólares";
+                    Leyenda {
+                        items: [{ texto: "Valor de BTC + IBIT", tipo: 0, color: 0 }, { texto: "Aportado neto", tipo: 1, color: 0 }];
+                    }
+                }
+                HorizontalLayout {
+                    padding-left: 12px;
+                    padding-right: 12px;
+                    padding-bottom: 6px;
+                    GraficoLinea {
+                        g: root.d.grafico;
+                        ancho(w) => {
+                            root.ancho-grafico(w);
+                        }
+                    }
+                }
+                Nota {
+                    texto: root.d.grafico.nota;
+                }
+            }
+            Panel {
+                EncabezadoPanel {
+                    titulo: "Operaciones de BTC e IBIT";
+                    nota: root.d.ops-cuenta;
+                }
+                if root.d.operaciones.filas.length > 0: Tabla {
+                    t: root.d.operaciones;
+                }
+                if root.d.operaciones.filas.length == 0: Vacio {
+                    texto: "Acá van a aparecer tus compras y ventas de BTC.";
+                }
+            }
+        }
+    }
+}

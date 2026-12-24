@@ -8,7 +8,7 @@ mod estado;
 mod form_ui;
 mod gastos_ui;
 mod importar_ui;
-mod inversiones_ui;
+mod inversiones;
 mod md;
 mod mejoras_ui;
 mod rutas;
@@ -55,6 +55,8 @@ fn main() -> Result<(), slint::PlatformError> {
     // Siempre abre en Gastos → Resumen (lo pone main.slint); "Ocultar montos" se recuerda.
     let app = Rc::new(RefCell::new(estado::App::nueva(base)));
     estado::refrescar(&ventana, &mut app.borrow_mut());
+    // Los precios vencidos se piden en segundo plano; la ventana ya muestra los últimos guardados.
+    inversiones::actualizar_precios(&ventana, &mut app.borrow_mut(), false);
     estado::conectar(&ventana, app.clone());
 
     // Una vez por minuto se fija si cambió el día (decisión F3-8).

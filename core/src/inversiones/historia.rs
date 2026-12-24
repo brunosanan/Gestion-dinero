@@ -7,7 +7,7 @@ use std::collections::HashMap;
 use super::calculo::{Evento, eventos, por_fecha, serie_sin_ajustar};
 use super::cartera::{Cartera, IBIT, RefCripto};
 use super::precios::{Mercado, Serie, cercano};
-use crate::fechas::{NaiveDate, entre};
+use crate::fechas::{NaiveDate, entre, fecha_ar};
 
 /// La serie de precios de un CEDEAR para los gráficos.
 #[derive(Debug, Clone, PartialEq)]
@@ -116,6 +116,74 @@ pub struct EvolucionBitcoin {
     /// El histórico de BTC empieza después de la primera compra.
     pub empieza: Option<NaiveDate>,
     pub ibit: Option<IbitEnGrafico>,
+}
+
+impl EvolucionCedears {
+    /// La nota debajo del gráfico de la pestaña CEDEARs (`paintChart()` de `views/cedears.js`).
+    pub fn nota(&self) -> String {
+        if let Some(f) = self.falta {
+            return f.texto().into();
+        }
+        let mut nota = nota_estimadas(&self.est);
+        if !self.sin_hist.is_empty() {
+            nota += &format!(
+                "Sin histórico de {}: en el gráfico se valúan al último precio operado.",
+                self.sin_hist.join(", ")
+            );
+        }
+        nota
+    }
+}
+
+impl EvolucionTotal {
+    /// La nota debajo del gráfico de la pestaña Total (`paintChart()` de `views/total.js`).
+    pub fn nota(&self) -> String {
+        match self.falta {
+            Some(f) if self.falta_parte => format!("{} Apretá Actualizar precios.", f.texto()),
+            Some(f) => f.texto().into(),
+            None => {
+                let mut nota = format!(
+                    "CEDEARs e IBIT al CCL de cada día; BTC pasado a pesos con el dólar cripto y a dólares al CCL. {}",
+                    nota_estimadas(&self.est)
+                );
+                if !self.sin_hist.is_empty() {
+                    nota += &format!(
+                        "Sin histórico de {}: se valúan al último precio operado.",
+                        self.sin_hist.join(", ")
+                    );
+                }
+                nota
+            }
+        }
+    }
+}
+
+impl EvolucionBitcoin {
+    /// La nota debajo del gráfico de la pestaña Bitcoin (`paintChart()` de `views/bitcoin.js`).
+    pub fn nota(&self) -> String {
+        if let Some(f) = self.falta {
+            return f.texto().into();
+        }
+        let mut nota = String::new();
+        if let Some(f) = self.empieza {
+            nota += &format!("El histórico de BTC empieza el {}. ", fecha_ar(f));
+        }
+        match self.ibit {
+            Some(IbitEnGrafico::ConHistorico { est }) => {
+                nota += "Incluye IBIT, valuado al precio del CEDEAR de cada día";
+                nota += if est {
+                    " (estimado con el precio de BTC y ajustado a tus compras)."
+                } else {
+                    "."
+                };
+            }
+            Some(IbitEnGrafico::SinHistorico) => {
+                nota += "Incluye IBIT; sin su histórico se valúa al último precio operado.";
+            }
+            None => {}
+        }
+        nota
+    }
 }
 
 /// Con qué se estima el histórico de los CEDEARs que data912 no tiene.

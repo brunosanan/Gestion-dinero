@@ -103,6 +103,8 @@ pub fn guardar(ventana: &VentanaPrincipal, app: &mut App, preparado: Box<dyn Pre
             // Primero se redibuja y después se muestra el popup (si redibujar falla, su aviso
             // quedaría tapado por el del resultado).
             estado::refrescar(ventana, app);
+            // Una cartera nueva puede traer tickers sin precio: se piden los que falten.
+            crate::inversiones::actualizar_precios(ventana, app, false);
             mostrar_informe(ventana, &informe);
         }
         Err(error) => aviso(

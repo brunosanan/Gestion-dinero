@@ -124,6 +124,20 @@ pub fn numero(x: f64, max_decimales: usize) -> String {
     decimal(x, 0, max_decimales)
 }
 
+/// Un monto con moneda y decimales fijos, como `Intl.NumberFormat('es-AR', { style: 'currency' })` de la
+/// web: `moneda(1234.5, "US$", 0)` → `"US$ 1.235"`, `moneda(-0.5, "US$", 2)` → `"-US$ 0,50"`,
+/// `moneda(10.0, "$", 2)` → `"$ 10,00"`. Sirve para dólares y para pesos que no son centavos
+/// exactos (precios de mercado).
+pub fn moneda(x: f64, simbolo: &str, decimales: usize) -> String {
+    let n = decimal(x.abs(), decimales, decimales);
+    let signo = if x < 0.0 && n.bytes().any(|b| (b'1'..=b'9').contains(&b)) {
+        "-"
+    } else {
+        ""
+    };
+    format!("{signo}{simbolo}{NBSP}{n}")
+}
+
 /// Como `pct()` de la web: una variación con signo y un decimal. `0.12` → `"+12,0%"`, `-0.05` → `"−5,0%"`.
 pub fn porcentaje(x: f64) -> String {
     let signo = if x > 0.0 {
@@ -328,6 +342,17 @@ fn con_signo(negativo: bool, texto: String) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn moneda_como_intl() {
+        let n = |s: String| s.replace('\u{a0}', " ");
+        assert_eq!(n(super::moneda(1234.5, "US$", 0)), "US$ 1.235");
+        assert_eq!(n(super::moneda(-1234.5, "US$", 0)), "-US$ 1.235");
+        assert_eq!(n(super::moneda(0.5, "US$", 2)), "US$ 0,50");
+        assert_eq!(n(super::moneda(-0.2, "US$", 0)), "US$ 0");
+        assert_eq!(n(super::moneda(1_234_567.891, "$", 2)), "$ 1.234.567,89");
+        assert_eq!(n(super::moneda(0.0, "$", 0)), "$ 0");
+    }
+
     use super::*;
 
     #[test]

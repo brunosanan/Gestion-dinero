@@ -14,14 +14,14 @@
 use std::path::{Path, PathBuf};
 
 use gestion_core::db::Base;
-use gestion_core::fechas::{NaiveDate, fecha_ar};
+use gestion_core::fechas::NaiveDate;
 use gestion_core::importar::{Preparado, preparar_cartera};
 use gestion_core::inversiones::aportes::aportes;
 use gestion_core::inversiones::bitcoin::{datos_ibit, entrada_ibit, flujos_btc, libro_btc};
 use gestion_core::inversiones::calculo::{Cripto, posiciones};
 use gestion_core::inversiones::cedears::{Tir, flujos, resumen, tir_de};
 use gestion_core::inversiones::historia::{
-    EvolucionBitcoin, FaltaEvolucion, IbitEnGrafico, Punto, nota_estimadas,
+    EvolucionBitcoin, FaltaEvolucion, Punto, nota_estimadas,
 };
 use gestion_core::inversiones::plan::{calcular, grupos};
 use gestion_core::inversiones::precios::Serie;
@@ -135,28 +135,12 @@ fn puntos(p: &[Punto]) -> Value {
 
 /// La nota y los puntos del gráfico de la pestaña Bitcoin, como los deja la web.
 fn grafico_btc(e: &EvolucionBitcoin) -> Value {
-    if let Some(f) = e.falta {
-        return json!({ "pts": null, "nota": f.texto() });
-    }
-    let mut nota = String::new();
-    if let Some(f) = e.empieza {
-        nota += &format!("El histórico de BTC empieza el {}. ", fecha_ar(f));
-    }
-    match e.ibit {
-        Some(IbitEnGrafico::ConHistorico { est }) => {
-            nota += "Incluye IBIT, valuado al precio del CEDEAR de cada día";
-            nota += if est {
-                " (estimado con el precio de BTC y ajustado a tus compras)."
-            } else {
-                "."
-            };
-        }
-        Some(IbitEnGrafico::SinHistorico) => {
-            nota += "Incluye IBIT; sin su histórico se valúa al último precio operado.";
-        }
-        None => {}
-    }
-    json!({ "pts": puntos(&e.pts), "nota": nota })
+    let pts = if e.falta.is_some() {
+        Value::Null
+    } else {
+        puntos(&e.pts)
+    };
+    json!({ "pts": pts, "nota": e.nota() })
 }
 
 fn calcular_todo(esc: &Value) -> Value {
@@ -291,22 +275,6 @@ fn calcular_todo(esc: &Value) -> Value {
     };
     let (b_pts, b_falta) = h.btc_ccl();
     let tot = h.total();
-    let nota_total = match tot.falta {
-        Some(f) if tot.falta_parte => format!("{} Apretá Actualizar precios.", f.texto()),
-        Some(f) => f.texto().to_string(),
-        None => format!(
-            "CEDEARs e IBIT al CCL de cada día; BTC pasado a pesos con el dólar cripto y a dólares al CCL. {}{}",
-            nota_estimadas(&tot.est),
-            if tot.sin_hist.is_empty() {
-                String::new()
-            } else {
-                format!(
-                    "Sin histórico de {}: se valúan al último precio operado.",
-                    tot.sin_hist.join(", ")
-                )
-            }
-        ),
-    };
     let evolucion = json!({
         "cedears": {
             "pts": puntos(&a.pts), "noHist": a.sin_hist, "est": a_est,
@@ -316,7 +284,7 @@ fn calcular_todo(esc: &Value) -> Value {
         "nota": nota_estimadas(&a.est),
         "total": {
             "pts": if tot.falta.is_some() { Value::Null } else { puntos(&tot.pts) },
-            "nota": nota_total
+            "nota": tot.nota()
         },
         "bitcoin": {
             "cripto": grafico_btc(&h.bitcoin(RefCripto::Cripto)),

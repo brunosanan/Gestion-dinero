@@ -27,6 +27,22 @@ export global Tema {
     out property <color> tag-o-ink: oscuro ? #F7B984 : #8A3F00;
     // Serie "otra" de los gráficos (el año anterior en Gastos por mes).
     out property <color> s-other: oscuro ? #6B7A88 : #8C99A6;
+    // Colores de cada activo en Inversiones (`--s1` a `--s8` de la web). 0 es "otra".
+    public pure function serie(i: int) -> color {
+        if i == 1 { return oscuro ? #338ced : #257de0; }
+        if i == 2 { return oscuro ? #e76624 : #f47230; }
+        if i == 3 { return oscuro ? #00a888 : #00b894; }
+        if i == 4 { return oscuro ? #d28e05 : #f2a600; }
+        if i == 5 { return oscuro ? #e24d8b : #ee7fac; }
+        if i == 6 { return oscuro ? #0aac23 : #008a17; }
+        if i == 7 { return oscuro ? #9887ef : #6a4ce2; }
+        if i == 8 { return oscuro ? #eb6263 : #ec4647; }
+        return s-other;
+    }
+    // La letra sobre cada color de la torta: oscura sobre el amarillo (`s4`), blanca sobre los demás.
+    public pure function tinta(i: int) -> color {
+        return i == 4 ? #0b0b0b : #ffffff;
+    }
 
     // La web usa IBM Plex Sans y Mono (bajadas de internet); acá, las de Windows que la web usa de respaldo.
     out property <string> letra: "Segoe UI";

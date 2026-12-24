@@ -123,6 +123,7 @@ pub fn pintar_resumen(ventana: &VentanaPrincipal, app: &App) {
         s: s.into(),
         rojo,
         verde: false,
+        editable: false,
     };
 
     // Los pendientes que salen del balance líquido (los impuestos salen del reservado).

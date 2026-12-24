@@ -15,7 +15,8 @@ use slint::{ComponentHandle, Timer, TimerMode};
 
 use crate::form_ui::{self, FormEstado};
 use crate::gastos_ui::{self, Filtro};
-use crate::{VentanaPrincipal, cambios_ui, detalle_ui, importar_ui, inversiones_ui};
+use crate::inversiones::{self, Inversiones};
+use crate::{VentanaPrincipal, cambios_ui, detalle_ui, importar_ui};
 
 /// Clave de la tabla `config` donde se recuerda "Ocultar montos" (decisión F3-6).
 const CLAVE_OCULTAR: &str = "ocultarMontos";
@@ -47,6 +48,8 @@ pub struct App {
     pub form: Option<FormEstado>,
     /// Deshacer y rehacer (Ctrl+Z / Ctrl+Y), sin límite mientras la app está abierta.
     pub historial: Historial,
+    /// Inversiones: la cartera, los precios y su actualización.
+    pub inv: Inversiones,
     reloj_aviso: Timer,
 }
 
@@ -56,7 +59,9 @@ impl App {
             .as_ref()
             .and_then(|b| b.config(CLAVE_OCULTAR).ok().flatten())
             .is_some_and(|v| v == "1");
+        let inv = Inversiones::nueva(base.as_ref());
         App {
+            inv,
             base,
             hoy: fechas::hoy(),
             ocultar,
@@ -77,6 +82,10 @@ impl App {
             Some(base) => Movimientos::cargar(base, self.hoy)?,
             None => Movimientos::cargar(&Base::en_memoria()?, self.hoy)?,
         });
+        match &self.base {
+            Some(base) => self.inv.recargar(base)?,
+            None => self.inv.recargar(&Base::en_memoria()?)?,
+        }
         Ok(())
     }
 }
@@ -101,7 +110,7 @@ pub fn pintar(ventana: &VentanaPrincipal, app: &mut App) {
     gastos_ui::pintar_lista(ventana, app, Kind::Ingreso);
     gastos_ui::pintar_lista(ventana, app, Kind::Egreso);
     gastos_ui::pintar_pendientes(ventana, app);
-    inversiones_ui::pintar(ventana, app);
+    inversiones::pintar(ventana, app);
 }
 
 /// Muestra el cartel de abajo por unos segundos.
@@ -140,6 +149,7 @@ pub fn conectar(ventana: &VentanaPrincipal, app: Rc<RefCell<App>>) {
     form_ui::conectar(ventana, app.clone());
     cambios_ui::conectar(ventana, app.clone());
     detalle_ui::conectar(ventana, app.clone());
+    inversiones::conectar(ventana, app.clone());
 
     let v = ventana.as_weak();
     let a = app.clone();
@@ -212,6 +222,7 @@ pub fn conectar(ventana: &VentanaPrincipal, app: Rc<RefCell<App>>) {
 /// Si cambió el día con la app abierta, rehace las cuentas: los pendientes de hoy pasan a la lista,
 /// "Este mes" avanza, etc. Se llama una vez por minuto.
 pub fn revisar_fecha(ventana: &VentanaPrincipal, app: &mut App) {
+    inversiones::reloj(ventana, app);
     let hoy = fechas::hoy();
     if hoy != app.hoy {
         app.hoy = hoy;

@@ -1,0 +1,102 @@
+// Inversiones → CEDEARs: resumen (con el CCL de hoy para escribir a mano), evolución, posiciones y
+// operaciones (como web-legacy/js/views/cedears.js). Cargar, editar y borrar llega en F4c.
+
+import { ScrollView } from "std-widgets.slint";
+import { Tema } from "../tema.slint";
+import { Panel, EncabezadoPanel, Stats, Stat } from "../componentes.slint";
+import { GraficoLinea, GraficoUi, Leyenda, Nota, Tabla, TablaUi } from "comun.slint";
+
+export struct CedearsUi {
+    stats: [Stat],
+    grafico: GraficoUi,
+    posiciones: TablaUi,
+    hay-posiciones: bool,
+    operaciones: TablaUi,
+    ops-cuenta: string,
+}
+
+// Texto para cuando una tabla está vacía (`.empty`).
+export component Vacio inherits HorizontalLayout {
+    in property <string> texto;
+    padding-left: 18px;
+    padding-right: 18px;
+    padding-top: 20px;
+    padding-bottom: 24px;
+    Text {
+        text: root.texto;
+        color: Tema.muted;
+        wrap: word-wrap;
+    }
+}
+
+export component CedearsInv inherits Rectangle {
+    in property <CedearsUi> d;
+    callback ancho-grafico(length);
+    // Se escribió el CCL de hoy (posición del número de arriba) o el precio de un CEDEAR.
+    callback stat-escrito(int, string);
+    callback precio-escrito(string, string);
+
+    sv := ScrollView {
+        VerticalLayout {
+            width: sv.visible-width;
+            alignment: start;
+            spacing: 20px;
+            padding-bottom: 28px;
+            Stats {
+                stats: root.d.stats;
+                editado(i, t) => {
+                    root.stat-escrito(i, t);
+                }
+            }
+            Panel {
+                EncabezadoPanel {
+                    titulo: "Evolución en dólares";
+                    Leyenda {
+                        items: [{ texto: "Valor de la cartera", tipo: 0, color: 0 }, { texto: "Aportado neto", tipo: 1, color: 0 }];
+                    }
+                }
+                HorizontalLayout {
+                    padding-left: 12px;
+                    padding-right: 12px;
+                    padding-bottom: 6px;
+                    GraficoLinea {
+                        g: root.d.grafico;
+                        ancho(w) => {
+                            root.ancho-grafico(w);
+                        }
+                    }
+                }
+                Nota {
+                    texto: root.d.grafico.nota;
+                }
+            }
+            Panel {
+                EncabezadoPanel {
+                    titulo: "Posiciones";
+                    nota: "Costo por método de precio promedio, en dólares al CCL de cada compra.";
+                }
+                if root.d.hay-posiciones: Tabla {
+                    t: root.d.posiciones;
+                    escrito(id, col, texto) => {
+                        root.precio-escrito(id, texto);
+                    }
+                }
+                if !root.d.hay-posiciones: Vacio {
+                    texto: "Todavía no hay posiciones.";
+                }
+            }
+            Panel {
+                EncabezadoPanel {
+                    titulo: "Operaciones";
+                    nota: root.d.ops-cuenta;
+                }
+                if root.d.operaciones.filas.length > 0: Tabla {
+                    t: root.d.operaciones;
+                }
+                if root.d.operaciones.filas.length == 0: Vacio {
+                    texto: "Acá van a aparecer tus compras y ventas.";
+                }
+            }
+        }
+    }
+}

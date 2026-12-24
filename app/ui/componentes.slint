@@ -1,6 +1,6 @@
 // Piezas que se repiten en todas las pantallas, con el aspecto de la web (web-legacy/css/components.css).
 
-import { ListView, VerticalBox } from "std-widgets.slint";
+import { ListView, VerticalBox, LineEdit } from "std-widgets.slint";
 import { Tema } from "tema.slint";
 
 // Una línea de texto con un detalle (en el diálogo y en el resumen de Inversiones).
@@ -16,6 +16,8 @@ export struct Stat {
     s: string,
     rojo: bool,
     verde: bool,
+    // El valor se puede escribir (los valores de hoy cargados a mano en Inversiones).
+    editable: bool,
 }
 
 // Tarjeta con borde (`.panel` de la web). Lo de adentro va uno abajo del otro.
@@ -60,6 +62,60 @@ export component EncabezadoPanel inherits HorizontalLayout {
     @children
 }
 
+// Texto guía dentro de un campo vacío. El placeholder de Slint casi no se distingue de un dato
+// (blanco al 79%) y no deja cambiar el color, así que se dibuja encima: tenue y en cursiva.
+export component Guia inherits Text {
+    in property <bool> vacio;
+    x: 12px; // el margen interno del LineEdit de Slint
+    vertical-alignment: center;
+    font-italic: true;
+    color: Tema.muted;
+    opacity: 0.6;
+    visible: self.vacio;
+}
+
+// Un recuadro para escribir un número que se guarda al apretar Enter o al salir de él (el `change`
+// de la web). Muestra `valor` mientras no se está escribiendo.
+export component Entrada inherits Rectangle {
+    in property <string> valor;
+    in property <string> guia;
+    in property <bool> grande;
+    callback listo(string);
+    property <bool> escribiendo;
+    // Escribir corta el vínculo entre `le.text` y `valor`: cuando Rust trae otro valor, se pone a mano.
+    changed valor => {
+        if !self.escribiendo {
+            le.text = self.valor;
+        }
+    }
+    height: root.grande ? 40px : 30px;
+    le := LineEdit {
+        width: 100%;
+        height: 100%;
+        font-size: root.grande ? 20px : 13px;
+        horizontal-alignment: root.grande ? left : right;
+        text: root.valor;
+        edited => {
+            root.escribiendo = true;
+        }
+        accepted(t) => {
+            root.escribiendo = false;
+            root.listo(t);
+        }
+        changed has-focus => {
+            if !self.has-focus && root.escribiendo {
+                root.escribiendo = false;
+                root.listo(self.text);
+            }
+        }
+    }
+    Guia {
+        vacio: le.text == "";
+        text: root.guia;
+        font-size: root.grande ? 20px : 13px;
+    }
+}
+
 // Números grandes separados por una línea (`.stats`). Como la grilla de la web
 // (`repeat(auto-fit, minmax(220px, 1fr))`): entran tantos por fila como permite el ancho, todos del
 // mismo ancho, y los que sobran bajan a otra fila.
@@ -67,6 +123,8 @@ export component Stats inherits Rectangle {
     in property <[Stat]> stats;
     // El ancho mínimo de cada número (`.stats.five` usa 190px).
     in property <length> minimo: 220px;
+    // Se escribió el valor de un número editable (su posición y el texto).
+    callback editado(int, string);
     property <int> cols: max(1, min(self.stats.length, floor((self.width - 2px + 1px) / (self.minimo + 1px))));
     property <int> filas: ceil(self.stats.length / self.cols);
     property <length> ancho-celda: (self.width - 2px - (self.cols - 1) * 1px) / self.cols;
@@ -99,12 +157,22 @@ export component Stats inherits Rectangle {
                         color: Tema.muted;
                         letter-spacing: 0.5px;
                     }
-                    Text {
+                    if !st.editable: Text {
                         text: st.v;
                         font-family: Tema.letra-num;
-                        font-size: 24px;
+                        // Con cinco recuadros en fila, "US$ 1.160,79" no entra a 24px.
+                        font-size: root.ancho-celda < 210px ? 21px : 24px;
                         font-weight: 500;
                         color: st.rojo ? Tema.loss : st.verde ? Tema.gain : Tema.ink;
+                    }
+                    // Como `input.v` de la web: se guarda con Enter o al salir del recuadro.
+                    if st.editable: Entrada {
+                        valor: st.v;
+                        guia: "—";
+                        grande: true;
+                        listo(t) => {
+                            root.editado(n, t);
+                        }
                     }
                     // El texto va dentro de un Rectangle con su ancho calculado acá: dentro de un
                     // layout, Slint lo mide como si entrara en una sola línea y lo corta.
@@ -404,16 +472,4 @@ export component Dialogo inherits Rectangle {
             }
         }
     }
-}
-
-// Texto guía dentro de un campo vacío. El placeholder de Slint casi no se distingue de un dato
-// (blanco al 79%) y no deja cambiar el color, así que se dibuja encima: tenue y en cursiva.
-export component Guia inherits Text {
-    in property <bool> vacio;
-    x: 12px; // el margen interno del LineEdit de Slint
-    vertical-alignment: center;
-    font-italic: true;
-    color: Tema.muted;
-    opacity: 0.6;
-    visible: self.vacio;
 }

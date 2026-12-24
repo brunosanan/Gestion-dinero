@@ -12,7 +12,7 @@ y MAYOR cuando cambia mucho. Las notas de cada versión son las que muestra el a
 - Base de datos SQLite (`gestion.db` en `%APPDATA%\GestionDinero`) con migraciones versionadas; una base de una versión más nueva no se abre.
 - Importación de `gastos.json` y `cartera.json` de la versión web, cada uno por separado: valida igual que la web, pasa los pesos a centavos,
   hace backup previo si ya había datos y muestra un popup con lo que no se pudo importar (o "Importación exitosa").
-- Pantalla de inicio con el resumen de lo que hay en la base (en F3a la reemplaza la ventana de Gastos; Inversiones la mantiene hasta F4).
+- Pantalla de inicio con el resumen de lo que hay en la base (en F3a la reemplaza la ventana de Gastos y en F4b la de Inversiones).
 - Cálculos de Gastos en Rust (F2): balances, listas y pendientes, meses de sueldo a sueldo, detalle de cada mes,
   gráfico por año, Mejoras y "Este mes". Se prueban contra la versión web con una muestra sintética y con tus datos.
 - Pantallas de Gastos, primera parte (F3a): barra lateral, menú Archivo y Ver, pestañas; Resumen con balances,
@@ -36,6 +36,12 @@ y MAYOR cuando cambia mucho. Las notas de cada versión son las que muestra el a
   la API trae el de hoy; posiciones, TIR, BTC e IBIT, total y torta, variación del día, gráficos de evolución,
   aportes, "¿Qué compro?" y sugerencias de splits. Se prueban contra la versión web con escenarios sintéticos
   y con tus datos.
+- Pantallas de Inversiones para ver (F4b): pestañas Total, CEDEARs, Bitcoin y Aportes (Ctrl+Tab), con los
+  números de arriba, gráficos de evolución con la línea de lo aportado y cartel al pasar el mouse, torta de la
+  composición, posiciones, operaciones, BTC directo y vía IBIT, "Medir en" (dólar cripto o CCL) y aportes por
+  mes con la meta. Arriba, "Actualizar precios" (F5) y una línea con la edad de los precios y lo que no se
+  pudo traer. El CCL, BTC, el dólar cripto y el precio de un CEDEAR sin cotización se pueden escribir a mano.
+  "Ocultar montos" también tapa los de Inversiones.
 
 ### Cambiado
 - La versión web pasa a `web-legacy/` y se sigue usando hasta que la app nueva la reemplace.

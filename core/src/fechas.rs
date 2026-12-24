@@ -1,12 +1,19 @@
 //! Fechas. Se usan fechas sin hora (`NaiveDate`): los movimientos tienen solo día, como en la web.
 
-pub use chrono::NaiveDate;
-use chrono::{Datelike, Days};
+use chrono::Days;
+pub use chrono::{Datelike, NaiveDate};
 
 /// La fecha de hoy en la computadora (hora local), como `todayIso()` de la web.
 /// Los cálculos la reciben de afuera, así los tests pueden usar una fecha fija.
 pub fn hoy() -> NaiveDate {
     chrono::Local::now().date_naive()
+}
+
+/// El día (en la hora de la computadora) de un instante en milisegundos desde 1970, como
+/// `new Date(ms)` de la web.
+pub fn de_ms(ms: i64) -> Option<NaiveDate> {
+    chrono::DateTime::from_timestamp_millis(ms)
+        .map(|d| d.with_timezone(&chrono::Local).date_naive())
 }
 
 /// `fecha` más (o menos) `n` días.

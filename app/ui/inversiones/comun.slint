@@ -1,0 +1,452 @@
+// Piezas de las pestañas de Inversiones: el gráfico de evolución (drawLineChart() de
+// web-legacy/js/lib/chart.js), una tabla genérica y las leyendas. Todo viene armado desde Rust
+// (app/src/inversiones); acá solo se dibuja.
+
+import { ScrollView } from "std-widgets.slint";
+import { Tema } from "../tema.slint";
+import { Etiqueta, Entrada } from "../componentes.slint";
+
+/* ---------- Gráfico de evolución ---------- */
+
+// Una línea del eje de los montos: dónde va y qué dice.
+export struct EjeUi {
+    y: length,
+    texto: string,
+}
+
+// Una fecha debajo del gráfico. alinear: 0 desde x, 1 centrada en x, 2 terminando en x.
+export struct MarcaUi {
+    x: length,
+    texto: string,
+    alinear: int,
+}
+
+// Un punto de la línea con su cartel. tono de `dif`: 1 verde, 2 rojo.
+export struct PuntoUi {
+    x: length,
+    y: length,
+    fecha: string,
+    texto: string,
+    dif: string,
+    tono: int,
+}
+
+// Todo el gráfico, en píxeles para el ancho `ancho` (Rust lo vuelve a armar si cambia).
+export struct GraficoUi {
+    hay: bool,
+    ancho: length,
+    // Las dos líneas, como comandos de un `Path` (la de "aportado neto" ya viene punteada).
+    valor: string,
+    neto: string,
+    eje: [EjeUi],
+    fechas: [MarcaUi],
+    puntos: [PuntoUi],
+    // Para cada píxel del área del gráfico (desde el borde izquierdo), el punto más cercano.
+    indice: [int],
+    nota: string,
+}
+
+// Medidas del gráfico, las mismas de la web (en píxeles en vez de unidades del SVG).
+export global MedidasGrafico {
+    out property <length> alto: 270px;
+    out property <length> izq: 80px;
+    out property <length> der: 14px;
+    out property <length> arriba: 12px;
+    out property <length> abajo: 28px;
+}
+
+export component GraficoLinea inherits Rectangle {
+    in property <GraficoUi> g;
+    // Avisa el ancho disponible, para que Rust arme el gráfico con un punto por píxel como mucho.
+    callback ancho(length);
+    init => {
+        root.ancho(self.width);
+    }
+    changed width => {
+        root.ancho(self.width);
+    }
+    height: root.g.hay ? MedidasGrafico.alto : 0px;
+    clip: true;
+
+    property <length> alto-plot: MedidasGrafico.alto - MedidasGrafico.arriba - MedidasGrafico.abajo;
+    property <int> sobre: ta.has-hover && root.g.indice.length > 0
+        ? root.g.indice[max(0, min(root.g.indice.length - 1, floor(ta.mouse-x / 1px)))]
+        : -1;
+
+    if root.g.hay: Rectangle {
+        for e in root.g.eje: Rectangle {
+            x: MedidasGrafico.izq;
+            y: e.y;
+            width: root.g.ancho - MedidasGrafico.izq - MedidasGrafico.der;
+            height: 1px;
+            background: Tema.line;
+        }
+        for e in root.g.eje: Text {
+            x: 0;
+            width: MedidasGrafico.izq - 8px;
+            y: e.y - 8px;
+            text: e.texto;
+            horizontal-alignment: right;
+            font-size: 11px;
+            font-family: Tema.letra-num;
+            color: Tema.muted;
+        }
+        for f in root.g.fechas: Text {
+            width: 100px;
+            x: f.alinear == 0 ? f.x : f.alinear == 1 ? f.x - 50px : f.x - 100px;
+            y: MedidasGrafico.alto - 20px;
+            text: f.texto;
+            horizontal-alignment: f.alinear == 0 ? left : f.alinear == 1 ? center : right;
+            font-size: 11px;
+            font-family: Tema.letra-num;
+            color: Tema.muted;
+        }
+        Path {
+            x: 0;
+            y: 0;
+            width: root.g.ancho;
+            height: MedidasGrafico.alto;
+            viewbox-width: root.g.ancho / 1px;
+            viewbox-height: MedidasGrafico.alto / 1px;
+            commands: root.g.neto;
+            stroke: Tema.muted;
+            stroke-width: 1.6px;
+        }
+        Path {
+            x: 0;
+            y: 0;
+            width: root.g.ancho;
+            height: MedidasGrafico.alto;
+            viewbox-width: root.g.ancho / 1px;
+            viewbox-height: MedidasGrafico.alto / 1px;
+            commands: root.g.valor;
+            stroke: Tema.accent;
+            stroke-width: 2.2px;
+            stroke-line-join: round;
+        }
+        if root.sobre >= 0: Rectangle {
+            x: root.g.puntos[root.sobre].x;
+            y: MedidasGrafico.arriba;
+            width: 1px;
+            height: root.alto-plot;
+            background: Tema.muted;
+        }
+        if root.sobre >= 0: Rectangle {
+            x: root.g.puntos[root.sobre].x - 4px;
+            y: root.g.puntos[root.sobre].y - 4px;
+            width: 8px;
+            height: 8px;
+            border-radius: 4px;
+            background: Tema.accent;
+        }
+    }
+    ta := TouchArea {
+        x: MedidasGrafico.izq;
+        y: MedidasGrafico.arriba;
+        width: max(0px, root.g.ancho - MedidasGrafico.izq - MedidasGrafico.der);
+        height: root.g.hay ? root.alto-plot : 0px;
+    }
+    // El cartel, arriba a la izquierda como en la web (`.tip`).
+    if root.sobre >= 0: Rectangle {
+        x: 84px;
+        y: 6px;
+        width: tip.preferred-width + 20px;
+        height: 30px;
+        background: Tema.surface;
+        border-color: Tema.line;
+        border-width: 1px;
+        border-radius: 6px;
+        tip := HorizontalLayout {
+            padding-left: 10px;
+            padding-right: 10px;
+            spacing: 6px;
+            Text {
+                text: root.g.puntos[root.sobre].fecha;
+                font-weight: 600;
+                font-size: 12.5px;
+                color: Tema.ink;
+                vertical-alignment: center;
+            }
+            Text {
+                text: root.g.puntos[root.sobre].texto;
+                font-size: 12.5px;
+                color: Tema.ink;
+                vertical-alignment: center;
+            }
+            Text {
+                text: root.g.puntos[root.sobre].dif;
+                font-size: 12.5px;
+                color: root.g.puntos[root.sobre].tono == 1 ? Tema.gain : root.g.puntos[root.sobre].tono == 2 ? Tema.loss : Tema.ink;
+                vertical-alignment: center;
+            }
+        }
+    }
+}
+
+/* ---------- Leyendas ---------- */
+
+// tipo: 0 línea llena (valor), 1 punteada gris (aportado), 2 cuadradito del color `color`,
+// 3 punteada oscura (meta).
+export struct LeyendaUi {
+    texto: string,
+    tipo: int,
+    color: int,
+}
+
+component Punteada inherits HorizontalLayout {
+    in property <color> color;
+    spacing: 3px;
+    for i in 3: Rectangle {
+        width: 4px;
+        height: 2px;
+        background: root.color;
+    }
+}
+
+export component Leyenda inherits HorizontalLayout {
+    in property <[LeyendaUi]> items;
+    spacing: 14px;
+    alignment: end;
+    for l in root.items: HorizontalLayout {
+        spacing: 6px;
+        VerticalLayout {
+            alignment: center;
+            if l.tipo == 0: Rectangle {
+                width: 18px;
+                height: 2px;
+                background: Tema.accent;
+            }
+            if l.tipo == 1: Punteada {
+                color: Tema.muted;
+            }
+            if l.tipo == 2: Rectangle {
+                width: 10px;
+                height: 10px;
+                border-radius: 3px;
+                background: Tema.serie(l.color);
+            }
+            if l.tipo == 3: Punteada {
+                color: Tema.ink;
+            }
+        }
+        Text {
+            text: l.texto;
+            font-size: 12.5px;
+            color: Tema.muted;
+            vertical-alignment: center;
+        }
+    }
+}
+
+// Texto gris debajo de un gráfico o una tabla (`.note`).
+export component Nota inherits HorizontalLayout {
+    in property <string> texto;
+    padding-left: 18px;
+    padding-right: 18px;
+    padding-bottom: 14px;
+    padding-top: 2px;
+    visible: self.texto != "";
+    Text {
+        text: root.texto;
+        font-size: 12.5px;
+        color: Tema.muted;
+        wrap: word-wrap;
+    }
+}
+
+/* ---------- Tabla ---------- */
+
+// Una columna. ancho 0: se estira (con `minimo` como mínimo). izq: texto a la izquierda.
+export struct ColUi {
+    texto: string,
+    ancho: length,
+    minimo: length,
+    izq: bool,
+}
+
+// Una celda. tono: 0 normal, 1 verde, 2 rojo, 3 gris. color: cuadradito del color de un activo
+// (-1 sin). etiqueta: 1 "Compra" (azul), 2 "Venta" (amarilla). barra: la variación del día de -1 a
+// 1 (con es-barra). entrada: un recuadro para escribir el valor (con `texto` como guía).
+export struct CeldaUi {
+    texto: string,
+    sub: string,
+    tono: int,
+    negrita: bool,
+    color: int,
+    etiqueta: int,
+    es-barra: bool,
+    barra: float,
+    entrada: bool,
+}
+
+export struct FilaUi {
+    id: string,
+    celdas: [CeldaUi],
+}
+
+export struct TablaUi {
+    cols: [ColUi],
+    filas: [FilaUi],
+    // La fila de totales (vacía si no hay).
+    pie: [CeldaUi],
+}
+
+component Celda inherits VerticalLayout {
+    in property <CeldaUi> c;
+    in property <ColUi> columna;
+    callback escrito(string);
+    alignment: center;
+    spacing: 1px;
+    horizontal-stretch: columna.ancho == 0 ? 1 : 0;
+    min-width: columna.ancho == 0 ? columna.minimo : columna.ancho;
+    max-width: columna.ancho == 0 ? 100000px : columna.ancho;
+    if c.etiqueta > 0: HorizontalLayout {
+        alignment: columna.izq ? start : end;
+        Etiqueta {
+            texto: c.texto;
+            tono: c.etiqueta == 2 ? 4 : 0;
+        }
+    }
+    if c.es-barra: Rectangle {
+        height: 10px;
+        min-width: 160px;
+        property <length> mitad: min(self.width, 420px) / 2;
+        Rectangle {
+            x: parent.mitad;
+            y: -4px;
+            width: 1px;
+            height: 18px;
+            background: Tema.line;
+        }
+        Rectangle {
+            x: c.barra >= 0 ? parent.mitad : parent.mitad - parent.mitad * (-c.barra);
+            width: parent.mitad * abs(c.barra);
+            height: 10px;
+            border-radius: 2px;
+            background: c.barra >= 0 ? Tema.gain : Tema.loss;
+        }
+    }
+    if c.entrada: Entrada {
+        guia: c.texto;
+        listo(t) => {
+            root.escrito(t);
+        }
+    }
+    if c.etiqueta == 0 && !c.es-barra && !c.entrada: HorizontalLayout {
+        alignment: columna.izq ? start : end;
+        spacing: 8px;
+        if c.color >= 0: VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 10px;
+                height: 10px;
+                border-radius: 3px;
+                background: Tema.serie(c.color);
+            }
+        }
+        Text {
+            text: c.texto;
+            font-family: root.columna.izq ? Tema.letra : Tema.letra-num;
+            font-size: 13.5px;
+            font-weight: c.negrita ? 600 : 400;
+            color: c.tono == 1 ? Tema.gain : c.tono == 2 ? Tema.loss : c.tono == 3 || c.texto == "—" ? Tema.muted : Tema.ink;
+        }
+    }
+    if c.sub != "" && c.etiqueta == 0 && !c.es-barra && !c.entrada: Text {
+        text: c.sub;
+        horizontal-alignment: columna.izq ? left : right;
+        font-size: 11.5px;
+        color: Tema.muted;
+    }
+}
+
+component Renglon inherits HorizontalLayout {
+    in property <[ColUi]> cols;
+    in property <[CeldaUi]> celdas;
+    callback escrito(int, string);
+    padding-left: 18px;
+    padding-right: 18px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    spacing: 14px;
+    for c[i] in root.celdas: Celda {
+        c: c;
+        columna: root.cols[i];
+        escrito(t) => {
+            root.escrito(i, t);
+        }
+    }
+}
+
+// Tabla con títulos, filas y totales. Si no entra, se corre de costado dentro del panel (`.scroll`).
+export component Tabla inherits Rectangle {
+    in property <TablaUi> t;
+    // Resaltar la fila bajo el mouse y atenuar las demás (la tabla de la torta).
+    in property <bool> resalta;
+    in-out property <int> sobre: -1;
+    // Se escribió un valor en la celda `columna` de la fila `id`.
+    callback escrito(string, int, string);
+    // Si la tabla no entra a lo ancho aparece la barra de abajo: se suma su alto
+    // para que no tape la última fila.
+    height: tabla.preferred-height + (tabla.min-width > tsv.visible-width ? 12px : 0px);
+    tsv := ScrollView {
+        tabla := VerticalLayout {
+            width: max(tsv.visible-width, self.min-width);
+            HorizontalLayout {
+                padding-left: 18px;
+                padding-right: 18px;
+                padding-top: 4px;
+                padding-bottom: 10px;
+                spacing: 14px;
+                for c in root.t.cols: Text {
+                    horizontal-stretch: c.ancho == 0 ? 1 : 0;
+                    min-width: c.ancho == 0 ? c.minimo : c.ancho;
+                    max-width: c.ancho == 0 ? 100000px : c.ancho;
+                    text: c.texto.to-uppercase();
+                    horizontal-alignment: c.izq ? left : right;
+                    font-size: 11.5px;
+                    font-weight: 500;
+                    color: Tema.muted;
+                }
+            }
+            for f[i] in root.t.filas: Rectangle {
+                opacity: root.resalta && root.sobre >= 0 && root.sobre != i ? 0.45 : 1;
+                if root.resalta: TouchArea {
+                    changed has-hover => {
+                        if self.has-hover {
+                            root.sobre = i;
+                        } else if root.sobre == i {
+                            root.sobre = -1;
+                        }
+                    }
+                }
+                VerticalLayout {
+                    Rectangle {
+                        height: 1px;
+                        background: Tema.line;
+                    }
+                    Renglon {
+                        cols: root.t.cols;
+                        celdas: f.celdas;
+                        escrito(col, texto) => {
+                            root.escrito(f.id, col, texto);
+                        }
+                    }
+                }
+            }
+            if root.t.pie.length > 0: VerticalLayout {
+                Rectangle {
+                    height: 1px;
+                    background: Tema.line;
+                }
+                Rectangle {
+                    background: Tema.bg;
+                    Renglon {
+                        cols: root.t.cols;
+                        celdas: root.t.pie;
+                    }
+                }
+            }
+        }
+    }
+}

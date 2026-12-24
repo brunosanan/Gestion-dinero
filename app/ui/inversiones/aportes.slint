@@ -1,0 +1,210 @@
+// Inversiones → Aportes: resumen, barras por mes apiladas por activo con la meta, metas y detalle por
+// mes (como web-legacy/js/views/aportes.js). Cargar y borrar metas llega en F4c.
+
+import { ScrollView } from "std-widgets.slint";
+import { Tema } from "../tema.slint";
+import { Panel, EncabezadoPanel, Stats, Stat } from "../componentes.slint";
+import { Leyenda, LeyendaUi, Nota, Tabla, TablaUi } from "comun.slint";
+import { Vacio } from "cedears.slint";
+
+// Un tramo de una barra: desde dónde y cuánto sube (0 a 1 del alto del gráfico), y su color.
+export struct TramoUi {
+    desde: float,
+    alto: float,
+    color: int,
+}
+
+// Un mes del gráfico. meta: de 0 a 1, o -1 sin meta. partes: el detalle del cartel por activo.
+export struct BarraApUi {
+    tramos: [TramoUi],
+    etiqueta: string,
+    meta: float,
+    tip-titulo: string,
+    tip: string,
+    partes: [LeyendaUi],
+}
+
+export struct AportesUi {
+    vacio: bool,
+    stats: [Stat],
+    leyenda: [LeyendaUi],
+    barras: [BarraApUi],
+    // Etiquetas del eje, de abajo (0) hacia arriba.
+    eje: [string],
+    nota: string,
+    hay-metas: bool,
+    metas: TablaUi,
+    detalle: TablaUi,
+}
+
+// Barras apiladas por activo, un mes por barra, con la meta como línea punteada (paintChart()).
+component BarrasAportes inherits Rectangle {
+    in property <[BarraApUi]> barras;
+    in property <[string]> eje;
+    property <length> izq: 80px;
+    property <length> der: 14px;
+    property <length> arriba: 12px;
+    property <length> abajo: 28px;
+    property <length> alto-plot: self.height - self.arriba - self.abajo;
+    property <length> banda: (self.width - self.izq - self.der) / max(1, self.barras.length);
+    property <length> ancho-barra: max(2px, min(40px, self.banda * 0.7));
+    property <int> sobre: -1;
+    height: 260px;
+
+    for e[i] in root.eje: Rectangle {
+        x: root.izq;
+        y: root.arriba + root.alto-plot * (1 - i / 4);
+        width: root.width - root.izq - root.der;
+        height: 1px;
+        background: Tema.line;
+    }
+    for e[i] in root.eje: Text {
+        x: 0;
+        width: root.izq - 8px;
+        y: root.arriba + root.alto-plot * (1 - i / 4) - 8px;
+        text: e;
+        horizontal-alignment: right;
+        font-size: 11px;
+        font-family: Tema.letra-num;
+        color: Tema.muted;
+    }
+    for b[i] in root.barras: Rectangle {
+        x: root.izq + root.banda * i;
+        y: root.arriba;
+        width: root.banda;
+        height: root.alto-plot;
+        for t in b.tramos: Rectangle {
+            x: (parent.width - root.ancho-barra) / 2;
+            width: root.ancho-barra;
+            height: max(0.5px, root.alto-plot * t.alto);
+            y: root.alto-plot * (1 - t.desde - t.alto);
+            background: Tema.serie(t.color);
+            border-color: Tema.surface;
+            border-width: 0.75px;
+        }
+        // La meta del mes: un tramo punteado del ancho del mes.
+        if b.meta >= 0: Rectangle {
+            y: root.alto-plot * (1 - b.meta) - 0.8px;
+            height: 1.6px;
+            for k in floor(root.banda / 9px): Rectangle {
+                x: 9px * k;
+                width: 5px;
+                height: 1.6px;
+                background: Tema.ink;
+            }
+        }
+        TouchArea {
+            changed has-hover => {
+                if self.has-hover {
+                    root.sobre = i;
+                } else if root.sobre == i {
+                    root.sobre = -1;
+                }
+            }
+        }
+    }
+    for b[i] in root.barras: Text {
+        x: root.izq + root.banda * i + root.banda / 2 - 40px;
+        width: 80px;
+        y: root.height - 20px;
+        text: b.etiqueta;
+        horizontal-alignment: center;
+        font-size: 11px;
+        font-family: Tema.letra-num;
+        color: Tema.muted;
+    }
+    if root.sobre >= 0: Rectangle {
+        x: 84px;
+        y: 6px;
+        width: tip.preferred-width;
+        height: tip.preferred-height;
+        background: Tema.surface;
+        border-color: Tema.line;
+        border-width: 1px;
+        border-radius: 6px;
+        tip := VerticalLayout {
+            padding-left: 10px;
+            padding-right: 10px;
+            padding-top: 6px;
+            padding-bottom: 6px;
+            spacing: 2px;
+            HorizontalLayout {
+                spacing: 6px;
+                Text {
+                    text: root.barras[root.sobre].tip-titulo;
+                    font-weight: 600;
+                    font-size: 12.5px;
+                    color: Tema.ink;
+                }
+                Text {
+                    text: root.barras[root.sobre].tip;
+                    font-size: 12.5px;
+                    color: Tema.ink;
+                }
+            }
+            if root.barras[root.sobre].partes.length > 0: Leyenda {
+                alignment: start;
+                items: root.barras[root.sobre].partes;
+            }
+        }
+    }
+}
+
+export component AportesInv inherits Rectangle {
+    in property <AportesUi> d;
+
+    sv := ScrollView {
+        VerticalLayout {
+            width: sv.visible-width;
+            alignment: start;
+            spacing: 20px;
+            padding-bottom: 28px;
+            Stats {
+                stats: root.d.stats;
+            }
+            Panel {
+                EncabezadoPanel {
+                    titulo: "Aportes por mes en dólares";
+                    Leyenda {
+                        items: root.d.leyenda;
+                    }
+                }
+                if root.d.barras.length > 0: HorizontalLayout {
+                    padding-left: 12px;
+                    padding-right: 12px;
+                    BarrasAportes {
+                        barras: root.d.barras;
+                        eje: root.d.eje;
+                    }
+                }
+                Nota {
+                    texto: root.d.nota;
+                }
+            }
+            Panel {
+                EncabezadoPanel {
+                    titulo: "Meta mensual";
+                    nota: "Si la cambiás, la nueva rige desde el mes en que empieza.";
+                }
+                if root.d.hay-metas: Tabla {
+                    t: root.d.metas;
+                }
+                if !root.d.hay-metas: Vacio {
+                    texto: "Todavía no cargaste una meta.";
+                }
+            }
+            Panel {
+                EncabezadoPanel {
+                    titulo: "Detalle por mes";
+                    nota: "Solo compras, cada una al CCL de su día.";
+                }
+                if !root.d.vacio: Tabla {
+                    t: root.d.detalle;
+                }
+                if root.d.vacio: Vacio {
+                    texto: "Cuando cargues compras, acá vas a ver cuánto aportaste cada mes.";
+                }
+            }
+        }
+    }
+}
