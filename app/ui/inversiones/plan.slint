@@ -1,0 +1,171 @@
+// Inversiones → Plan: "¿Qué compro este mes?" (decisiones F4-8 y F4c-7, como
+// web-legacy/js/views/plan.js). Los objetivos y mínimos se editan en la tabla: el plan se recalcula
+// al instante con lo escrito y "Guardar objetivos" los graba.
+
+import { ComboBox, ScrollView } from "std-widgets.slint";
+import { Tema } from "../tema.slint";
+import { Panel, EncabezadoPanel, Boton, Rotulo, CampoTexto } from "../componentes.slint";
+import { Nota, Tabla, TablaUi } from "comun.slint";
+
+export struct PlanUi {
+    // Activo · Objetivo · Mínimo · Hoy, con la suma abajo.
+    objetivos: TablaUi,
+    sin-guardar: bool,
+    // "Sin guardar", "Guardado".
+    mensaje: string,
+    // Activo · Comprar · Pesos · Queda en.
+    resultado: TablaUi,
+    hay-resultado: bool,
+    nota: string,
+    // La parte de Bitcoin: 0 IBIT, 1 BTC directo.
+    via: int,
+}
+
+component Subtitulo inherits HorizontalLayout {
+    in property <string> texto;
+    padding-left: 18px;
+    padding-right: 18px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+    Text {
+        text: root.texto;
+        font-size: 14px;
+        font-weight: 600;
+        color: Tema.ink;
+    }
+}
+
+component Objetivos inherits VerticalLayout {
+    in property <PlanUi> d;
+    callback escrito(string, int, string);
+    callback guardar();
+    Subtitulo {
+        texto: "Tus objetivos";
+    }
+    Tabla {
+        t: root.d.objetivos;
+        escrito(id, col, texto) => {
+            root.escrito(id, col, texto);
+        }
+    }
+    HorizontalLayout {
+        padding: 18px;
+        padding-top: 12px;
+        spacing: 12px;
+        alignment: start;
+        Boton {
+            texto: "Guardar objetivos";
+            primario: true;
+            activo: root.d.sin-guardar;
+            clic => {
+                root.guardar();
+            }
+        }
+        Text {
+            text: root.d.mensaje;
+            font-size: 12.5px;
+            color: Tema.muted;
+            vertical-alignment: center;
+        }
+    }
+}
+
+component Resultado inherits VerticalLayout {
+    in property <PlanUi> d;
+    Subtitulo {
+        texto: "Para comprar";
+    }
+    if root.d.hay-resultado: Tabla {
+        t: root.d.resultado;
+    }
+    Nota {
+        texto: root.d.nota;
+    }
+}
+
+export component PlanInv inherits Rectangle {
+    in property <PlanUi> d;
+    in-out property <string> monto;
+    callback monto-editado();
+    callback via(int);
+    // Se escribió un objetivo (columna 1) o un mínimo (columna 2) del grupo `id`.
+    callback escrito(string, int, string);
+    callback guardar();
+
+    sv := ScrollView {
+        VerticalLayout {
+            width: sv.visible-width;
+            alignment: start;
+            spacing: 20px;
+            padding-bottom: 28px;
+            Panel {
+                EncabezadoPanel {
+                    titulo: "¿Qué compro este mes?";
+                    nota: "Primero compra los mínimos que pusiste; el resto lo reparte para acercarte a tus objetivos. Nunca te dice que vendas.";
+                }
+                HorizontalLayout {
+                    padding-left: 18px;
+                    padding-right: 18px;
+                    padding-bottom: 14px;
+                    spacing: 16px;
+                    alignment: start;
+                    Rotulo {
+                        nombre: "Monto a invertir (pesos)";
+                        width: 200px;
+                        CampoTexto {
+                            texto <=> root.monto;
+                            guia: "1.000.000";
+                            editado => {
+                                root.monto-editado();
+                            }
+                        }
+                    }
+                    Rotulo {
+                        nombre: "La parte de Bitcoin la compro como";
+                        width: 240px;
+                        ComboBox {
+                            model: ["IBIT (CEDEAR)", "BTC directo"];
+                            current-index: root.d.via;
+                            selected => {
+                                root.via(self.current-index);
+                            }
+                        }
+                    }
+                }
+                // Lado a lado como la web; si no entra, uno abajo del otro.
+                if sv.visible-width >= 1040px: HorizontalLayout {
+                    padding-bottom: 8px;
+                    Objetivos {
+                        width: 44%;
+                        d: root.d;
+                        escrito(id, col, texto) => {
+                            root.escrito(id, col, texto);
+                        }
+                        guardar => {
+                            root.guardar();
+                        }
+                    }
+                    Resultado {
+                        width: 56%;
+                        d: root.d;
+                    }
+                }
+                if sv.visible-width < 1040px: VerticalLayout {
+                    padding-bottom: 8px;
+                    Objetivos {
+                        d: root.d;
+                        escrito(id, col, texto) => {
+                            root.escrito(id, col, texto);
+                        }
+                        guardar => {
+                            root.guardar();
+                        }
+                    }
+                    Resultado {
+                        d: root.d;
+                    }
+                }
+            }
+        }
+    }
+}

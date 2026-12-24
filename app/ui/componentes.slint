@@ -81,6 +81,8 @@ export component Entrada inherits Rectangle {
     in property <string> guia;
     in property <bool> grande;
     callback listo(string);
+    // Cada tecla (`listo` es al apretar Enter o salir del campo).
+    callback cambio(string);
     property <bool> escribiendo;
     // Escribir corta el vínculo entre `le.text` y `valor`: cuando Rust trae otro valor, se pone a mano.
     changed valor => {
@@ -95,8 +97,9 @@ export component Entrada inherits Rectangle {
         font-size: root.grande ? 20px : 13px;
         horizontal-alignment: root.grande ? left : right;
         text: root.valor;
-        edited => {
+        edited(t) => {
             root.escribiendo = true;
+            root.cambio(t);
         }
         accepted(t) => {
             root.escribiendo = false;
@@ -113,6 +116,57 @@ export component Entrada inherits Rectangle {
         vacio: le.text == "";
         text: root.guia;
         font-size: root.grande ? 20px : 13px;
+    }
+}
+
+// Un campo con su nombre arriba (formularios de Inversiones).
+export component Rotulo inherits VerticalLayout {
+    in property <string> nombre;
+    spacing: 4px;
+    Text {
+        text: root.nombre;
+        font-size: 12.5px;
+        color: Tema.muted;
+        wrap: word-wrap;
+    }
+    @children
+}
+
+// Un campo de texto con su guía tenue adentro mientras está vacío.
+export component CampoTexto inherits Rectangle {
+    in-out property <string> texto;
+    in property <string> guia;
+    callback editado();
+    callback aceptado();
+    callback enfocado();
+    callback desenfocado();
+    public function enfocar() {
+        le.focus();
+    }
+    min-height: 32px;
+    min-width: 80px;
+    le := LineEdit {
+        width: parent.width;
+        height: parent.height;
+        text <=> root.texto;
+        edited => {
+            root.editado();
+        }
+        accepted => {
+            root.aceptado();
+        }
+        changed has-focus => {
+            if self.has-focus {
+                root.enfocado();
+            } else {
+                root.desenfocado();
+            }
+        }
+    }
+    Guia {
+        text: root.guia;
+        height: parent.height;
+        vacio: root.texto == "";
     }
 }
 

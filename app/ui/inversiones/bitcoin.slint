@@ -1,11 +1,12 @@
 // Inversiones → Bitcoin: BTC directo + IBIT, medido en dólar cripto o en CCL (como
-// web-legacy/js/views/bitcoin.js). Cargar, editar y borrar llega en F4c.
+// web-legacy/js/views/bitcoin.js). Arriba, "+ Nueva operación"; cada operación tiene su lápiz y su
+// tacho (F4c).
 
 import { ScrollView, ComboBox } from "std-widgets.slint";
 import { Tema } from "../tema.slint";
 import { Panel, EncabezadoPanel, Stats, Stat } from "../componentes.slint";
 import { GraficoLinea, GraficoUi, Leyenda, Nota, Tabla, TablaUi } from "comun.slint";
-import { Vacio } from "cedears.slint";
+import { Vacio, BarraOperaciones } from "cedears.slint";
 
 export struct BitcoinUi {
     // 0 dólar cripto, 1 CCL.
@@ -26,6 +27,9 @@ export component BitcoinInv inherits Rectangle {
     callback stat-escrito(int, string);
     // Se eligió en qué dólar medir (0 cripto, 1 CCL).
     callback medir(int);
+    callback nueva();
+    callback editar(string);
+    callback borrar(string);
 
     sv := ScrollView {
         VerticalLayout {
@@ -33,6 +37,11 @@ export component BitcoinInv inherits Rectangle {
             alignment: start;
             spacing: 20px;
             padding-bottom: 28px;
+            BarraOperaciones {
+                nueva => {
+                    root.nueva();
+                }
+            }
             // `.refbar`
             Panel {
                 HorizontalLayout {
@@ -113,6 +122,12 @@ export component BitcoinInv inherits Rectangle {
                 }
                 if root.d.operaciones.filas.length > 0: Tabla {
                     t: root.d.operaciones;
+                    editar(id) => {
+                        root.editar(id);
+                    }
+                    borrar(id) => {
+                        root.borrar(id);
+                    }
                 }
                 if root.d.operaciones.filas.length == 0: Vacio {
                     texto: "Acá van a aparecer tus compras y ventas de BTC.";

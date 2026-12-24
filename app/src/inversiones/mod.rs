@@ -1,5 +1,6 @@
 //! Inversiones: la cartera y los precios en memoria, la actualización de precios en segundo plano
-//! (decisión P5) y las pestañas Total, CEDEARs, Bitcoin y Aportes (F4b, solo para ver).
+//! (decisión P5), las pestañas Total, CEDEARs, Bitcoin, Aportes y Plan (F4b) y lo que se carga,
+//! edita y borra, con su propio Ctrl+Z (F4c).
 //!
 //! Los precios se piden al abrir (solo los vencidos) y con F5 o "Actualizar precios" (todos), en un
 //! hilo aparte con `ureq`: la ventana sigue respondiendo. Cuando llegan, el hilo deja el resultado
@@ -8,8 +9,11 @@
 mod aportes;
 mod bitcoin;
 mod cedears;
+pub mod editar;
 pub mod formato;
 mod grafico;
+pub mod operacion;
+mod plan;
 mod total;
 
 use std::cell::RefCell;
@@ -21,6 +25,7 @@ use gestion_core::db::Base;
 use gestion_core::dinero::leer_numero;
 use gestion_core::fechas::de_ms;
 use gestion_core::inversiones::cache_db::CacheDb;
+use gestion_core::inversiones::cambios::HistorialInv;
 use gestion_core::inversiones::historia::Punto;
 use gestion_core::inversiones::precios::ClaveManual;
 use gestion_core::inversiones::red::{self, Dato, Red};
@@ -63,6 +68,14 @@ pub struct Inversiones {
     fallaron: Vec<String>,
     buzon: Arc<Mutex<Option<Llegada>>>,
     lineas: [Linea; 3],
+    /// Ctrl+Z / Ctrl+Y de Inversiones (separado del de Gastos, decisión F4c-2).
+    pub historial: HistorialInv,
+    /// La ventana de cargar o editar operaciones, si está abierta.
+    pub form: Option<operacion::Estado>,
+    /// Lo que trae el hilo que completa la ventana de operaciones.
+    buzon_form: Arc<Mutex<Option<Llegada>>>,
+    splits: editar::EstadoSplits,
+    plan: plan::EstadoPlan,
 }
 
 impl Inversiones {
@@ -86,6 +99,11 @@ impl Inversiones {
             fallaron: Vec::new(),
             buzon: Arc::default(),
             lineas: Default::default(),
+            historial: HistorialInv::default(),
+            form: None,
+            buzon_form: Arc::default(),
+            splits: Default::default(),
+            plan: Default::default(),
         }
     }
 
@@ -133,16 +151,28 @@ fn llegaron(ventana: &VentanaPrincipal, app: &mut App) {
         return;
     };
     inv.actualizando = false;
-    for d in &datos {
+    guardar_datos(inv, &datos);
+    inv.fallaron = fallaron;
+    pintar(ventana, app);
+}
+
+/// Después de importar: lo que se podía deshacer apunta a datos que ya no están, y los objetivos
+/// sin guardar del Plan eran de la cartera anterior.
+pub fn olvidar_cambios(inv: &mut Inversiones) {
+    inv.historial.vaciar();
+    inv.plan.borrador = None;
+}
+
+/// Pone en memoria y en `cache.db` lo que llegó de internet.
+fn guardar_datos(inv: &mut Inversiones, datos: &[Dato]) {
+    for d in datos {
         red::guardar(&mut inv.mercado, d.clone());
     }
     if let Some(cache) = inv.cache.as_mut() {
         // Si no se puede guardar, igual se usan: solo no quedan para la próxima vez.
-        let _ = cache.guardar(&datos);
+        let _ = cache.guardar(datos);
         let _ = cache.guardar_manual(&inv.mercado);
     }
-    inv.fallaron = fallaron;
-    pintar(ventana, app);
 }
 
 /// La línea de estado (F4-3): de cuándo son los precios y qué no se pudo traer.
@@ -230,6 +260,8 @@ pub fn pintar(ventana: &VentanaPrincipal, app: &mut App) {
     ventana.set_inv_bitcoin(d);
 
     ventana.set_inv_aportes(aportes::pintar(&inv.cartera, &inv.mercado, hoy, m));
+    plan::pintar(ventana, app, true);
+    editar::pintar_splits(ventana, app);
 }
 
 fn armar_linea(l: &Linea, m: Montos) -> crate::GraficoUi {
@@ -339,10 +371,24 @@ pub fn conectar(ventana: &VentanaPrincipal, app: Rc<RefCell<App>>) {
     });
 
     let v = ventana.as_weak();
-    let a = app;
+    let a = app.clone();
     ventana.on_medir_btc(move |i| {
         medir_btc(&v.unwrap(), &mut a.borrow_mut(), i);
     });
+
+    let v = ventana.as_weak();
+    let a = app.clone();
+    ventana.on_inv_nueva(move || operacion::abrir_nueva(&v.unwrap(), &mut a.borrow_mut()));
+
+    let v = ventana.as_weak();
+    let a = app.clone();
+    ventana.on_inv_editar(move |id| {
+        operacion::abrir_editar(&v.unwrap(), &mut a.borrow_mut(), &id);
+    });
+
+    operacion::conectar(ventana, app.clone());
+    editar::conectar(ventana, app.clone());
+    plan::conectar(ventana, app);
 }
 
 /// Una vez por minuto: la edad de los precios ("de hace 3 min") avanza sola.

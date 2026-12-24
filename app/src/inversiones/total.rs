@@ -309,6 +309,9 @@ fn pintar_torta(c: &Cartera, t: &Total, f: Montos) -> TortaUi {
                 celda(f.ars0(t.ars)).negrita(),
                 celda("100%").negrita(),
             ]),
+            acciones: 0,
+            apretada: false,
+            en_vivo: false,
         },
         nota: nota.into(),
     }
@@ -404,6 +407,9 @@ fn pintar_dia(m: &Mercado, t: &Total) -> TotalUi {
             ]),
             filas: modelo(filas_ui),
             pie: modelo(vec![]),
+            acciones: 0,
+            apretada: false,
+            en_vivo: false,
         },
         nota_dia: nota.into(),
         ..Default::default()

@@ -1,0 +1,160 @@
+// La fecha de los formularios (Gastos e Inversiones): un campo dd/mm/aaaa donde + y − cambian un día
+// y H vuelve a hoy, y un calendario que se abre con el botón (decisión F3b-4).
+
+import { LineEdit } from "std-widgets.slint";
+import { Tema } from "tema.slint";
+import { BotonIcono, Iconos } from "componentes.slint";
+
+// Un día del calendario.
+export struct DiaCal {
+    n: int,
+    // AAAA-MM-DD
+    iso: string,
+    // Del mes anterior o del siguiente (se ve más claro).
+    fuera: bool,
+    hoy: bool,
+    elegido: bool,
+}
+
+export component Calendario inherits Rectangle {
+    in property <string> titulo;
+    in property <[DiaCal]> dias;
+    // -1 mes anterior, +1 siguiente.
+    callback mover(int);
+    // AAAA-MM-DD
+    callback elegir(string);
+    property <length> celda: 36px;
+    width: self.celda * 7 + 16px;
+    height: lay.preferred-height;
+    background: Tema.surface;
+    border-color: Tema.line;
+    border-width: 1px;
+    border-radius: 8px;
+    drop-shadow-blur: 12px;
+    drop-shadow-color: #00000055;
+    // Que los clics no pasen a lo de atrás.
+    TouchArea { }
+    lay := VerticalLayout {
+        padding: 8px;
+        spacing: 2px;
+        HorizontalLayout {
+            BotonIcono {
+                icono: Iconos.izquierda;
+                clic => {
+                    root.mover(-1);
+                }
+            }
+            Text {
+                text: root.titulo;
+                horizontal-stretch: 1;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                font-weight: 600;
+                color: Tema.ink;
+            }
+            BotonIcono {
+                icono: Iconos.derecha;
+                clic => {
+                    root.mover(1);
+                }
+            }
+        }
+        HorizontalLayout {
+            for d in ["lu", "ma", "mi", "ju", "vi", "sá", "do"]: Text {
+                text: d;
+                width: root.celda;
+                height: 24px;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                font-size: 11.5px;
+                color: Tema.muted;
+            }
+        }
+        for semana in [0, 1, 2, 3, 4, 5]: HorizontalLayout {
+            for columna in [0, 1, 2, 3, 4, 5, 6]: Rectangle {
+                property <DiaCal> d: root.dias[semana * 7 + columna];
+                width: root.celda;
+                height: 30px;
+                border-radius: 6px;
+                border-width: self.d.hoy ? 1px : 0px;
+                border-color: Tema.accent;
+                background: self.d.elegido ? Tema.accent : ta.has-hover ? Tema.accent-soft : transparent;
+                Text {
+                    text: parent.d.n;
+                    font-family: Tema.letra-num;
+                    font-size: 13px;
+                    color: parent.d.elegido ? Tema.on-accent : parent.d.fuera ? Tema.muted : Tema.ink;
+                }
+                ta := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => {
+                        root.elegir(parent.d.iso);
+                    }
+                }
+            }
+        }
+    }
+}
+
+// El campo de la fecha con el botón del calendario.
+export component EntradaFecha inherits HorizontalLayout {
+    in-out property <string> texto;
+    // +1 / -1 día, 0 = hoy.
+    callback mover(int);
+    callback calendario();
+    callback editado();
+    callback aceptado();
+    callback enfocado();
+    public function enfocar() {
+        le.focus();
+    }
+    spacing: 4px;
+    FocusScope {
+        width: 130px;
+        min-height: 32px;
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+        capture-key-pressed(e) => {
+            if e.text == "+" {
+                root.mover(1);
+                return accept;
+            }
+            if e.text == "-" {
+                root.mover(-1);
+                return accept;
+            }
+            if e.text == "h" || e.text == "H" {
+                root.mover(0);
+                return accept;
+            }
+            reject
+        }
+        le := LineEdit {
+            width: parent.width;
+            height: parent.height;
+            placeholder-text: "dd/mm/aaaa";
+            text <=> root.texto;
+            edited => {
+                root.editado();
+            }
+            accepted => {
+                root.aceptado();
+            }
+            changed has-focus => {
+                if self.has-focus {
+                    root.enfocado();
+                }
+            }
+        }
+    }
+    VerticalLayout {
+        alignment: center;
+        BotonIcono {
+            icono: Iconos.calendario;
+            ayuda: "Calendario";
+            clic => {
+                root.calendario();
+            }
+        }
+    }
+}

@@ -97,7 +97,8 @@ pub fn pintar(c: &Cartera, m: &Mercado, hoy: NaiveDate, f: Montos) -> AportesUi 
         ),
     };
     stats.push(stat(
-        "Promedio mensual desde la meta",
+        // La web dice "Promedio mensual desde la meta"; acá no entra, y el "desde" ya está abajo.
+        "Promedio por mes",
         prom.map_or("—".into(), |p| f.usd0(p)),
         sub_prom,
         tono_prom,
@@ -192,6 +193,9 @@ pub fn pintar(c: &Cartera, m: &Mercado, hoy: NaiveDate, f: Montos) -> AportesUi 
                     .collect(),
             ),
             pie: modelo(vec![]),
+            acciones: 2,
+            apretada: false,
+            en_vivo: false,
         },
         detalle: detalle(&a, &cur, f),
     }
@@ -325,5 +329,8 @@ fn detalle(a: &Aportes, cur: &str, f: Montos) -> TablaUi {
         cols: modelo(cols),
         filas: modelo(filas),
         pie: modelo(vec![]),
+        acciones: 0,
+        apretada: false,
+        en_vivo: false,
     }
 }

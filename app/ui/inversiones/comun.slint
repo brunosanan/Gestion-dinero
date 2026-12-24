@@ -4,7 +4,7 @@
 
 import { ScrollView } from "std-widgets.slint";
 import { Tema } from "../tema.slint";
-import { Etiqueta, Entrada } from "../componentes.slint";
+import { Etiqueta, Entrada, Boton, BotonIcono, Iconos } from "../componentes.slint";
 
 /* ---------- Gráfico de evolución ---------- */
 
@@ -289,11 +289,18 @@ export struct TablaUi {
     filas: [FilaUi],
     // La fila de totales (vacía si no hay).
     pie: [CeldaUi],
+    // Botones al final de cada fila: 0 ninguno, 1 editar y borrar, 2 solo borrar.
+    acciones: int,
+    // Menos espacio entre columnas, para las tablas que si no, no entran.
+    apretada: bool,
+    // Los recuadros avisan con cada tecla, no solo con Enter o al salir (los objetivos del Plan).
+    en-vivo: bool,
 }
 
 component Celda inherits VerticalLayout {
     in property <CeldaUi> c;
     in property <ColUi> columna;
+    in property <bool> en-vivo;
     callback escrito(string);
     alignment: center;
     spacing: 1px;
@@ -326,10 +333,17 @@ component Celda inherits VerticalLayout {
             background: c.barra >= 0 ? Tema.gain : Tema.loss;
         }
     }
+    // En un recuadro para escribir, `texto` es la guía y `sub` el valor.
     if c.entrada: Entrada {
+        valor: c.sub;
         guia: c.texto;
         listo(t) => {
             root.escrito(t);
+        }
+        cambio(t) => {
+            if root.en-vivo {
+                root.escrito(t);
+            }
         }
     }
     if c.etiqueta == 0 && !c.es-barra && !c.entrada: HorizontalLayout {
@@ -354,26 +368,66 @@ component Celda inherits VerticalLayout {
     }
     if c.sub != "" && c.etiqueta == 0 && !c.es-barra && !c.entrada: Text {
         text: c.sub;
+        // Si no entra, con "…": cortado a secas parecería otro número.
+        overflow: elide;
         horizontal-alignment: columna.izq ? left : right;
         font-size: 11.5px;
         color: Tema.muted;
     }
 }
 
+// El ancho de la columna de los botones de editar y borrar.
+global Acciones {
+    out property <length> ancho: 60px;
+}
+
 component Renglon inherits HorizontalLayout {
     in property <[ColUi]> cols;
     in property <[CeldaUi]> celdas;
+    // Como `TablaUi.acciones`; -1 deja el lugar vacío (la fila de totales).
+    in property <int> acciones;
+    in property <length> separacion: 14px;
+    in property <bool> en-vivo;
     callback escrito(int, string);
+    callback editar();
+    callback borrar();
     padding-left: 18px;
     padding-right: 18px;
     padding-top: 8px;
     padding-bottom: 8px;
-    spacing: 14px;
+    spacing: root.separacion;
     for c[i] in root.celdas: Celda {
         c: c;
         columna: root.cols[i];
+        en-vivo: root.en-vivo;
         escrito(t) => {
             root.escrito(i, t);
+        }
+    }
+    if root.acciones != 0: HorizontalLayout {
+        width: Acciones.ancho;
+        alignment: end;
+        spacing: 4px;
+        if root.acciones == 1: VerticalLayout {
+            alignment: center;
+            BotonIcono {
+                icono: Iconos.lapiz;
+                ayuda: "Editar";
+                clic => {
+                    root.editar();
+                }
+            }
+        }
+        if root.acciones > 0: VerticalLayout {
+            alignment: center;
+            BotonIcono {
+                icono: Iconos.tacho;
+                ayuda: "Borrar";
+                peligro: true;
+                clic => {
+                    root.borrar();
+                }
+            }
         }
     }
 }
@@ -384,8 +438,13 @@ export component Tabla inherits Rectangle {
     // Resaltar la fila bajo el mouse y atenuar las demás (la tabla de la torta).
     in property <bool> resalta;
     in-out property <int> sobre: -1;
+    // La fila que pregunta "¿Borrar?" (su id), o vacío.
+    in-out property <string> confirmar;
     // Se escribió un valor en la celda `columna` de la fila `id`.
     callback escrito(string, int, string);
+    // Lápiz de una fila, y "Sí, borrar" después de confirmar.
+    callback editar(string);
+    callback borrar(string);
     // Si la tabla no entra a lo ancho aparece la barra de abajo: se suma su alto
     // para que no tape la última fila.
     height: tabla.preferred-height + (tabla.min-width > tsv.visible-width ? 12px : 0px);
@@ -397,7 +456,7 @@ export component Tabla inherits Rectangle {
                 padding-right: 18px;
                 padding-top: 4px;
                 padding-bottom: 10px;
-                spacing: 14px;
+                spacing: root.t.apretada ? 8px : 14px;
                 for c in root.t.cols: Text {
                     horizontal-stretch: c.ancho == 0 ? 1 : 0;
                     min-width: c.ancho == 0 ? c.minimo : c.ancho;
@@ -407,6 +466,9 @@ export component Tabla inherits Rectangle {
                     font-size: 11.5px;
                     font-weight: 500;
                     color: Tema.muted;
+                }
+                if root.t.acciones > 0: Rectangle {
+                    width: Acciones.ancho;
                 }
             }
             for f[i] in root.t.filas: Rectangle {
@@ -428,8 +490,56 @@ export component Tabla inherits Rectangle {
                     Renglon {
                         cols: root.t.cols;
                         celdas: f.celdas;
+                        acciones: root.t.acciones;
+                        separacion: root.t.apretada ? 8px : 14px;
+                        en-vivo: root.t.en-vivo;
                         escrito(col, texto) => {
                             root.escrito(f.id, col, texto);
+                        }
+                        editar => {
+                            root.confirmar = "";
+                            root.editar(f.id);
+                        }
+                        borrar => {
+                            root.confirmar = f.id;
+                        }
+                    }
+                }
+                // "¿Borrar? Sí / No" sobre las últimas columnas, como en Gastos.
+                if root.confirmar == f.id: Rectangle {
+                    x: parent.width - 18px - self.width;
+                    width: 260px;
+                    height: parent.height - 2px;
+                    y: 1px;
+                    background: Tema.surface;
+                    HorizontalLayout {
+                        alignment: end;
+                        spacing: 8px;
+                        Text {
+                            text: "¿Borrar?";
+                            vertical-alignment: center;
+                            font-weight: 600;
+                            color: Tema.loss;
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            Boton {
+                                texto: "Sí, borrar";
+                                primario: true;
+                                clic => {
+                                    root.confirmar = "";
+                                    root.borrar(f.id);
+                                }
+                            }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            Boton {
+                                texto: "No";
+                                clic => {
+                                    root.confirmar = "";
+                                }
+                            }
                         }
                     }
                 }
@@ -444,6 +554,8 @@ export component Tabla inherits Rectangle {
                     Renglon {
                         cols: root.t.cols;
                         celdas: root.t.pie;
+                        acciones: root.t.acciones > 0 ? -1 : 0;
+                        separacion: root.t.apretada ? 8px : 14px;
                     }
                 }
             }

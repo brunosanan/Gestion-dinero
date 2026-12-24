@@ -6,6 +6,7 @@ use gestion_core::inversiones::bitcoin::entrada_ibit;
 use gestion_core::inversiones::calculo::por_fecha;
 use gestion_core::inversiones::cedears::{Tir, flujos, resumen, tir_de};
 use gestion_core::inversiones::historia::Punto;
+use gestion_core::inversiones::splits::sugerencias;
 use gestion_core::inversiones::{Cartera, Cotizacion, Fuente, Historia, IBIT, Mercado};
 
 use super::formato::{
@@ -290,6 +291,9 @@ pub fn pintar(
             ]),
             filas: modelo(pos),
             pie: modelo(pie),
+            acciones: 0,
+            apretada: false,
+            en_vivo: false,
         },
         operaciones: TablaUi {
             cols: modelo(vec![
@@ -304,6 +308,9 @@ pub fn pintar(
             ]),
             filas: modelo(ops),
             pie: modelo(vec![]),
+            acciones: 1,
+            apretada: false,
+            en_vivo: false,
         },
         ops_cuenta: if n == 0 {
             String::new()
@@ -311,6 +318,7 @@ pub fn pintar(
             format!("{n} {}", if n == 1 { "operación" } else { "operaciones" })
         }
         .into(),
+        splits_pendientes: sugerencias(c, m).len() as i32,
     };
     (pts, nota, d)
 }

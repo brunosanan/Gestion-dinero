@@ -1,6 +1,6 @@
 # Plan: Gestión de dinero como app de escritorio
 
-> **Revisión 15 (24/12/2026).** Todo decidido. F0, F1, F2 y F3 terminadas. F4 en tres entregas: F4a terminada (precios, caché y cálculos), F4b terminada (pantallas para ver), sigue F4c.
+> **Revisión 16 (24/12/2026).** Todo decidido. F0, F1, F2 y F3 terminadas. F4 en tres entregas: F4a terminada (precios, caché y cálculos), F4b terminada (pantallas para ver) y F4c terminada (cargar, editar y borrar; decisiones F4c-1 a F4c-7). Sigue F5.
 
 ## 0. Punto de partida
 
@@ -65,6 +65,17 @@
 | F4-6 | Gráficos | **Como la web**: línea vertical y cartel con fecha y valores al pasar el mouse. Como mucho un punto por píxel. Elegir el período (6M, 1A, Todo) queda para el backlog |
 | F4-7 | Splits | **Como la web**: botón "Splits" en CEDEARs que abre una ventana para cargarlos, y aviso para confirmar o descartar los saltos de precio que parecen un split |
 | F4-8 | Pestañas | **Total · CEDEARs · Bitcoin · Aportes · Plan**. "¿Qué compro este mes?" pasa a su propia pestaña, Plan (en la web estaba dentro de Aportes). Inversiones abre en Total |
+| F4b-1 | Qué entra en F4b | **Solo ver**: Total, CEDEARs, Bitcoin y Aportes. La pestaña Plan y todo lo que edita (operaciones, Splits, metas) van en F4c |
+| F4b-2 | Valores de hoy a mano | **Fuera de Ctrl+Z**: se borran dejando el recuadro vacío y vencen solos (P13) |
+| F4b-3 | "Medir en" | **Se guarda en la configuración**, como `cryptoRef` en el `cartera.json` de la web |
+| F4b-4 | Cuándo se piden precios | **Al abrir (solo lo vencido), con F5 o el botón (todo) y después de importar un `cartera.json`**. Sin pedidos automáticos cada tantos minutos |
+| F4c-1 | Entregas de F4c | **Una sola**: operaciones, splits, metas y la pestaña Plan juntas |
+| F4c-2 | Ctrl+Z | **Un historial por sección**: en Inversiones deshace solo cambios de Inversiones (operaciones, splits, metas, objetivos y mínimos), sin límite mientras la app está abierta |
+| F4c-3 | Precio y CCL según la fecha | **Como la web**: primero lo guardado; si falta, se pide en un hilo ("Buscando precio y CCL…") y se muestra la fuente. Siempre se puede corregir a mano (por ejemplo, contra la app del broker): lo escrito no se pisa y la línea muestra lo que decía la API. Cambiar ticker o fecha lo vuelve a buscar |
+| F4c-4 | Ventana de carga | **Una sola, "Nueva operación"**, con selector CEDEAR / Bitcoin (abre en Bitcoin desde esa pestaña). "Para cargar" junta operaciones de los dos tipos |
+| F4c-5 | Ticker | **Sugiere los que ya tenés**; si no figura en los precios en vivo de data912 avisa, pero deja cargarlo |
+| F4c-6 | Meta mensual | **Como la web**: mes y dólares en la tarjeta "Meta mensual" de Aportes; tacho con confirmación en la fila |
+| F4c-7 | Objetivos y mínimos | **Como la web**: se editan en la tabla de Plan con "Sin guardar" y la suma en rojo si no da 100; el plan se recalcula al instante y "Guardar" los graba (un solo paso de Ctrl+Z). El monto en pesos no se guarda y se propone con la meta del mes |
 
 ## 2. Arquitectura
 
@@ -529,7 +540,7 @@ flowchart LR
 | F1 ✅ | Se crea `gestion.db` y se importan tus JSON (cada módulo por separado, con backup previo y popup de resultado); conteos y balances coinciden con un cálculo independiente y con la web |
 | F2 ✅ | Balances, listas y pendientes, meses de sueldo a sueldo, detalle, gráfico, Mejoras y "Este mes" dan igual que en JS (con los cambios acordados) sobre la muestra y sobre tus datos |
 | F3 | **Ya podés usar Gastos en la app nueva:** cargar, editar, borrar, deshacer, buscar, pendientes, resumen, detalle, Mejoras. F3a ✅ (ventana, Resumen, listas con filtros y búsqueda, pendientes) · F3b ✅ (cargar, editar, borrar, deshacer) · F3c ✅ (detalle del mes, Mejoras, "Este mes"; con la ventana angosta las tablas se corren de costado y el detalle va en una columna, como la web) |
-| F4 | Inversiones completo: precios con F5, valores a mano que vencen solos, CEDEARs, BTC, splits, total, aportes, plan. F4a ✅ (precios, `cache.db` y todos los cálculos y gráficos, iguales a la web sobre la muestra y sobre tus datos; sin pantallas) · F4b ✅ (pestañas Total, CEDEARs, Bitcoin y Aportes con sus gráficos y tablas, línea de estado de los precios, valores de hoy escritos a mano) · F4c (cargar, editar y borrar operaciones, splits, metas, objetivos, mínimos y la pestaña Plan) |
+| F4 | Inversiones completo: precios con F5, valores a mano que vencen solos, CEDEARs, BTC, splits, total, aportes, plan. F4a ✅ (precios, `cache.db` y todos los cálculos y gráficos, iguales a la web sobre la muestra y sobre tus datos; sin pantallas) · F4b ✅ (pestañas Total, CEDEARs, Bitcoin y Aportes con sus gráficos y tablas, línea de estado de los precios, valores de hoy escritos a mano) · F4c ✅, en una entrega (cargar, editar y borrar operaciones con Ctrl+Z, splits, metas, objetivos, mínimos y la pestaña Plan) |
 | F5 | Backups solo los días con cambios y con retención; export JSON/CSV; restaurar |
 | F6 | `Setup.exe` que instala, avisa y aplica actualizaciones (probadas desde una carpeta local) y pregunta por los datos al desinstalar |
 | F7 | Todos los atajos, Acerca de (con la mención de Slint), se deja de usar la web |

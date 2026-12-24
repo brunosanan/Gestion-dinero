@@ -9,18 +9,10 @@
 import { ComboBox, LineEdit, ListView } from "std-widgets.slint";
 import { Tema } from "../tema.slint";
 import { Boton, BotonIcono, Iconos, Etiqueta, Guia } from "../componentes.slint";
+import { Calendario, DiaCal, EntradaFecha } from "../calendario.slint";
 import { MovUi } from "lista.slint";
 
-// Un día del calendario.
-export struct DiaCal {
-    n: int,
-    // AAAA-MM-DD
-    iso: string,
-    // Del mes anterior o del siguiente (se ve más claro).
-    fuera: bool,
-    hoy: bool,
-    elegido: bool,
-}
+export { DiaCal }
 
 export global Form {
     in-out property <bool> abierto;
@@ -75,80 +67,6 @@ component Campo inherits VerticalLayout {
         color: Tema.muted;
     }
     @children
-}
-
-component Calendario inherits Rectangle {
-    property <length> celda: 36px;
-    width: self.celda * 7 + 16px;
-    height: lay.preferred-height;
-    background: Tema.surface;
-    border-color: Tema.line;
-    border-width: 1px;
-    border-radius: 8px;
-    drop-shadow-blur: 12px;
-    drop-shadow-color: #00000055;
-    // Que los clics no pasen a lo de atrás.
-    TouchArea { }
-    lay := VerticalLayout {
-        padding: 8px;
-        spacing: 2px;
-        HorizontalLayout {
-            BotonIcono {
-                icono: Iconos.izquierda;
-                clic => {
-                    Form.cal-mover(-1);
-                }
-            }
-            Text {
-                text: Form.cal-titulo;
-                horizontal-stretch: 1;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-                font-weight: 600;
-                color: Tema.ink;
-            }
-            BotonIcono {
-                icono: Iconos.derecha;
-                clic => {
-                    Form.cal-mover(1);
-                }
-            }
-        }
-        HorizontalLayout {
-            for d in ["lu", "ma", "mi", "ju", "vi", "sá", "do"]: Text {
-                text: d;
-                width: root.celda;
-                height: 24px;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-                font-size: 11.5px;
-                color: Tema.muted;
-            }
-        }
-        for semana in [0, 1, 2, 3, 4, 5]: HorizontalLayout {
-            for columna in [0, 1, 2, 3, 4, 5, 6]: Rectangle {
-                property <DiaCal> d: Form.cal-dias[semana * 7 + columna];
-                width: root.celda;
-                height: 30px;
-                border-radius: 6px;
-                border-width: self.d.hoy ? 1px : 0px;
-                border-color: Tema.accent;
-                background: self.d.elegido ? Tema.accent : ta.has-hover ? Tema.accent-soft : transparent;
-                Text {
-                    text: parent.d.n;
-                    font-family: Tema.letra-num;
-                    font-size: 13px;
-                    color: parent.d.elegido ? Tema.on-accent : parent.d.fuera ? Tema.muted : Tema.ink;
-                }
-                ta := TouchArea {
-                    mouse-cursor: pointer;
-                    clicked => {
-                        Form.cal-elegir(parent.d.iso);
-                    }
-                }
-            }
-        }
-    }
 }
 
 // Una fila de "Para cargar".
@@ -227,7 +145,7 @@ export component VentanaFormulario inherits Rectangle {
 
     function enfocar() {
         if Form.campo == 1 {
-            fecha.focus();
+            fecha.enfocar();
         } else if Form.campo == 4 {
             monto.focus();
         } else {
@@ -324,53 +242,19 @@ export component VentanaFormulario inherits Rectangle {
                     }
                     campo-fecha := Campo {
                         nombre: "Fecha (+ / − / H)";
-                        HorizontalLayout {
-                            spacing: 4px;
-                            // + y − cambian un día; H vuelve a hoy.
-                            FocusScope {
-                                width: 130px;
-                                min-height: 32px;
-                                focus-on-click: false;
-                                focus-on-tab-navigation: false;
-                                capture-key-pressed(e) => {
-                                    if e.text == "+" {
-                                        Form.mover-fecha(1);
-                                        return accept;
-                                    }
-                                    if e.text == "-" {
-                                        Form.mover-fecha(-1);
-                                        return accept;
-                                    }
-                                    if e.text == "h" || e.text == "H" {
-                                        Form.mover-fecha(0);
-                                        return accept;
-                                    }
-                                    reject
-                                }
-                                fecha := LineEdit {
-                                    width: parent.width;
-                                    height: parent.height;
-                                    placeholder-text: "dd/mm/aaaa";
-                                    text <=> Form.fecha;
-                                    accepted => {
-                                        Form.agregar();
-                                    }
-                                    changed has-focus => {
-                                        if self.has-focus {
-                                            Form.campo = 1;
-                                        }
-                                    }
-                                }
+                        fecha := EntradaFecha {
+                            texto <=> Form.fecha;
+                            mover(n) => {
+                                Form.mover-fecha(n);
                             }
-                            VerticalLayout {
-                                alignment: center;
-                                BotonIcono {
-                                    icono: Iconos.calendario;
-                                    ayuda: "Calendario";
-                                    clic => {
-                                        Form.cal-abrir();
-                                    }
-                                }
+                            calendario => {
+                                Form.cal-abrir();
+                            }
+                            aceptado => {
+                                Form.agregar();
+                            }
+                            enfocado => {
+                                Form.campo = 1;
                             }
                         }
                     }
@@ -595,6 +479,14 @@ export component VentanaFormulario inherits Rectangle {
             if Form.cal-abierto: Calendario {
                 x: fila1.x + campo-fecha.x;
                 y: fila1.y + fila1.height + 2px;
+                titulo: Form.cal-titulo;
+                dias: Form.cal-dias;
+                mover(n) => {
+                    Form.cal-mover(n);
+                }
+                elegir(iso) => {
+                    Form.cal-elegir(iso);
+                }
             }
         }
     }

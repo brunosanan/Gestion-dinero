@@ -14,11 +14,15 @@ import { TotalInv, TotalUi, TortaUi, PorcionUi } from "inversiones/total.slint";
 import { CedearsInv, CedearsUi } from "inversiones/cedears.slint";
 import { BitcoinInv, BitcoinUi } from "inversiones/bitcoin.slint";
 import { AportesInv, AportesUi, BarraApUi, TramoUi } from "inversiones/aportes.slint";
+import { PlanInv, PlanUi } from "inversiones/plan.slint";
+import { VentanaOperacion, FormOp, OpCargadaUi } from "inversiones/operacion.slint";
+import { VentanaSplits, SplitsInv, SugerenciaUi } from "inversiones/splits.slint";
 
 export { Linea, Stat, BarraUi, FilaMesUi, ListaUi, MovUi, Form, DiaCal, Tema }
 export { DetalleMesUi, CatMesUi, KpiUi, GastoGrandeUi, MejorasUi, EsteMesUi, ConsejoUi, CatMejUi, SparkUi }
 export { GraficoUi, EjeUi, MarcaUi, PuntoUi, LeyendaUi, TablaUi, FilaUi, CeldaUi, ColUi }
 export { TotalUi, TortaUi, PorcionUi, CedearsUi, BitcoinUi, AportesUi, BarraApUi, TramoUi }
+export { PlanUi, FormOp, OpCargadaUi, SplitsInv, SugerenciaUi }
 
 // Módulos (barra lateral) y pestañas de Gastos.
 export enum Modulo { inversiones, gastos }
@@ -77,12 +81,18 @@ export component VentanaPrincipal inherits Window {
     in property <[MovUi]> pendientes;
     in property <string> pendientes-total;
 
-    // Inversiones. inv-pestania: 0 Total, 1 CEDEARs, 2 Bitcoin, 3 Aportes (abre en Total, F4-8).
+    // Inversiones. inv-pestania: 0 Total, 1 CEDEARs, 2 Bitcoin, 3 Aportes, 4 Plan (abre en Total, F4-8).
     in-out property <int> inv-pestania: 0;
     in property <TotalUi> inv-total;
     in property <CedearsUi> inv-cedears;
     in property <BitcoinUi> inv-bitcoin;
     in property <AportesUi> inv-aportes;
+    in property <PlanUi> inv-plan;
+    // Lo escrito en el monto del Plan y en el formulario de la meta (Aportes).
+    in-out property <string> plan-monto;
+    in-out property <string> meta-usd;
+    in-out property <string> meta-mes;
+    in property <string> meta-error;
     // La línea de estado de los precios (F4-3) y si se están bajando.
     in property <string> precios-estado;
     in property <bool> precios-actualizando;
@@ -119,6 +129,18 @@ export component VentanaPrincipal inherits Window {
     callback ancho-grafico(int, length);
     callback valor-escrito(string, string);
     callback medir-btc(int);
+    // Inversiones, F4c: nueva operación (Ctrl+N), editar o borrar una (su id), la ventana de splits,
+    // la meta mensual y el plan.
+    callback inv-nueva();
+    callback inv-editar(string);
+    callback inv-borrar(string);
+    callback splits-abrir();
+    callback meta-guardar();
+    callback meta-borrar(string);
+    callback plan-monto-editado();
+    callback plan-via(int);
+    callback plan-escrito(string, int, string);
+    callback plan-guardar();
     // Resumen: abrir o cerrar el detalle de un mes (su posición en `meses`), y una categoría de ese
     // detalle en Egresos.
     callback abrir-mes(int);
@@ -134,7 +156,7 @@ export component VentanaPrincipal inherits Window {
     in property <string> aviso;
 
     // Con una ventana emergente abierta, los atajos de la ventana no hacen nada.
-    property <bool> libre: !Form.abierto && !root.dialogo-visible;
+    property <bool> libre: !Form.abierto && !FormOp.abierto && !SplitsInv.abierto && !root.dialogo-visible;
 
     // Ctrl+F: va a la lista (Egresos si no está en una) y pone el cursor en la búsqueda.
     function buscar() {
@@ -153,7 +175,7 @@ export component VentanaPrincipal inherits Window {
         if root.modulo == Modulo.gastos {
             root.pestania = Math.mod(root.pestania + paso + 4, 4);
         } else {
-            root.inv-pestania = Math.mod(root.inv-pestania + paso + 4, 4);
+            root.inv-pestania = Math.mod(root.inv-pestania + paso + 5, 5);
         }
     }
 
@@ -222,6 +244,14 @@ export component VentanaPrincipal inherits Window {
                 enabled: root.base-ok && root.libre;
                 activated => {
                     root.nuevo(1);
+                }
+            }
+            MenuItem {
+                title: "Nueva operación de Inversiones…";
+                shortcut: @keys(Control + N);
+                enabled: root.base-ok && root.libre;
+                activated => {
+                    root.inv-nueva();
                 }
             }
         }
@@ -439,7 +469,7 @@ export component VentanaPrincipal inherits Window {
                     HorizontalLayout {
                         alignment: start;
                         spacing: 4px;
-                        for t[i] in ["Total", "CEDEARs", "Bitcoin", "Aportes"]: Pestania {
+                        for t[i] in ["Total", "CEDEARs", "Bitcoin", "Aportes", "Plan"]: Pestania {
                             texto: t;
                             elegida: root.inv-pestania == i;
                             clic => {
@@ -614,6 +644,18 @@ export component VentanaPrincipal inherits Window {
                         precio-escrito(ticker, t) => {
                             root.valor-escrito("px:" + ticker, t);
                         }
+                        nueva => {
+                            root.inv-nueva();
+                        }
+                        splits => {
+                            root.splits-abrir();
+                        }
+                        editar(id) => {
+                            root.inv-editar(id);
+                        }
+                        borrar(id) => {
+                            root.inv-borrar(id);
+                        }
                     }
                     BitcoinInv {
                         visible: !parent.en-gastos && root.inv-pestania == 2;
@@ -632,10 +674,45 @@ export component VentanaPrincipal inherits Window {
                         medir(i) => {
                             root.medir-btc(i);
                         }
+                        nueva => {
+                            root.inv-nueva();
+                        }
+                        editar(id) => {
+                            root.inv-editar(id);
+                        }
+                        borrar(id) => {
+                            root.inv-borrar(id);
+                        }
                     }
                     AportesInv {
                         visible: !parent.en-gastos && root.inv-pestania == 3;
                         d: root.inv-aportes;
+                        meta-usd <=> root.meta-usd;
+                        meta-mes <=> root.meta-mes;
+                        meta-error: root.meta-error;
+                        meta-guardar => {
+                            root.meta-guardar();
+                        }
+                        meta-borrar(desde) => {
+                            root.meta-borrar(desde);
+                        }
+                    }
+                    PlanInv {
+                        visible: !parent.en-gastos && root.inv-pestania == 4;
+                        d: root.inv-plan;
+                        monto <=> root.plan-monto;
+                        monto-editado => {
+                            root.plan-monto-editado();
+                        }
+                        via(i) => {
+                            root.plan-via(i);
+                        }
+                        escrito(id, col, texto) => {
+                            root.plan-escrito(id, col, texto);
+                        }
+                        guardar => {
+                            root.plan-guardar();
+                        }
                     }
                 }
             }
@@ -659,6 +736,22 @@ export component VentanaPrincipal inherits Window {
     }
 
     if Form.abierto: VentanaFormulario {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        bloqueado: root.dialogo-visible;
+    }
+
+    if FormOp.abierto: VentanaOperacion {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        bloqueado: root.dialogo-visible;
+    }
+
+    if SplitsInv.abierto: VentanaSplits {
         x: 0;
         y: 0;
         width: root.width;

@@ -3,7 +3,7 @@
 
 import { ScrollView } from "std-widgets.slint";
 import { Tema } from "../tema.slint";
-import { Panel, EncabezadoPanel, Stats, Stat } from "../componentes.slint";
+import { Panel, EncabezadoPanel, Stats, Stat, Boton, Rotulo, CampoTexto } from "../componentes.slint";
 import { Leyenda, LeyendaUi, Nota, Tabla, TablaUi } from "comun.slint";
 import { Vacio } from "cedears.slint";
 
@@ -152,6 +152,12 @@ component BarrasAportes inherits Rectangle {
 
 export component AportesInv inherits Rectangle {
     in property <AportesUi> d;
+    // El formulario de la meta (decisión F4c-6).
+    in-out property <string> meta-usd;
+    in-out property <string> meta-mes;
+    in property <string> meta-error;
+    callback meta-guardar();
+    callback meta-borrar(string);
 
     sv := ScrollView {
         VerticalLayout {
@@ -184,10 +190,59 @@ export component AportesInv inherits Rectangle {
             Panel {
                 EncabezadoPanel {
                     titulo: "Meta mensual";
-                    nota: "Si la cambiás, la nueva rige desde el mes en que empieza.";
+                    nota: "Si la cambiás, cargá la nueva desde el mes en que empieza.";
+                }
+                HorizontalLayout {
+                    padding-left: 18px;
+                    padding-right: 18px;
+                    padding-bottom: 12px;
+                    spacing: 12px;
+                    alignment: start;
+                    Rotulo {
+                        nombre: "Meta por mes (USD)";
+                        width: 160px;
+                        CampoTexto {
+                            texto <=> root.meta-usd;
+                            guia: "600";
+                            aceptado => {
+                                root.meta-guardar();
+                            }
+                        }
+                    }
+                    Rotulo {
+                        nombre: "Desde el mes (mm/aaaa)";
+                        width: 160px;
+                        CampoTexto {
+                            texto <=> root.meta-mes;
+                            guia: "12/2026";
+                            aceptado => {
+                                root.meta-guardar();
+                            }
+                        }
+                    }
+                    VerticalLayout {
+                        alignment: end;
+                        Boton {
+                            texto: "Guardar meta";
+                            primario: true;
+                            clic => {
+                                root.meta-guardar();
+                            }
+                        }
+                    }
+                    if root.meta-error != "": Text {
+                        text: root.meta-error;
+                        color: Tema.loss;
+                        font-weight: 500;
+                        vertical-alignment: bottom;
+                        wrap: word-wrap;
+                    }
                 }
                 if root.d.hay-metas: Tabla {
                     t: root.d.metas;
+                    borrar(id) => {
+                        root.meta-borrar(id);
+                    }
                 }
                 if !root.d.hay-metas: Vacio {
                     texto: "Todavía no cargaste una meta.";

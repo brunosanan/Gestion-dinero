@@ -7,7 +7,7 @@ use gestion_core::gastos::{Cambio, Fila, Kind};
 use slint::ComponentHandle;
 
 use crate::estado::{self, App};
-use crate::{Modulo, VentanaPrincipal, form_ui, importar_ui};
+use crate::{Modulo, VentanaPrincipal, form_ui, importar_ui, inversiones};
 
 pub fn conectar(ventana: &VentanaPrincipal, app: Rc<RefCell<App>>) {
     let v = ventana.as_weak();
@@ -64,10 +64,14 @@ fn borrar(ventana: &VentanaPrincipal, app: &mut App, id: &str) {
     }
 }
 
-/// Deshace (o rehace) el último cambio, muestra qué fue y va a esa lista.
+/// Deshace (o rehace) el último cambio, muestra qué fue y va a esa lista. Cada sección tiene su
+/// historial (decisión F4c-2): en Inversiones deshace solo lo de Inversiones.
 fn deshacer(ventana: &VentanaPrincipal, app: &mut App, atras: bool) {
-    if app.form.is_some() {
+    if app.form.is_some() || app.inv.form.is_some() {
         return;
+    }
+    if ventana.get_modulo() == Modulo::Inversiones {
+        return inversiones::editar::deshacer(ventana, app, atras);
     }
     let Some(base) = app.base.as_mut() else {
         return;

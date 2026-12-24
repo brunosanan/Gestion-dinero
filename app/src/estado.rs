@@ -30,6 +30,8 @@ pub enum Pregunta {
     Importar(Box<dyn Preparado>),
     /// Cerrar el formulario de carga perdiendo lo que estaba en "Para cargar".
     Descartar,
+    /// Lo mismo en la ventana de operaciones de Inversiones.
+    DescartarOp,
 }
 
 pub struct App {
@@ -168,6 +170,7 @@ pub fn conectar(ventana: &VentanaPrincipal, app: Rc<RefCell<App>>) {
                 importar_ui::guardar(&ventana, &mut app, preparado)
             }
             Some(Pregunta::Descartar) => form_ui::cerrar(&ventana, &mut app),
+            Some(Pregunta::DescartarOp) => inversiones::operacion::cerrar(&ventana, &mut app),
             None => {}
         }
     });

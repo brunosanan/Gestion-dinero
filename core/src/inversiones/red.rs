@@ -556,6 +556,72 @@ pub fn guardar(m: &mut Mercado, d: Dato) {
     });
 }
 
+/// Lo que hace falta para completar el precio y el CCL de una operación de CEDEARs en una fecha
+/// (`priceOn()` y `cclOn()` de la web): lo que falta o está vencido.
+pub fn para_cedear(
+    cache: &Cache,
+    t: &str,
+    d: NaiveDate,
+    hoy: NaiveDate,
+    ahora: i64,
+) -> Vec<Pedido> {
+    let mut out = Vec::new();
+    if d >= hoy {
+        if !fresco(cache.live.as_ref().map(|x| x.at), MIN_10, ahora) {
+            out.push(Pedido::Vivo);
+        }
+    } else if !fresco(cache.hist.get(t).map(|h| h.at), HORAS_12, ahora) {
+        out.push(Pedido::Hist(t.to_string()));
+    }
+    out.extend(para_ccl(cache, d, hoy, ahora));
+    out
+}
+
+/// Lo que hace falta para completar una operación de BTC en una fecha (`btcOn()`, `criptoOn()` y
+/// `cclOn()`). `desde`: desde cuándo hace falta el histórico de BTC para la cartera.
+pub fn para_cripto(
+    cache: &Cache,
+    desde: Option<NaiveDate>,
+    d: NaiveDate,
+    hoy: NaiveDate,
+    ahora: i64,
+) -> Vec<Pedido> {
+    let mut out = Vec::new();
+    if d >= hoy {
+        if !fresco(cache.btc_now.as_ref().map(|x| x.at), MIN_1, ahora) {
+            out.push(Pedido::BtcHoy);
+        }
+    } else {
+        let desde = desde.map_or(d, |x| x.min(d));
+        let cubre = cache.btc.as_ref().is_some_and(|b| b.from <= desde);
+        if !(cubre && fresco(cache.btc.as_ref().map(|x| x.at), HORAS_12, ahora)) {
+            out.push(Pedido::Btc(desde));
+        }
+    }
+    let cripto_ok = cache.cripto.as_ref().is_some_and(|x| !x.s.is_empty());
+    if !(cripto_ok && fresco(cache.cripto.as_ref().map(|x| x.at), HORAS_12, ahora)) {
+        out.push(Pedido::Cripto);
+    }
+    if d >= hoy && !fresco(cache.cripto_now.as_ref().map(|x| x.at), MIN_10, ahora) {
+        out.push(Pedido::CriptoHoy);
+    }
+    out.extend(para_ccl(cache, d, hoy, ahora));
+    out
+}
+
+/// El CCL de una fecha: la serie, y el de hoy si la fecha es hoy.
+fn para_ccl(cache: &Cache, d: NaiveDate, hoy: NaiveDate, ahora: i64) -> Vec<Pedido> {
+    let mut out = Vec::new();
+    let ccl_ok = cache.ccl.as_ref().is_some_and(|x| !x.s.is_empty());
+    if !(ccl_ok && fresco(cache.ccl.as_ref().map(|x| x.at), HORAS_12, ahora)) {
+        out.push(Pedido::Ccl);
+    }
+    if d >= hoy && !fresco(cache.ccl_now.as_ref().map(|x| x.at), MIN_10, ahora) {
+        out.push(Pedido::CclHoy);
+    }
+    out
+}
+
 /// Pide todo lo pendiente en paralelo y lo guarda. Devuelve lo que llegó (para guardarlo en la base)
 /// y los nombres de lo que no se pudo traer.
 pub fn actualizar(
@@ -566,6 +632,16 @@ pub fn actualizar(
     forzar: bool,
 ) -> (Vec<Dato>, Vec<String>) {
     let pedidos = pendientes(c, &m.cache, ahora, forzar);
+    let (llegaron, fallaron) = pedir_todos(&pedidos, http, ahora);
+    for d in &llegaron {
+        guardar(m, d.clone());
+    }
+    (llegaron, fallaron)
+}
+
+/// Pide estos datos en paralelo, sin guardarlos. Devuelve lo que llegó y los nombres de lo que no
+/// se pudo traer.
+pub fn pedir_todos(pedidos: &[Pedido], http: &dyn Http, ahora: i64) -> (Vec<Dato>, Vec<String>) {
     let resultados: Vec<Result<Dato, String>> = std::thread::scope(|s| {
         let hilos: Vec<_> = pedidos
             .iter()
@@ -580,10 +656,7 @@ pub fn actualizar(
     let mut fallaron = Vec::new();
     for (p, r) in pedidos.iter().zip(resultados) {
         match r {
-            Ok(d) => {
-                guardar(m, d.clone());
-                llegaron.push(d);
-            }
+            Ok(d) => llegaron.push(d),
             Err(_) => fallaron.push(p.nombre()),
         }
     }

@@ -1,6 +1,7 @@
 // En la versión final no se abre la consola negra de fondo; al desarrollar, sí (sirve para ver errores).
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod calendario;
 mod cambios_ui;
 mod detalle_ui;
 mod dibujo;

@@ -1,0 +1,573 @@
+// Ventana emergente para cargar o editar operaciones de Inversiones (decisiones F4-4, F4-5, F4c-3,
+// F4c-4 y F4c-5).
+//
+// Una sola ventana para CEDEARs y BTC, con el selector arriba. El precio, el CCL y el dólar cripto se
+// completan según la fecha (de lo guardado o pidiéndolos a internet) y siempre se pueden corregir:
+// lo escrito no se pisa. Como en Gastos: ✓ (o Enter) pasa la operación a "Para cargar" y "Cargar"
+// guarda todo junto. Al editar, la misma ventana con "Guardar".
+//
+// Los datos y los callbacks están en el global `FormOp`, que maneja Rust
+// (app/src/inversiones/operacion.rs).
+
+import { ComboBox, ListView } from "std-widgets.slint";
+import { Tema } from "../tema.slint";
+import { Boton, BotonIcono, Iconos, Etiqueta, Rotulo, CampoTexto } from "../componentes.slint";
+import { Calendario, DiaCal, EntradaFecha } from "../calendario.slint";
+
+// Una operación de "Para cargar".
+export struct OpCargadaUi {
+    fecha: string,
+    tipo: string,
+    venta: bool,
+    // "10 SPY", "0,0015 BTC"
+    que: string,
+    // Lo que se pagó o cobró en pesos.
+    monto: string,
+}
+
+export global FormOp {
+    in-out property <bool> abierto;
+    in property <string> titulo;
+    in property <bool> editar;
+    // 0 CEDEAR, 1 Bitcoin.
+    in-out property <int> clase;
+    // 0 compra, 1 venta.
+    in-out property <int> tipo;
+    in-out property <string> fecha;
+    in-out property <string> ticker;
+    in-out property <string> qty;
+    // CEDEAR: precio por CEDEAR. Bitcoin: pesos pagados o cobrados.
+    in-out property <string> precio;
+    // CEDEAR: CCL de esa fecha. Bitcoin: dólar cripto de esa fecha.
+    in-out property <string> dolar;
+    // Bitcoin: CCL de esa fecha (opcional).
+    in-out property <string> ccl;
+    // Cuánto da en dólares lo escrito.
+    in property <string> vista;
+    // De dónde salió cada valor ("Precio: cierre del 20/12/2026 (data912) · CCL: …").
+    in property <string> pista;
+    in property <string> error;
+    in-out property <[string]> sugerencias;
+    in-out property <int> sugerencia: -1;
+    in property <[OpCargadaUi]> cargados;
+    in property <string> cargados-total;
+    in property <string> boton-final;
+    // Dónde va el cursor: 1 fecha, 2 ticker, 3 cantidad, 4 precio o pesos, 5 CCL o dólar cripto,
+    // 6 CCL de BTC.
+    in-out property <int> campo: 2;
+    in-out property <bool> cal-abierto;
+    in property <string> cal-titulo;
+    in property <[DiaCal]> cal-dias;
+
+    callback clase-cambiada();
+    callback tipo-cambiado();
+    // Cambió la fecha o el ticker: se vuelven a buscar los valores de ese día.
+    callback clave-editada();
+    // Se escribió en un campo (su número, como `campo`).
+    callback campo-editado(int);
+    callback elegir-sugerencia(int);
+    callback agregar();
+    callback quitar(int);
+    callback terminar();
+    callback cancelar();
+    callback mover-fecha(int);
+    callback cal-abrir();
+    callback cal-mover(int);
+    callback cal-elegir(string);
+    // Llegaron los precios que se pidieron para completar (lo llama Rust).
+    callback precios-llegaron();
+}
+
+// Un botón de las dos opciones del selector CEDEAR / Bitcoin.
+component Opcion inherits Rectangle {
+    in property <string> texto;
+    in property <bool> elegida;
+    in property <bool> activa: true;
+    callback clic();
+    height: 32px;
+    min-width: t.preferred-width + 28px;
+    border-radius: 6px;
+    background: root.elegida ? Tema.accent-soft : ta.has-hover && root.activa ? Tema.bg : transparent;
+    border-width: 1px;
+    border-color: root.elegida ? Tema.accent : Tema.line;
+    opacity: root.activa || root.elegida ? 1 : 0.5;
+    t := Text {
+        text: root.texto;
+        font-weight: root.elegida ? 600 : 500;
+        color: root.elegida ? Tema.accent : Tema.ink;
+    }
+    ta := TouchArea {
+        mouse-cursor: root.activa ? pointer : default;
+        clicked => {
+            if root.activa {
+                root.clic();
+            }
+        }
+    }
+}
+
+component FilaCargada inherits Rectangle {
+    in property <OpCargadaUi> o;
+    callback quitar();
+    height: 40px;
+    Rectangle {
+        y: 0;
+        height: 1px;
+        background: Tema.line;
+    }
+    HorizontalLayout {
+        spacing: 12px;
+        Text {
+            text: root.o.fecha;
+            width: 84px;
+            vertical-alignment: center;
+            font-family: Tema.letra-num;
+            font-size: 13px;
+            color: Tema.ink;
+        }
+        VerticalLayout {
+            width: 80px;
+            alignment: center;
+            HorizontalLayout {
+                alignment: start;
+                Etiqueta {
+                    texto: root.o.tipo;
+                    tono: root.o.venta ? 4 : 0;
+                }
+            }
+        }
+        Text {
+            text: root.o.que;
+            horizontal-stretch: 1;
+            vertical-alignment: center;
+            font-weight: 600;
+            color: Tema.ink;
+            overflow: elide;
+        }
+        Text {
+            text: root.o.monto;
+            vertical-alignment: center;
+            horizontal-alignment: right;
+            font-family: Tema.letra-num;
+            font-size: 13px;
+            color: Tema.ink;
+        }
+        VerticalLayout {
+            alignment: center;
+            BotonIcono {
+                icono: Iconos.cruz;
+                ayuda: "Sacar de la lista";
+                peligro: true;
+                clic => {
+                    root.quitar();
+                }
+            }
+        }
+    }
+}
+
+export component VentanaOperacion inherits Rectangle {
+    // Hay otra ventana emergente encima (por ejemplo, "¿Descartar?"): no toma teclas.
+    in property <bool> bloqueado;
+    background: #00000088;
+
+    function enfocar() {
+        if FormOp.campo == 1 {
+            fecha.enfocar();
+        } else if FormOp.campo == 2 && FormOp.clase == 0 {
+            ticker.enfocar();
+        } else if FormOp.campo == 4 {
+            precio.enfocar();
+        } else if FormOp.campo == 5 {
+            dolar.enfocar();
+        } else {
+            qty.enfocar();
+        }
+    }
+    init => {
+        root.enfocar();
+    }
+    property <int> campo: FormOp.campo;
+    changed campo => {
+        root.enfocar();
+    }
+    property <int> clase: FormOp.clase;
+    changed clase => {
+        root.enfocar();
+    }
+    changed bloqueado => {
+        if !self.bloqueado {
+            root.enfocar();
+        }
+    }
+
+    TouchArea { }
+
+    FocusScope {
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+        capture-key-pressed(e) => {
+            if root.bloqueado {
+                return reject;
+            }
+            if e.text == Key.Escape {
+                if FormOp.cal-abierto {
+                    FormOp.cal-abierto = false;
+                } else if FormOp.sugerencias.length > 0 {
+                    FormOp.sugerencias = [];
+                    FormOp.sugerencia = -1;
+                } else {
+                    FormOp.cancelar();
+                }
+                return accept;
+            }
+            if e.text == Key.Return && e.modifiers.control {
+                FormOp.terminar();
+                return accept;
+            }
+            reject
+        }
+
+        Rectangle {
+            width: min(780px, root.width - 48px);
+            y: max(24px, (root.height - 720px) / 2);
+            height: min(lay.preferred-height, root.height - self.y - 24px);
+            x: (root.width - self.width) / 2;
+            background: Tema.surface;
+            border-radius: 10px;
+            drop-shadow-blur: 16px;
+            drop-shadow-color: #00000066;
+
+            lay := VerticalLayout {
+                padding: 20px;
+                spacing: 12px;
+                HorizontalLayout {
+                    spacing: 12px;
+                    Text {
+                        text: FormOp.titulo;
+                        font-size: 18px;
+                        font-weight: 600;
+                        color: Tema.ink;
+                        vertical-alignment: center;
+                    }
+                    HorizontalLayout {
+                        horizontal-stretch: 1;
+                        alignment: start;
+                        spacing: 6px;
+                        Opcion {
+                            texto: "CEDEAR";
+                            elegida: FormOp.clase == 0;
+                            activa: !FormOp.editar;
+                            clic => {
+                                FormOp.clase = 0;
+                                FormOp.clase-cambiada();
+                            }
+                        }
+                        Opcion {
+                            texto: "Bitcoin";
+                            elegida: FormOp.clase == 1;
+                            activa: !FormOp.editar;
+                            clic => {
+                                FormOp.clase = 1;
+                                FormOp.clase-cambiada();
+                            }
+                        }
+                    }
+                    BotonIcono {
+                        icono: Iconos.cruz;
+                        ayuda: "Cerrar (Esc)";
+                        clic => {
+                            FormOp.cancelar();
+                        }
+                    }
+                }
+
+                fila1 := HorizontalLayout {
+                    spacing: 12px;
+                    Rotulo {
+                        nombre: "Tipo";
+                        ComboBox {
+                            width: 130px;
+                            model: ["Compra", "Venta"];
+                            current-index <=> FormOp.tipo;
+                            selected => {
+                                FormOp.tipo-cambiado();
+                            }
+                        }
+                    }
+                    campo-fecha := Rotulo {
+                        nombre: "Fecha (+ / − / H)";
+                        fecha := EntradaFecha {
+                            texto <=> FormOp.fecha;
+                            mover(n) => {
+                                FormOp.mover-fecha(n);
+                            }
+                            calendario => {
+                                FormOp.cal-abrir();
+                            }
+                            editado => {
+                                FormOp.clave-editada();
+                            }
+                            aceptado => {
+                                FormOp.agregar();
+                            }
+                            enfocado => {
+                                FormOp.campo = 1;
+                            }
+                        }
+                    }
+                    campo-ticker := Rotulo {
+                        nombre: FormOp.clase == 0 ? "Ticker" : "";
+                        horizontal-stretch: 1;
+                        // ↑/↓ recorren las sugerencias y Enter elige la marcada.
+                        FocusScope {
+                            min-height: 32px;
+                            visible: FormOp.clase == 0;
+                            focus-on-click: false;
+                            focus-on-tab-navigation: false;
+                            capture-key-pressed(e) => {
+                                if FormOp.sugerencias.length == 0 {
+                                    return reject;
+                                }
+                                if e.text == Key.DownArrow {
+                                    FormOp.sugerencia = Math.min(FormOp.sugerencia + 1, FormOp.sugerencias.length - 1);
+                                    return accept;
+                                }
+                                if e.text == Key.UpArrow {
+                                    FormOp.sugerencia = Math.max(FormOp.sugerencia - 1, -1);
+                                    return accept;
+                                }
+                                if e.text == Key.Return && FormOp.sugerencia >= 0 {
+                                    FormOp.elegir-sugerencia(FormOp.sugerencia);
+                                    qty.enfocar();
+                                    return accept;
+                                }
+                                reject
+                            }
+                            ticker := CampoTexto {
+                                width: parent.width;
+                                height: parent.height;
+                                texto <=> FormOp.ticker;
+                                guia: "SPY";
+                                editado => {
+                                    FormOp.clave-editada();
+                                }
+                                aceptado => {
+                                    FormOp.agregar();
+                                }
+                                enfocado => {
+                                    FormOp.campo = 2;
+                                }
+                                desenfocado => {
+                                    FormOp.sugerencias = [];
+                                    FormOp.sugerencia = -1;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 12px;
+                    Rotulo {
+                        nombre: FormOp.clase == 0 ? "Cantidad" : "Cantidad de BTC";
+                        width: FormOp.clase == 0 ? 110px : 130px;
+                        qty := CampoTexto {
+                            texto <=> FormOp.qty;
+                            guia: FormOp.clase == 0 ? "10" : "0,0015";
+                            editado => {
+                                FormOp.campo-editado(3);
+                            }
+                            aceptado => {
+                                FormOp.agregar();
+                            }
+                            enfocado => {
+                                FormOp.campo = 3;
+                            }
+                        }
+                    }
+                    Rotulo {
+                        nombre: FormOp.clase == 0 ? "Precio por CEDEAR (ARS)" : FormOp.tipo == 1 ? "Pesos cobrados (total)" : "Pesos pagados (total)";
+                        horizontal-stretch: FormOp.clase == 0 ? 1 : 1.6;
+                        precio := CampoTexto {
+                            texto <=> FormOp.precio;
+                            guia: FormOp.clase == 0 ? "Se completa solo" : "Lo que dice la app";
+                            editado => {
+                                FormOp.campo-editado(4);
+                            }
+                            aceptado => {
+                                FormOp.agregar();
+                            }
+                            enfocado => {
+                                FormOp.campo = 4;
+                            }
+                        }
+                    }
+                    Rotulo {
+                        nombre: FormOp.clase == 0 ? "CCL de esa fecha" : "Dólar cripto";
+                        horizontal-stretch: 1;
+                        dolar := CampoTexto {
+                            texto <=> FormOp.dolar;
+                            guia: "Se completa solo";
+                            editado => {
+                                FormOp.campo-editado(5);
+                            }
+                            aceptado => {
+                                FormOp.agregar();
+                            }
+                            enfocado => {
+                                FormOp.campo = 5;
+                            }
+                        }
+                    }
+                    if FormOp.clase == 1: Rotulo {
+                        nombre: "CCL (opcional)";
+                        horizontal-stretch: 1;
+                        CampoTexto {
+                            texto <=> FormOp.ccl;
+                            guia: "Se completa solo";
+                            editado => {
+                                FormOp.campo-editado(6);
+                            }
+                            aceptado => {
+                                FormOp.agregar();
+                            }
+                            enfocado => {
+                                FormOp.campo = 6;
+                            }
+                        }
+                    }
+                    if !FormOp.editar: VerticalLayout {
+                        alignment: end;
+                        Boton {
+                            texto: "✓  Agregar (Enter)";
+                            clic => {
+                                FormOp.agregar();
+                            }
+                        }
+                    }
+                }
+
+                if FormOp.vista != "": Text {
+                    text: FormOp.vista;
+                    font-family: Tema.letra-num;
+                    color: Tema.ink;
+                    wrap: word-wrap;
+                }
+                Text {
+                    text: FormOp.pista;
+                    font-size: 12.5px;
+                    color: Tema.muted;
+                    wrap: word-wrap;
+                    min-height: 34px;
+                }
+                if FormOp.error != "": Text {
+                    text: FormOp.error;
+                    color: Tema.loss;
+                    font-weight: 500;
+                    wrap: word-wrap;
+                }
+
+                if !FormOp.editar && FormOp.cargados.length > 0: VerticalLayout {
+                    spacing: 2px;
+                    HorizontalLayout {
+                        Text {
+                            text: "Para cargar (" + FormOp.cargados.length + ")";
+                            font-weight: 600;
+                            color: Tema.ink;
+                            horizontal-stretch: 1;
+                        }
+                        Text {
+                            text: "Total " + FormOp.cargados-total;
+                            font-family: Tema.letra-num;
+                            color: Tema.ink;
+                        }
+                    }
+                    ListView {
+                        height: Math.min(4, FormOp.cargados.length) * 40px;
+                        for o[i] in FormOp.cargados: FilaCargada {
+                            o: o;
+                            quitar => {
+                                FormOp.quitar(i);
+                            }
+                        }
+                    }
+                }
+
+                HorizontalLayout {
+                    padding-top: 4px;
+                    spacing: 8px;
+                    Text {
+                        text: FormOp.editar ? "Enter o Ctrl+Enter guarda · Esc cancela" : "Ctrl+Enter carga todo · Esc cancela";
+                        font-size: 12px;
+                        color: Tema.muted;
+                        vertical-alignment: center;
+                        horizontal-stretch: 1;
+                    }
+                    Boton {
+                        texto: "Cancelar";
+                        clic => {
+                            FormOp.cancelar();
+                        }
+                    }
+                    Boton {
+                        texto: FormOp.boton-final;
+                        primario: true;
+                        clic => {
+                            FormOp.terminar();
+                        }
+                    }
+                }
+            }
+
+            // Sugerencias de ticker (los que ya tenés), debajo del campo.
+            if FormOp.sugerencias.length > 0: Rectangle {
+                x: fila1.x + campo-ticker.x;
+                y: fila1.y + fila1.height + 2px;
+                width: campo-ticker.width;
+                height: sug.preferred-height;
+                background: Tema.surface;
+                border-color: Tema.line;
+                border-width: 1px;
+                border-radius: 6px;
+                drop-shadow-blur: 10px;
+                drop-shadow-color: #00000044;
+                sug := VerticalLayout {
+                    padding: 4px;
+                    for s[i] in FormOp.sugerencias: Rectangle {
+                        height: 30px;
+                        border-radius: 4px;
+                        background: i == FormOp.sugerencia || ta.has-hover ? Tema.accent-soft : transparent;
+                        Text {
+                            x: 10px;
+                            width: parent.width - 20px;
+                            text: s;
+                            color: Tema.ink;
+                            overflow: elide;
+                        }
+                        ta := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => {
+                                FormOp.elegir-sugerencia(i);
+                                qty.enfocar();
+                            }
+                        }
+                    }
+                }
+            }
+
+            if FormOp.cal-abierto: Calendario {
+                x: fila1.x + campo-fecha.x;
+                y: fila1.y + fila1.height + 2px;
+                titulo: FormOp.cal-titulo;
+                dias: FormOp.cal-dias;
+                mover(n) => {
+                    FormOp.cal-mover(n);
+                }
+                elegir(iso) => {
+                    FormOp.cal-elegir(iso);
+                }
+            }
+        }
+    }
+}

@@ -278,6 +278,9 @@ fn desglose(x: &LibroBtc, f: Montos) -> (bool, TablaUi, String) {
         ]),
         filas: modelo(filas),
         pie: modelo(pie),
+        acciones: 0,
+        apretada: false,
+        en_vivo: false,
     };
     (true, tabla, nota)
 }
@@ -382,25 +385,28 @@ fn operaciones(c: &Cartera, m: &Mercado, x: &LibroBtc, f: Montos) -> (TablaUi, S
     };
     let tabla = TablaUi {
         cols: modelo(vec![
-            col("Fecha", 90.0),
-            col_izq("Tipo", 70.0),
-            col_flex("Vía", 80.0, true),
-            col("Cantidad", 130.0),
-            col("Pesos", 110.0),
-            col("Precio ARS", 110.0),
+            col("Fecha", 86.0),
+            col_izq("Tipo", 66.0),
+            col_flex("Vía", 64.0, true),
+            col("Cantidad", 118.0),
+            col("Pesos", 104.0),
+            col("Precio ARS", 104.0),
             col(
                 if x.r == RefCripto::Ccl {
                     "CCL"
                 } else {
                     "Dólar cripto"
                 },
-                90.0,
+                86.0,
             ),
-            col("Precio USD", 100.0),
-            col("Total USD", 100.0),
+            col("Precio USD", 92.0),
+            col("Total USD", 84.0),
         ]),
         filas: modelo(filas),
         pie: modelo(vec![]),
+        acciones: 1,
+        apretada: true,
+        en_vivo: false,
     };
     (tabla, cuenta)
 }

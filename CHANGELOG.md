@@ -42,6 +42,14 @@ y MAYOR cuando cambia mucho. Las notas de cada versión son las que muestra el a
   mes con la meta. Arriba, "Actualizar precios" (F5) y una línea con la edad de los precios y lo que no se
   pudo traer. El CCL, BTC, el dólar cripto y el precio de un CEDEAR sin cotización se pueden escribir a mano.
   "Ocultar montos" también tapa los de Inversiones.
+- Cargar, editar y borrar en Inversiones (F4c): "+ Nueva operación" (Ctrl+N) abre una sola ventana con
+  CEDEAR o Bitcoin que junta operaciones de los dos tipos en "Para cargar". Precio, CCL y dólar cripto de la
+  fecha se completan solos (de lo guardado o pidiéndolos a internet) y dicen de dónde salieron; si los
+  corregís a mano no se pisan y la línea muestra lo que decía la API. El ticker sugiere los tuyos y avisa si
+  no figura en data912. Lápiz para editar y tacho con confirmación en las operaciones. Ventana de Splits con
+  las sugerencias para revisar. Meta mensual en Aportes. Pestaña Plan: objetivos y mínimos editables con
+  "Sin guardar", la suma en rojo si no da 100 y el plan recalculado con cada tecla. Ctrl+Z / Ctrl+Y en
+  Inversiones deshacen solo lo de Inversiones.
 
 ### Cambiado
 - La versión web pasa a `web-legacy/` y se sigue usando hasta que la app nueva la reemplace.

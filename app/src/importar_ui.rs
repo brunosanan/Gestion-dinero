@@ -100,6 +100,7 @@ pub fn guardar(ventana: &VentanaPrincipal, app: &mut App, preparado: Box<dyn Pre
         Ok(informe) => {
             // Lo que se podía deshacer apunta a datos que ya no están (decisión F3b-6).
             app.historial.vaciar();
+            crate::inversiones::olvidar_cambios(&mut app.inv);
             // Primero se redibuja y después se muestra el popup (si redibujar falla, su aviso
             // quedaría tapado por el del resultado).
             estado::refrescar(ventana, app);

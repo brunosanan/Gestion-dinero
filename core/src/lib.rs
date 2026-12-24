@@ -8,6 +8,7 @@ pub mod dinero;
 pub mod error;
 pub mod fechas;
 pub mod gastos;
+pub mod historial;
 pub mod importar;
 pub mod inversiones;
 pub mod respaldo;

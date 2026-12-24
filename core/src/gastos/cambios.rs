@@ -3,7 +3,8 @@
 //!
 //! Cada cambio guarda lo necesario para volver atrás: si se cargó, qué filas; si se borró, la fila
 //! entera (con su id y su orden, así vuelve al mismo lugar); si se editó, cómo estaba antes.
-//! Todo pasa por `Historial::hacer`, que escribe en la base dentro de una transacción.
+//! Todo pasa por `Historial::hacer` (`crate::historial`), que escribe en la base dentro de una
+//! transacción.
 
 use std::hash::{BuildHasher, Hasher};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -16,6 +17,7 @@ use super::{Kind, Movimiento, Valido, tipo_de};
 use crate::db::Base;
 use crate::dinero::Pesos;
 use crate::error::{Error, Resultado};
+use crate::historial::{self, Reversible};
 
 /// Una fila de la tabla `movimiento`, completa.
 #[derive(Clone, Debug, PartialEq)]
@@ -237,6 +239,22 @@ impl Cambio {
             Cambio::Edicion { antes, .. } => format!("el cambio de «{}»", antes.descr),
         }
     }
+}
+
+impl Reversible for Cambio {
+    /// En una carga, las filas reciben acá su orden (después de todas las que ya hay).
+    fn preparar(&mut self, conn: &Connection) -> Resultado<()> {
+        if let Cambio::Alta(filas) = self {
+            let ultimo: i64 =
+                conn.query_row("SELECT COALESCE(MAX(orden), -1) FROM movimiento", [], |f| {
+                    f.get(0)
+                })?;
+            for (i, f) in filas.iter_mut().enumerate() {
+                f.orden = ultimo + 1 + i as i64;
+            }
+        }
+        Ok(())
+    }
 
     fn aplicar(&self, conn: &Connection) -> Resultado<()> {
         match self {
@@ -255,71 +273,8 @@ impl Cambio {
     }
 }
 
-/// Lo hecho y lo deshecho en esta sesión.
-#[derive(Default)]
-pub struct Historial {
-    hechos: Vec<Cambio>,
-    deshechos: Vec<Cambio>,
-}
-
-impl Historial {
-    /// Aplica un cambio en la base y lo anota. Un cambio nuevo borra lo que se podía rehacer.
-    ///
-    /// En una carga, las filas reciben acá su orden (después de todas las que ya hay).
-    pub fn hacer(&mut self, base: &mut Base, mut cambio: Cambio) -> Resultado<&Cambio> {
-        let tx = base.conexion_mut().transaction()?;
-        if let Cambio::Alta(filas) = &mut cambio {
-            let ultimo: i64 =
-                tx.query_row("SELECT COALESCE(MAX(orden), -1) FROM movimiento", [], |f| {
-                    f.get(0)
-                })?;
-            for (i, f) in filas.iter_mut().enumerate() {
-                f.orden = ultimo + 1 + i as i64;
-            }
-        }
-        cambio.aplicar(&tx)?;
-        tx.commit()?;
-        self.deshechos.clear();
-        self.hechos.push(cambio);
-        Ok(self.hechos.last().expect("recién agregado"))
-    }
-
-    /// Deshace el último cambio. None si no hay nada para deshacer.
-    pub fn deshacer(&mut self, base: &mut Base) -> Resultado<Option<&Cambio>> {
-        let Some(cambio) = self.hechos.pop() else {
-            return Ok(None);
-        };
-        let tx = base.conexion_mut().transaction()?;
-        if let Err(e) = cambio.revertir(&tx).and_then(|_| Ok(tx.commit()?)) {
-            // No se pudo: queda como estaba, para poder intentar de nuevo.
-            self.hechos.push(cambio);
-            return Err(e);
-        }
-        self.deshechos.push(cambio);
-        Ok(self.deshechos.last())
-    }
-
-    /// Rehace lo último que se deshizo. None si no hay nada para rehacer.
-    pub fn rehacer(&mut self, base: &mut Base) -> Resultado<Option<&Cambio>> {
-        let Some(cambio) = self.deshechos.pop() else {
-            return Ok(None);
-        };
-        let tx = base.conexion_mut().transaction()?;
-        if let Err(e) = cambio.aplicar(&tx).and_then(|_| Ok(tx.commit()?)) {
-            self.deshechos.push(cambio);
-            return Err(e);
-        }
-        self.hechos.push(cambio);
-        Ok(self.hechos.last())
-    }
-
-    /// Olvida todo (por ejemplo, después de importar: los cambios anteriores apuntan a datos que
-    /// ya no están).
-    pub fn vaciar(&mut self) {
-        self.hechos.clear();
-        self.deshechos.clear();
-    }
-}
+/// Deshacer y rehacer de Gastos.
+pub type Historial = historial::Historial<Cambio>;
 
 #[cfg(test)]
 mod tests {
@@ -362,7 +317,7 @@ mod tests {
         // El último cargado va primero.
         assert_eq!(descripciones(&base), ["B 20000", "A 10000"]);
 
-        let a = Fila::leer(&base, &h.hechos[0].clone().filas()[0].id)
+        let a = Fila::leer(&base, &h.hechos()[0].clone().filas()[0].id)
             .unwrap()
             .unwrap();
         assert_eq!(a.orden, 0);
@@ -389,7 +344,7 @@ mod tests {
         .unwrap();
         assert_eq!(descripciones(&base), ["B 20000", "A2 300"]);
 
-        let b = Fila::leer(&base, &h.hechos[0].clone().filas()[1].id)
+        let b = Fila::leer(&base, &h.hechos()[0].clone().filas()[1].id)
             .unwrap()
             .unwrap();
         let hecho = h.hacer(&mut base, Cambio::Baja(b)).unwrap();

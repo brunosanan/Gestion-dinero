@@ -1,9 +1,10 @@
 // Inversiones → CEDEARs: resumen (con el CCL de hoy para escribir a mano), evolución, posiciones y
-// operaciones (como web-legacy/js/views/cedears.js). Cargar, editar y borrar llega en F4c.
+// operaciones (como web-legacy/js/views/cedears.js). Arriba, "+ Nueva operación" y "Splits"; cada
+// operación tiene su lápiz y su tacho (F4c).
 
 import { ScrollView } from "std-widgets.slint";
 import { Tema } from "../tema.slint";
-import { Panel, EncabezadoPanel, Stats, Stat } from "../componentes.slint";
+import { Panel, EncabezadoPanel, Stats, Stat, Boton } from "../componentes.slint";
 import { GraficoLinea, GraficoUi, Leyenda, Nota, Tabla, TablaUi } from "comun.slint";
 
 export struct CedearsUi {
@@ -13,6 +14,31 @@ export struct CedearsUi {
     hay-posiciones: bool,
     operaciones: TablaUi,
     ops-cuenta: string,
+    // Posibles splits para revisar (el número del botón "Splits").
+    splits-pendientes: int,
+}
+
+// Los botones de arriba de CEDEARs y Bitcoin.
+export component BarraOperaciones inherits HorizontalLayout {
+    in property <bool> con-splits;
+    in property <int> splits-pendientes;
+    callback nueva();
+    callback splits();
+    alignment: end;
+    spacing: 8px;
+    if root.con-splits: Boton {
+        texto: root.splits-pendientes > 0 ? "Splits (" + root.splits-pendientes + " para revisar)" : "Splits";
+        clic => {
+            root.splits();
+        }
+    }
+    Boton {
+        texto: "+ Nueva operación";
+        primario: true;
+        clic => {
+            root.nueva();
+        }
+    }
 }
 
 // Texto para cuando una tabla está vacía (`.empty`).
@@ -35,6 +61,10 @@ export component CedearsInv inherits Rectangle {
     // Se escribió el CCL de hoy (posición del número de arriba) o el precio de un CEDEAR.
     callback stat-escrito(int, string);
     callback precio-escrito(string, string);
+    callback nueva();
+    callback splits();
+    callback editar(string);
+    callback borrar(string);
 
     sv := ScrollView {
         VerticalLayout {
@@ -42,6 +72,16 @@ export component CedearsInv inherits Rectangle {
             alignment: start;
             spacing: 20px;
             padding-bottom: 28px;
+            BarraOperaciones {
+                con-splits: true;
+                splits-pendientes: root.d.splits-pendientes;
+                nueva => {
+                    root.nueva();
+                }
+                splits => {
+                    root.splits();
+                }
+            }
             Stats {
                 stats: root.d.stats;
                 editado(i, t) => {
@@ -92,6 +132,12 @@ export component CedearsInv inherits Rectangle {
                 }
                 if root.d.operaciones.filas.length > 0: Tabla {
                     t: root.d.operaciones;
+                    editar(id) => {
+                        root.editar(id);
+                    }
+                    borrar(id) => {
+                        root.borrar(id);
+                    }
                 }
                 if root.d.operaciones.filas.length == 0: Vacio {
                     texto: "Acá van a aparecer tus compras y ventas.";

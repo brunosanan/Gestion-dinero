@@ -18,25 +18,10 @@ use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use crate::cambios_ui::SOLO_INVERSIONES;
 use crate::estado::{self, App, Pregunta};
 use crate::gastos_ui;
-use crate::{DiaCal, Form, MovUi, VentanaPrincipal};
+use crate::{Form, MovUi, VentanaPrincipal, calendario};
 
 /// Cuántas sugerencias de descripción se muestran.
 const SUGERENCIAS: usize = 8;
-
-const MESES_LARGOS: [&str; 12] = [
-    "enero",
-    "febrero",
-    "marzo",
-    "abril",
-    "mayo",
-    "junio",
-    "julio",
-    "agosto",
-    "septiembre",
-    "octubre",
-    "noviembre",
-    "diciembre",
-];
 
 /// Lo que el formulario necesita recordar mientras está abierto.
 pub struct FormEstado {
@@ -381,20 +366,8 @@ fn cancelar(ventana: &VentanaPrincipal, app: &mut App) {
 
 /// El calendario del mes `form.cal`, con la fecha del campo marcada.
 fn pintar_calendario(f: &Form, form: &FormEstado, hoy: NaiveDate) {
-    let elegida = fechas::leer(&f.get_fecha(), hoy);
-    let mes = form.cal;
-    f.set_cal_titulo(format!("{} {}", MESES_LARGOS[mes.mes as usize - 1], mes.anio).into());
-    let dias: Vec<DiaCal> = mes
-        .calendario()
-        .iter()
-        .map(|&d| DiaCal {
-            n: fechas::dia(d) as i32,
-            iso: d.format("%Y-%m-%d").to_string().into(),
-            fuera: Mes::de(d) != mes,
-            hoy: d == hoy,
-            elegido: Some(d) == elegida,
-        })
-        .collect();
+    let (titulo, dias) = calendario::armar(form.cal, fechas::leer(&f.get_fecha(), hoy), hoy);
+    f.set_cal_titulo(titulo.into());
     f.set_cal_dias(modelo(dias));
 }
 
@@ -505,12 +478,7 @@ pub fn conectar(ventana: &VentanaPrincipal, app: Rc<RefCell<App>>) {
         let Some(form) = app.form.as_mut() else {
             return;
         };
-        let actual = fechas::leer(&f.get_fecha(), hoy).unwrap_or(hoy);
-        let nueva = if n == 0 {
-            hoy
-        } else {
-            fechas::dias(actual, i64::from(n))
-        };
+        let nueva = calendario::mover(&f.get_fecha(), n, hoy);
         f.set_fecha(fechas::fecha_ar(nueva).into());
         if f.get_cal_abierto() {
             form.cal = Mes::de(nueva);

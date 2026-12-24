@@ -1,0 +1,245 @@
+// Ventana de splits y cambios de ratio (decisión F4-7, como el menú "Splits" de
+// web-legacy/js/views/splits.js): los saltos de precio que parecen un split, para registrarlos o
+// descartarlos, un formulario para cargar uno a mano y la lista de los registrados.
+//
+// Los datos y los callbacks están en el global `SplitsInv`, que maneja Rust
+// (app/src/inversiones/editar.rs).
+
+import { ScrollView } from "std-widgets.slint";
+import { Tema } from "../tema.slint";
+import { Boton, BotonIcono, Iconos, Rotulo, CampoTexto } from "../componentes.slint";
+import { Calendario, DiaCal, EntradaFecha } from "../calendario.slint";
+import { Tabla, TablaUi } from "comun.slint";
+
+// Un salto de precio que parece un split.
+export struct SugerenciaUi {
+    ticker: string,
+    // "el 10/06/2025 el precio en dólares cayó 50% de un día para el otro. Si fue…"
+    texto: string,
+    // "Registrar ×2"
+    boton: string,
+}
+
+export global SplitsInv {
+    in-out property <bool> abierto;
+    in property <[SugerenciaUi]> sugerencias;
+    in-out property <string> ticker;
+    in-out property <string> fecha;
+    in-out property <string> factor;
+    in property <string> error;
+    in property <TablaUi> tabla;
+    in-out property <bool> cal-abierto;
+    in property <string> cal-titulo;
+    in property <[DiaCal]> cal-dias;
+
+    callback registrar(int);
+    callback descartar(int);
+    callback agregar();
+    callback borrar(string);
+    callback cerrar();
+    callback mover-fecha(int);
+    callback cal-abrir();
+    callback cal-mover(int);
+    callback cal-elegir(string);
+}
+
+export component VentanaSplits inherits Rectangle {
+    in property <bool> bloqueado;
+    background: #00000088;
+
+    init => {
+        ticker.enfocar();
+    }
+
+    TouchArea { }
+
+    FocusScope {
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+        capture-key-pressed(e) => {
+            if root.bloqueado {
+                return reject;
+            }
+            if e.text == Key.Escape {
+                if SplitsInv.cal-abierto {
+                    SplitsInv.cal-abierto = false;
+                } else {
+                    SplitsInv.cerrar();
+                }
+                return accept;
+            }
+            reject
+        }
+
+        tarjeta := Rectangle {
+            width: min(700px, root.width - 48px);
+            y: max(24px, (root.height - 680px) / 2);
+            height: min(lay.preferred-height, root.height - self.y - 24px);
+            x: (root.width - self.width) / 2;
+            background: Tema.surface;
+            border-radius: 10px;
+            drop-shadow-blur: 16px;
+            drop-shadow-color: #00000066;
+
+            sv := ScrollView {
+                lay := VerticalLayout {
+                    width: sv.visible-width;
+                    padding: 20px;
+                    spacing: 12px;
+                    HorizontalLayout {
+                        Text {
+                            text: "Splits y cambios de ratio";
+                            font-size: 18px;
+                            font-weight: 600;
+                            color: Tema.ink;
+                            horizontal-stretch: 1;
+                        }
+                        BotonIcono {
+                            icono: Iconos.cruz;
+                            ayuda: "Cerrar (Esc)";
+                            clic => {
+                                SplitsInv.cerrar();
+                            }
+                        }
+                    }
+                    Text {
+                        text: "Cuando cambia el ratio, el precio baja y tu cantidad sube. Cargá tus compras como las hiciste y registrá el cambio acá.";
+                        color: Tema.muted;
+                        wrap: word-wrap;
+                    }
+
+                    for s[i] in SplitsInv.sugerencias: Rectangle {
+                        background: Tema.warn-bg;
+                        border-radius: 8px;
+                        HorizontalLayout {
+                            padding: 12px;
+                            spacing: 12px;
+                            Text {
+                                text: s.ticker + ": " + s.texto;
+                                color: Tema.warn-ink;
+                                wrap: word-wrap;
+                                horizontal-stretch: 1;
+                                vertical-alignment: center;
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                Boton {
+                                    texto: s.boton;
+                                    primario: true;
+                                    clic => {
+                                        SplitsInv.registrar(i);
+                                    }
+                                }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                Boton {
+                                    texto: "No es un split";
+                                    clic => {
+                                        SplitsInv.descartar(i);
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    fila := HorizontalLayout {
+                        spacing: 12px;
+                        Rotulo {
+                            nombre: "Ticker";
+                            width: 120px;
+                            ticker := CampoTexto {
+                                texto <=> SplitsInv.ticker;
+                                guia: "SPY";
+                                aceptado => {
+                                    SplitsInv.agregar();
+                                }
+                            }
+                        }
+                        campo-fecha := Rotulo {
+                            nombre: "Fecha del cambio";
+                            EntradaFecha {
+                                texto <=> SplitsInv.fecha;
+                                mover(n) => {
+                                    SplitsInv.mover-fecha(n);
+                                }
+                                calendario => {
+                                    SplitsInv.cal-abrir();
+                                }
+                                aceptado => {
+                                    SplitsInv.agregar();
+                                }
+                            }
+                        }
+                        Rotulo {
+                            nombre: "CEDEARs nuevos por cada 1";
+                            horizontal-stretch: 1;
+                            CampoTexto {
+                                texto <=> SplitsInv.factor;
+                                guia: "2";
+                                aceptado => {
+                                    SplitsInv.agregar();
+                                }
+                            }
+                        }
+                        VerticalLayout {
+                            alignment: end;
+                            Boton {
+                                texto: "Registrar cambio";
+                                primario: true;
+                                clic => {
+                                    SplitsInv.agregar();
+                                }
+                            }
+                        }
+                    }
+                    if SplitsInv.error != "": Text {
+                        text: SplitsInv.error;
+                        color: Tema.loss;
+                        font-weight: 500;
+                        wrap: word-wrap;
+                    }
+
+                    if SplitsInv.tabla.filas.length > 0: Rectangle {
+                        border-color: Tema.line;
+                        border-width: 1px;
+                        border-radius: 8px;
+                        clip: true;
+                        VerticalLayout {
+                            padding-top: 10px;
+                            Tabla {
+                                t: SplitsInv.tabla;
+                                borrar(id) => {
+                                    SplitsInv.borrar(id);
+                                }
+                            }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        alignment: end;
+                        Boton {
+                            texto: "Cerrar";
+                            clic => {
+                                SplitsInv.cerrar();
+                            }
+                        }
+                    }
+                }
+            }
+
+            if SplitsInv.cal-abierto: Calendario {
+                x: fila.x + campo-fecha.x;
+                y: fila.y + fila.height + 2px + sv.content-y;
+                titulo: SplitsInv.cal-titulo;
+                dias: SplitsInv.cal-dias;
+                mover(n) => {
+                    SplitsInv.cal-mover(n);
+                }
+                elegir(iso) => {
+                    SplitsInv.cal-elegir(iso);
+                }
+            }
+        }
+    }
+}
