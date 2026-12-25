@@ -7,16 +7,20 @@ App de escritorio para Windows con dos módulos:
 
 Está hecha en **Rust + [Slint](https://slint.dev)**, guarda los datos en **SQLite** y se instala con **Velopack**.
 
-> **Estado:** en desarrollo (fase F0, esqueleto). La versión que se usa hoy es la web, en
-> [`web-legacy/`](web-legacy/README.md). El plan completo, con decisiones y diagramas, está en
-> [`docs/PLAN.md`](docs/PLAN.md).
+> **Estado:** en desarrollo. Gastos e Inversiones ya están completos (fases F0 a F4: ver, cargar,
+> editar, borrar y deshacer); faltan los backups (F5), el instalador (F6) y las terminaciones (F7).
+> Hasta entonces, la versión que se usa es la web, en [`web-legacy/`](web-legacy/README.md). El plan
+> completo, con decisiones y diagramas, está en [`docs/PLAN.md`](docs/PLAN.md). Si trabajás con un
+> agente (Claude Code), sus instrucciones están en [`CLAUDE.md`](CLAUDE.md).
 
 ## Requisitos para compilar
 
 - Windows 10/11 de 64 bits.
 - [Rust](https://rustup.rs) con el toolchain `stable-x86_64-pc-windows-msvc`:
   `winget install Rustlang.Rustup`.
-- Las herramientas de C++ de Visual Studio (Build Tools 2019 o posterior, con MSVC y el Windows SDK).
+- Las herramientas de C++ de Visual Studio (Build Tools 2022, con "Desarrollo para el escritorio con C++":
+  MSVC y el Windows SDK). Revisá que estén esos componentes: una instalación a medias no alcanza.
+- Para los tests golden contra la web, [Node.js](https://nodejs.org) (solo si hay que regenerarlos).
 
 ## Comandos
 
@@ -37,6 +41,7 @@ core/        lógica en Rust puro, sin interfaz: datos, cálculos, base, APIs. C
 app/         la ventana: pantallas en app/ui/*.slint y el código que las conecta con core.
 web-legacy/  la versión web actual, sin cambios hasta que la app nueva la reemplace.
 docs/        plan (PLAN.md) e historias de usuario (hu/).
+tools/       golden/ (cálculos de la web para comparar) y captura.ps1 (probar la app en pantalla).
 ```
 
 `core/` no depende de `app/`: los cálculos se pueden probar sin abrir ninguna ventana.
@@ -44,6 +49,8 @@ docs/        plan (PLAN.md) e historias de usuario (hu/).
 ## Datos
 
 Los datos van en `%APPDATA%\GestionDinero\` y **nunca** se suben al repo (ver `.gitignore`).
+La compilación de desarrollo (`cargo run`) usa `%APPDATA%\GestionDinero-dev\`, así las pruebas no tocan
+los datos reales. En una PC nueva esa carpeta arranca vacía: se cargan los datos con Archivo → Importar.
 
 ## Cambios
 

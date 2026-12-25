@@ -635,14 +635,34 @@ fn cancelar(ventana: &VentanaPrincipal, app: &mut App) {
 
 /// Cambió la fecha o el ticker: lo escrito en el precio y los dólares era de otra cosa, así que se
 /// vuelve a completar (decisión F4c-3).
-fn clave_cambiada(ventana: &VentanaPrincipal, app: &mut App) {
+/// Qué cambió de lo que decide los valores de la fecha.
+#[derive(Clone, Copy, PartialEq)]
+enum Clave {
+    /// CEDEAR o Bitcoin: los campos quedan vacíos y todo se vuelve a completar solo.
+    Clase,
+    /// Otro ticker: su precio es otro; el CCL depende solo de la fecha y queda.
+    Ticker,
+    /// Otra fecha: lo escrito a mano se queda (decisión F4c-3) y la línea muestra lo que dice la
+    /// API para la fecha nueva.
+    Fecha,
+}
+
+fn clave_cambiada(ventana: &VentanaPrincipal, app: &mut App, clave: Clave) {
     let f = ventana.global::<FormOp>();
     let Some(est) = app.inv.form.as_mut() else {
         return;
     };
-    est.precio_tocado = false;
-    est.dolar_tocado = false;
-    est.ccl_tocado = false;
+    if clave != Clave::Fecha {
+        est.precio_tocado = false;
+    }
+    if clave == Clave::Clase {
+        est.dolar_tocado = false;
+        est.ccl_tocado = false;
+    }
+    // Un campo que se dejó vacío vuelve a completarse solo.
+    est.precio_tocado &= !f.get_precio().trim().is_empty();
+    est.dolar_tocado &= !f.get_dolar().trim().is_empty();
+    est.ccl_tocado &= !f.get_ccl().trim().is_empty();
     est.mercado_btc = None;
     // Sugerencias: los tickers que ya tenés que empiezan con lo escrito.
     if f.get_campo() == 2 && !es_btc(&f) {
@@ -703,7 +723,7 @@ pub fn conectar(ventana: &VentanaPrincipal, app: Rc<RefCell<App>>) {
         }
         f.set_error("".into());
         f.set_campo(if es_btc(f) { 3 } else { 2 });
-        clave_cambiada(ventana, app);
+        clave_cambiada(ventana, app, Clave::Clase);
         buscar(ventana, app);
     }));
 
@@ -719,7 +739,13 @@ pub fn conectar(ventana: &VentanaPrincipal, app: Rc<RefCell<App>>) {
             if app.inv.form.is_none() {
                 return;
             }
-            clave_cambiada(&ventana, &mut app);
+            // Se escribe en la fecha (campo 1) o en el ticker.
+            let clave = if ventana.global::<FormOp>().get_campo() == 1 {
+                Clave::Fecha
+            } else {
+                Clave::Ticker
+            };
+            clave_cambiada(&ventana, &mut app, clave);
         }
         let (v, a) = (v.clone(), a.clone());
         r.start(TimerMode::SingleShot, ESPERA, move || {
@@ -763,7 +789,7 @@ pub fn conectar(ventana: &VentanaPrincipal, app: Rc<RefCell<App>>) {
         };
         f.set_ticker(t.as_str().into());
         f.set_campo(3);
-        clave_cambiada(&ventana, &mut app);
+        clave_cambiada(&ventana, &mut app, Clave::Ticker);
         if let Some(est) = app.inv.form.as_mut() {
             est.sugerencias.clear();
         }
@@ -819,7 +845,7 @@ pub fn conectar(ventana: &VentanaPrincipal, app: Rc<RefCell<App>>) {
             est.cal = Mes::de(nueva);
             pintar_calendario(&f, est, hoy);
         }
-        clave_cambiada(&ventana, &mut app);
+        clave_cambiada(&ventana, &mut app, Clave::Fecha);
         buscar(&ventana, &mut app);
     });
 
@@ -862,7 +888,7 @@ pub fn conectar(ventana: &VentanaPrincipal, app: Rc<RefCell<App>>) {
             f.set_fecha(fechas::fecha_ar(d).into());
         }
         f.set_cal_abierto(false);
-        clave_cambiada(&ventana, &mut app);
+        clave_cambiada(&ventana, &mut app, Clave::Fecha);
         buscar(&ventana, &mut app);
     });
 }
