@@ -8,6 +8,8 @@ use rusqlite::Connection;
 
 use crate::db::Base;
 use crate::error::Resultado;
+use crate::fechas::hoy;
+use crate::respaldo::con_backup_diario;
 
 /// Un cambio en la base que se puede deshacer.
 pub trait Reversible {
@@ -37,10 +39,12 @@ impl<C> Default for Historial<C> {
 impl<C: Reversible> Historial<C> {
     /// Aplica un cambio en la base y lo anota. Un cambio nuevo borra lo que se podía rehacer.
     pub fn hacer(&mut self, base: &mut Base, mut cambio: C) -> Resultado<&C> {
-        let tx = base.conexion_mut().transaction()?;
-        cambio.preparar(&tx)?;
-        cambio.aplicar(&tx)?;
-        tx.commit()?;
+        con_backup_diario(base, hoy(), |base| {
+            let tx = base.conexion_mut().transaction()?;
+            cambio.preparar(&tx)?;
+            cambio.aplicar(&tx)?;
+            Ok(tx.commit()?)
+        })?;
         self.deshechos.clear();
         self.hechos.push(cambio);
         Ok(self.hechos.last().expect("recién agregado"))
@@ -51,8 +55,12 @@ impl<C: Reversible> Historial<C> {
         let Some(cambio) = self.hechos.pop() else {
             return Ok(None);
         };
-        let tx = base.conexion_mut().transaction()?;
-        if let Err(e) = cambio.revertir(&tx).and_then(|_| Ok(tx.commit()?)) {
+        let hecho = con_backup_diario(base, hoy(), |base| {
+            let tx = base.conexion_mut().transaction()?;
+            cambio.revertir(&tx)?;
+            Ok(tx.commit()?)
+        });
+        if let Err(e) = hecho {
             // No se pudo: queda como estaba, para poder intentar de nuevo.
             self.hechos.push(cambio);
             return Err(e);
@@ -66,8 +74,12 @@ impl<C: Reversible> Historial<C> {
         let Some(cambio) = self.deshechos.pop() else {
             return Ok(None);
         };
-        let tx = base.conexion_mut().transaction()?;
-        if let Err(e) = cambio.aplicar(&tx).and_then(|_| Ok(tx.commit()?)) {
+        let hecho = con_backup_diario(base, hoy(), |base| {
+            let tx = base.conexion_mut().transaction()?;
+            cambio.aplicar(&tx)?;
+            Ok(tx.commit()?)
+        });
+        if let Err(e) = hecho {
             self.deshechos.push(cambio);
             return Err(e);
         }

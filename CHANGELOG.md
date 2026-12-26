@@ -50,6 +50,17 @@ y MAYOR cuando cambia mucho. Las notas de cada versión son las que muestra el a
   las sugerencias para revisar. Meta mensual en Aportes. Pestaña Plan: objetivos y mínimos editables con
   "Sin guardar", la suma en rojo si no da 100 y el plan recalculado con cada tecla. Ctrl+Z / Ctrl+Y en
   Inversiones deshacen solo lo de Inversiones.
+- Respaldos (F5): antes del primer cambio de cada día se guarda sola una copia de los datos (quedan las de los
+  últimos 7 días con cambios y una por mes durante un año); si no se puede, el cambio se guarda igual y la app avisa.
+  "Hacer backup ahora" y "Restaurar un backup", con la lista de los que hay o eligiendo otro archivo. Si la base
+  está dañada, la app lo dice al abrir y ofrece restaurar.
+- Exportar (F5): Todo, Gastos o Inversiones, en JSON (los mismos archivos que la web) o en CSV para Excel.
+- Pantalla Configuración (F5), abajo en la barra lateral: respaldos, exportar, desde qué fecha entran las operaciones de
+  Inversiones a Gastos, dibujar por software o con la placa de video, y la carpeta de datos.
+
+### Corregido
+- Sin haber importado un `gastos.json`, la fecha desde la que las operaciones de Inversiones cuentan en Gastos no quedaba
+  guardada y se corría cada día: lo cargado un día dejaba de contar al siguiente.
 
 ### Cambiado
 - La versión web pasa a `web-legacy/` y se sigue usando hasta que la app nueva la reemplace.

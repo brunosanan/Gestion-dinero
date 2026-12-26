@@ -107,6 +107,13 @@ impl Inversiones {
         }
     }
 
+    /// Vuelve a abrir `cache.db` (cuando la base se recuperó de un backup con la app abierta).
+    pub fn abrir_cache(&mut self, base: &Base) {
+        let nueva = Inversiones::nueva(Some(base));
+        self.mercado = nueva.mercado;
+        self.cache = nueva.cache;
+    }
+
     pub fn recargar(&mut self, base: &Base) -> gestion_core::Resultado<()> {
         self.cartera = Cartera::cargar(base)?;
         Ok(())
@@ -156,7 +163,7 @@ fn llegaron(ventana: &VentanaPrincipal, app: &mut App) {
     pintar(ventana, app);
 }
 
-/// Después de importar: lo que se podía deshacer apunta a datos que ya no están, y los objetivos
+/// Después de importar o restaurar: lo que se podía deshacer apunta a datos que ya no están, y los objetivos
 /// sin guardar del Plan eran de la cartera anterior.
 pub fn olvidar_cambios(inv: &mut Inversiones) {
     inv.historial.vaciar();

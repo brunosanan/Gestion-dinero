@@ -4,26 +4,42 @@
 //! placa de video, porque el driver reserva mucha memoria. La placa de video se puede activar desde
 //! Configuración. Ver docs/PLAN.md, decisiones P10 y P12.
 
+use gestion_core::db::Base;
 use slint::BackendSelector;
+
+/// Clave de la tabla `config`.
+pub const CLAVE: &str = "dibujo";
 
 /// La forma de dibujar que eligió el usuario.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Dibujo {
     #[default]
     Software,
-    #[expect(
-        dead_code,
-        reason = "se va a elegir desde Configuración, cuando exista"
-    )]
     PlacaDeVideo,
 }
 
 impl Dibujo {
+    /// Cómo se guarda en la tabla `config`.
+    pub fn clave(self) -> &'static str {
+        match self {
+            Dibujo::Software => "software",
+            Dibujo::PlacaDeVideo => "placa",
+        }
+    }
+
+    /// La elegida en Configuración. Si no se eligió ninguna, por software.
+    pub fn leer(base: Option<&Base>) -> Dibujo {
+        match base.and_then(|b| b.config(CLAVE).ok().flatten()) {
+            Some(v) if v == Dibujo::PlacaDeVideo.clave() => Dibujo::PlacaDeVideo,
+            _ => Dibujo::Software,
+        }
+    }
+
     /// Texto para mostrar en la interfaz.
     pub fn nombre(self) -> &'static str {
         match self {
-            Dibujo::Software => "por software",
-            Dibujo::PlacaDeVideo => "con la placa de video",
+            Dibujo::Software => "software",
+            Dibujo::PlacaDeVideo => "placa de video",
         }
     }
 }
@@ -46,6 +62,6 @@ pub fn activar(preferida: Dibujo) {
         .select();
     if let Err(error) = elegido {
         // No se pudo: Slint usa la forma de dibujar que tenga por defecto.
-        eprintln!("No se pudo dibujar {}: {error}", preferida.nombre());
+        eprintln!("No se pudo dibujar con {}: {error}", preferida.nombre());
     }
 }

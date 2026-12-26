@@ -25,9 +25,9 @@ antes de proponer o cambiar algo. Lo que ya se hizo está en [`CHANGELOG.md`](CH
 
 ## Estado
 
-F0 a F4 terminadas (Gastos e Inversiones completos: ver, cargar, editar, borrar y Ctrl+Z). **Sigue F5**
-(backups, exportar JSON/CSV, restaurar, configuración), empezando por sus decisiones. Después F6
-(instalador con Velopack) y F7 (atajos, Acerca de, dejar la web). Ver "Fases" en el PLAN.
+F0 a F5 terminadas (Gastos e Inversiones completos, backups, restaurar, exportar y Configuración).
+**Sigue F6** (instalador con Velopack), empezando por sus decisiones. Después F7 (atajos, Acerca de,
+dejar la web). Ver "Fases" en el PLAN.
 
 ## Comandos
 
@@ -70,6 +70,7 @@ captura con PrintWindow. El uso está al principio del script. Reglas:
 - Montos en pesos: centavos enteros (`core::dinero::Pesos`). Fechas en la base: `AAAA-MM-DD`.
 - Deshacer: `core::historial::Historial<C: Reversible>`, uno por sección (`gastos::cambios::Historial`
   e `inversiones::cambios::HistorialInv`).
+- Todo cambio en los datos pasa por `Historial`, que hace el backup del día (`respaldo::con_backup_diario`).
 - Internet: hilos comunes con `ureq` (sin tokio). El hilo deja el resultado en un buzón
   (`Arc<Mutex<Option<…>>>`) y avisa con `slint::invoke_from_event_loop`.
 - Los mensajes de error y los textos copian los de la web salvo que el PLAN diga otra cosa.

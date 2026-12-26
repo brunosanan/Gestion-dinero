@@ -25,7 +25,11 @@ export { TotalUi, TortaUi, PorcionUi, CedearsUi, BitcoinUi, AportesUi, BarraApUi
 export { PlanUi, FormOp, OpCargadaUi, SplitsInv, SugerenciaUi }
 
 // Módulos (barra lateral) y pestañas de Gastos.
-export enum Modulo { inversiones, gastos }
+import { Config, Configuracion } from "configuracion.slint";
+import { Restaurar, VentanaRestaurar, BackupUi } from "restaurar.slint";
+export { Config, Restaurar, BackupUi }
+
+export enum Modulo { inversiones, gastos, configuracion }
 
 export component VentanaPrincipal inherits Window {
     title: "Gestión de dinero";
@@ -43,6 +47,8 @@ export component VentanaPrincipal inherits Window {
     // Si la base no se pudo abrir, se muestra el error y no se puede hacer nada más.
     in property <bool> base-ok;
     in property <string> estado-base;
+    // La base está dañada: se ofrece restaurar un backup (F5-4).
+    in property <bool> base-danada;
 
     in-out property <Modulo> modulo: Modulo.gastos;
     // 0 Resumen, 1 Ingresos, 2 Egresos, 3 Mejoras.
@@ -156,7 +162,16 @@ export component VentanaPrincipal inherits Window {
     in property <string> aviso;
 
     // Con una ventana emergente abierta, los atajos de la ventana no hacen nada.
-    property <bool> libre: !Form.abierto && !FormOp.abierto && !SplitsInv.abierto && !root.dialogo-visible;
+    property <bool> libre: !Form.abierto && !FormOp.abierto && !SplitsInv.abierto && !Restaurar.abierto && !root.dialogo-visible;
+    // En Configuración no hay nada para deshacer: Ctrl+Z es de la sección que se está viendo (F4c-2).
+    property <bool> en-configuracion: root.modulo == Modulo.configuracion;
+    changed en-configuracion => {
+        if self.en-configuracion {
+            Config.abierta();
+        } else {
+            Config.cal-abierto = false;
+        }
+    }
 
     // Ctrl+F: va a la lista (Egresos si no está en una) y pone el cursor en la búsqueda.
     function buscar() {
@@ -174,7 +189,7 @@ export component VentanaPrincipal inherits Window {
     function pestania-siguiente(paso: int) {
         if root.modulo == Modulo.gastos {
             root.pestania = Math.mod(root.pestania + paso + 4, 4);
-        } else {
+        } else if root.modulo == Modulo.inversiones {
             root.inv-pestania = Math.mod(root.inv-pestania + paso + 5, 5);
         }
     }
@@ -198,6 +213,20 @@ export component VentanaPrincipal inherits Window {
             }
             MenuSeparator { }
             MenuItem {
+                title: "Exportar…";
+                enabled: root.base-ok && root.libre;
+                activated => {
+                    root.modulo = Modulo.configuracion;
+                }
+            }
+            MenuItem {
+                title: "Restaurar un backup…";
+                enabled: (root.base-ok || root.base-danada) && root.libre;
+                activated => {
+                    Restaurar.abrir();
+                }
+            }
+            MenuItem {
                 title: "Abrir carpeta de datos";
                 activated => {
                     root.abrir-carpeta();
@@ -216,7 +245,7 @@ export component VentanaPrincipal inherits Window {
             MenuItem {
                 title: "Deshacer";
                 shortcut: @keys(Control + Z);
-                enabled: root.base-ok && root.libre;
+                enabled: root.base-ok && root.libre && !root.en-configuracion;
                 activated => {
                     root.deshacer();
                 }
@@ -224,7 +253,7 @@ export component VentanaPrincipal inherits Window {
             MenuItem {
                 title: "Rehacer";
                 shortcut: @keys(Control + Y);
-                enabled: root.base-ok && root.libre;
+                enabled: root.base-ok && root.libre && !root.en-configuracion;
                 activated => {
                     root.rehacer();
                 }
@@ -271,6 +300,13 @@ export component VentanaPrincipal inherits Window {
                 enabled: root.libre;
                 activated => {
                     root.modulo = Modulo.gastos;
+                }
+            }
+            MenuItem {
+                title: "Configuración";
+                enabled: root.libre;
+                activated => {
+                    root.modulo = Modulo.configuracion;
                 }
             }
             MenuSeparator { }
@@ -365,6 +401,15 @@ export component VentanaPrincipal inherits Window {
                 Rectangle {
                     vertical-stretch: 1;
                 }
+                BotonModulo {
+                    texto: "Configuración";
+                    // Tres controles deslizantes.
+                    icono: "M3 5h6M13 5h4M9 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M3 10h2M9 10h8M5 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M3 15h8M15 15h2M11 15a2 2 0 1 0 4 0a2 2 0 1 0 -4 0";
+                    actual: root.en-configuracion;
+                    clic => {
+                        root.modulo = Modulo.configuracion;
+                    }
+                }
                 HorizontalLayout {
                     padding-left: 10px;
                     Text {
@@ -396,13 +441,15 @@ export component VentanaPrincipal inherits Window {
                         horizontal-stretch: 1;
                         spacing: 4px;
                         Text {
-                            text: root.modulo == Modulo.gastos ? "Gastos" : "Inversiones";
+                            text: root.en-configuracion ? "Configuración" : root.modulo == Modulo.gastos ? "Gastos" : "Inversiones";
                             font-size: 26px;
                             font-weight: 600;
                             color: Tema.ink;
                         }
                         Text {
-                            text: root.modulo == Modulo.gastos
+                            text: root.en-configuracion
+                                ? "Respaldos, exportar los datos y preferencias de esta PC."
+                                : root.modulo == Modulo.gastos
                                 ? "Ingresos y egresos en pesos. Cada movimiento suma o resta del balance líquido o del reservado para impuestos."
                                 : "CEDEARs y Bitcoin en dólares. Cada operación guarda el dólar de su fecha.";
                             color: Tema.muted;
@@ -423,7 +470,7 @@ export component VentanaPrincipal inherits Window {
                                     root.actualizar-precios();
                                 }
                             }
-                            Boton {
+                            if !root.en-configuracion: Boton {
                                 texto: root.ocultar ? "Mostrar montos" : "Ocultar montos";
                                 clic => {
                                     root.cambiar-ocultar();
@@ -454,6 +501,17 @@ export component VentanaPrincipal inherits Window {
                             text: root.estado-base;
                             color: Tema.loss;
                             wrap: word-wrap;
+                            horizontal-stretch: 1;
+                        }
+                        if root.base-danada: VerticalLayout {
+                            alignment: center;
+                            Boton {
+                                texto: "Restaurar un backup…";
+                                primario: true;
+                                clic => {
+                                    Restaurar.abrir();
+                                }
+                            }
                         }
                     }
                 }
@@ -504,6 +562,13 @@ export component VentanaPrincipal inherits Window {
                 Rectangle {
                     vertical-stretch: 1;
                     property <bool> en-gastos: root.modulo == Modulo.gastos;
+                    property <bool> en-inversiones: root.modulo == Modulo.inversiones;
+
+                    if root.en-configuracion: Configuracion {
+                        abrir-carpeta => {
+                            root.abrir-carpeta();
+                        }
+                    }
 
                     ResumenGastos {
                         visible: parent.en-gastos && root.pestania == 0;
@@ -623,14 +688,14 @@ export component VentanaPrincipal inherits Window {
                     }
 
                     TotalInv {
-                        visible: !parent.en-gastos && root.inv-pestania == 0;
+                        visible: parent.en-inversiones && root.inv-pestania == 0;
                         d: root.inv-total;
                         ancho-grafico(w) => {
                             root.ancho-grafico(0, w);
                         }
                     }
                     CedearsInv {
-                        visible: !parent.en-gastos && root.inv-pestania == 1;
+                        visible: parent.en-inversiones && root.inv-pestania == 1;
                         d: root.inv-cedears;
                         ancho-grafico(w) => {
                             root.ancho-grafico(1, w);
@@ -658,7 +723,7 @@ export component VentanaPrincipal inherits Window {
                         }
                     }
                     BitcoinInv {
-                        visible: !parent.en-gastos && root.inv-pestania == 2;
+                        visible: parent.en-inversiones && root.inv-pestania == 2;
                         d: root.inv-bitcoin;
                         ancho-grafico(w) => {
                             root.ancho-grafico(2, w);
@@ -685,7 +750,7 @@ export component VentanaPrincipal inherits Window {
                         }
                     }
                     AportesInv {
-                        visible: !parent.en-gastos && root.inv-pestania == 3;
+                        visible: parent.en-inversiones && root.inv-pestania == 3;
                         d: root.inv-aportes;
                         meta-usd <=> root.meta-usd;
                         meta-mes <=> root.meta-mes;
@@ -698,7 +763,7 @@ export component VentanaPrincipal inherits Window {
                         }
                     }
                     PlanInv {
-                        visible: !parent.en-gastos && root.inv-pestania == 4;
+                        visible: parent.en-inversiones && root.inv-pestania == 4;
                         d: root.inv-plan;
                         monto <=> root.plan-monto;
                         monto-editado => {
@@ -752,6 +817,14 @@ export component VentanaPrincipal inherits Window {
     }
 
     if SplitsInv.abierto: VentanaSplits {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        bloqueado: root.dialogo-visible;
+    }
+
+    if Restaurar.abierto: VentanaRestaurar {
         x: 0;
         y: 0;
         width: root.width;

@@ -1,0 +1,254 @@
+// La pantalla de Configuración (decisiones F5-7 y F5-8). La maneja Rust (app/src/config_ui.rs) con el
+// global `Config`.
+
+import { ComboBox, ScrollView } from "std-widgets.slint";
+import { Tema } from "tema.slint";
+import { Panel, EncabezadoPanel, Boton, Rotulo } from "componentes.slint";
+import { Calendario, DiaCal, EntradaFecha } from "calendario.slint";
+import { Restaurar } from "restaurar.slint";
+
+export global Config {
+    in property <bool> base-ok;
+    // Respaldos: "Último backup: 25/12/2026 (diario)" y, si el último intento falló, por qué.
+    in property <string> ultimo-backup;
+    in property <string> falla-backup;
+    // Exportar: 0 todo, 1 Gastos, 2 Inversiones · 0 JSON, 1 CSV.
+    in-out property <int> que;
+    in-out property <int> formato;
+    // Desde qué fecha entran a Gastos las operaciones de Inversiones.
+    in-out property <string> desde;
+    in property <string> desde-error;
+    in-out property <bool> cal-abierto;
+    in property <string> cal-titulo;
+    in property <[DiaCal]> cal-dias;
+    // 0 por software, 1 con la placa de video.
+    in-out property <int> dibujo;
+    in property <string> dibujo-nota;
+    in property <string> carpeta;
+
+    // Se entró a la pantalla.
+    callback abierta();
+    callback backup-ahora();
+    callback exportar();
+    callback desde-guardar();
+    callback desde-mover(int);
+    callback cal-abrir();
+    callback cal-mover(int);
+    callback cal-elegir(string);
+    callback dibujo-elegido(int);
+}
+
+// El contenido de un panel, con sus márgenes.
+component Cuerpo inherits VerticalLayout {
+    padding-left: 18px;
+    padding-right: 18px;
+    padding-bottom: 18px;
+    spacing: 12px;
+}
+
+component Explicacion inherits Text {
+    font-size: 13px;
+    color: Tema.muted;
+    wrap: word-wrap;
+}
+
+export component Configuracion inherits Rectangle {
+    callback abrir-carpeta();
+
+    sv := ScrollView {
+        VerticalLayout {
+            width: sv.visible-width;
+            alignment: start;
+            spacing: 20px;
+            padding-bottom: 28px;
+
+            Panel {
+                EncabezadoPanel {
+                    titulo: "Respaldos";
+                    nota: Config.ultimo-backup;
+                }
+                Cuerpo {
+                    Explicacion {
+                        text: "Antes del primer cambio de cada día se guarda sola una copia de los datos. Quedan las de los últimos 7 días con cambios y una por mes durante un año. También se hace una antes de importar o restaurar (quedan las últimas 5). Las que hagas a mano no se borran solas.";
+                    }
+                    if Config.falla-backup != "": Text {
+                        text: Config.falla-backup;
+                        color: Tema.loss;
+                        wrap: word-wrap;
+                    }
+                    HorizontalLayout {
+                        alignment: start;
+                        spacing: 8px;
+                        Boton {
+                            texto: "Hacer backup ahora";
+                            primario: true;
+                            activo: Config.base-ok;
+                            clic => {
+                                Config.backup-ahora();
+                            }
+                        }
+                        Boton {
+                            texto: "Restaurar…";
+                            activo: Config.base-ok;
+                            clic => {
+                                Restaurar.abrir();
+                            }
+                        }
+                    }
+                }
+            }
+
+            Panel {
+                EncabezadoPanel {
+                    titulo: "Exportar";
+                }
+                Cuerpo {
+                    HorizontalLayout {
+                        alignment: start;
+                        spacing: 12px;
+                        Rotulo {
+                            nombre: "Qué";
+                            ComboBox {
+                                width: 180px;
+                                model: ["Todo", "Gastos", "Inversiones"];
+                                current-index <=> Config.que;
+                            }
+                        }
+                        Rotulo {
+                            nombre: "Formato";
+                            ComboBox {
+                                width: 180px;
+                                model: ["JSON", "CSV (para Excel)"];
+                                current-index <=> Config.formato;
+                            }
+                        }
+                        VerticalLayout {
+                            alignment: end;
+                            Boton {
+                                texto: "Exportar…";
+                                primario: true;
+                                activo: Config.base-ok;
+                                clic => {
+                                    Config.exportar();
+                                }
+                            }
+                        }
+                    }
+                    Explicacion {
+                        text: Config.formato == 0
+                            ? "Los mismos archivos que usa la versión web (gastos.json y cartera.json). Se pueden volver a importar desde el menú Archivo."
+                            : "Movimientos, CEDEARs y Bitcoin, cada uno en su archivo. Los movimientos incluyen los que vienen de Inversiones, marcados en la columna \"Origen\".";
+                    }
+                }
+            }
+
+            Panel {
+                EncabezadoPanel {
+                    titulo: "Inversiones en Gastos";
+                }
+                Cuerpo {
+                    Explicacion {
+                        text: "Las compras y ventas de Inversiones con esta fecha o una posterior aparecen solas en Gastos y cuentan en el balance. Las anteriores, no.";
+                    }
+                    HorizontalLayout {
+                        alignment: start;
+                        spacing: 12px;
+                        campo := EntradaFecha {
+                            texto <=> Config.desde;
+                            mover(n) => {
+                                Config.desde-mover(n);
+                            }
+                            calendario => {
+                                Config.cal-abrir();
+                            }
+                            aceptado => {
+                                Config.desde-guardar();
+                            }
+                        }
+                        Boton {
+                            texto: "Guardar";
+                            activo: Config.base-ok;
+                            clic => {
+                                Config.desde-guardar();
+                            }
+                        }
+                    }
+                    if Config.desde-error != "": Text {
+                        text: Config.desde-error;
+                        color: Tema.loss;
+                        font-weight: 500;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+
+            Panel {
+                EncabezadoPanel {
+                    titulo: "Cómo se dibuja la ventana";
+                }
+                Cuerpo {
+                    HorizontalLayout {
+                        alignment: start;
+                        ComboBox {
+                            width: 240px;
+                            enabled: Config.base-ok;
+                            model: ["Por software", "Con la placa de video"];
+                            current-index: Config.dibujo;
+                            selected => {
+                                Config.dibujo-elegido(self.current-index);
+                            }
+                        }
+                    }
+                    Explicacion {
+                        text: "Por software usa mucha menos memoria. Probá la placa de video solo si la ventana responde lento; si al abrir queda una franja blanca abajo, se va cambiando el tamaño de la ventana." + Config.dibujo-nota;
+                    }
+                }
+            }
+
+            Panel {
+                EncabezadoPanel {
+                    titulo: "Carpeta de datos";
+                }
+                Cuerpo {
+                    Text {
+                        text: Config.carpeta;
+                        color: Tema.ink;
+                        wrap: char-wrap;
+                    }
+                    HorizontalLayout {
+                        alignment: start;
+                        Boton {
+                            texto: "Abrir carpeta de datos";
+                            clic => {
+                                root.abrir-carpeta();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Un clic afuera del calendario lo cierra.
+    if Config.cal-abierto: TouchArea {
+        clicked => {
+            Config.cal-abierto = false;
+        }
+    }
+    if Config.cal-abierto: Calendario {
+        x: campo.absolute-position.x - root.absolute-position.x;
+        // Arriba del campo si abajo no entra.
+        property <length> abajo: campo.absolute-position.y - root.absolute-position.y + campo.height + 2px;
+        y: self.abajo + self.height > root.height
+            ? max(0px, self.abajo - campo.height - self.height - 4px)
+            : self.abajo;
+        titulo: Config.cal-titulo;
+        dias: Config.cal-dias;
+        mover(n) => {
+            Config.cal-mover(n);
+        }
+        elegir(iso) => {
+            Config.cal-elegir(iso);
+        }
+    }
+}

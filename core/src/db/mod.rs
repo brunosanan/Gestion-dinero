@@ -1,12 +1,13 @@
 //! La base de datos: abrirla, migrarla y leer o escribir la configuración.
 
-mod migraciones;
+pub(crate) mod migraciones;
 
 use std::path::{Path, PathBuf};
 
 use rusqlite::{Connection, OptionalExtension, params};
 
-use crate::error::Resultado;
+use crate::error::{Error, Resultado};
+use crate::fechas;
 use crate::respaldo;
 
 pub use migraciones::VERSION_ESQUEMA;
@@ -14,29 +15,45 @@ pub use migraciones::VERSION_ESQUEMA;
 /// Nombre del archivo de la base dentro de la carpeta de datos.
 pub const ARCHIVO: &str = "gestion.db";
 
+/// Clave de `config`: desde qué fecha entran a Gastos las operaciones de Inversiones.
+const AUTO_DESDE: &str = "autoFrom";
+
 /// Una base abierta.
 pub struct Base {
     conn: Connection,
     carpeta: Option<PathBuf>,
+    /// Por qué no se pudo hacer el backup del día, si el último intento falló (decisión F5-2).
+    pub(crate) falla_backup: Option<String>,
 }
 
 impl Base {
     /// Abre la base de la carpeta de datos (`carpeta/gestion.db`), y la crea si no existe.
     ///
     /// Si es de una versión anterior, primero hace un backup en `carpeta/backups/` y después la migra.
-    /// Si es de una versión más nueva, devuelve `Error::BaseMasNueva` sin tocarla.
+    /// Si es de una versión más nueva, devuelve `Error::BaseMasNueva` sin tocarla; si está dañada,
+    /// `Error::BaseDanada` (así no se usa ni se copia a los backups).
     pub fn abrir(carpeta: &Path) -> Resultado<Base> {
         std::fs::create_dir_all(carpeta)?;
         let mut conn = Connection::open(carpeta.join(ARCHIVO))?;
+        if !esta_sana(&conn) {
+            return Err(Error::BaseDanada);
+        }
         preparar(&conn)?;
         let backups = respaldo::carpeta_backups(carpeta);
         migraciones::aplicar(&mut conn, |c| {
             respaldo::backup_previo(c, &backups, "migracion").map(|_| ())
         })?;
-        Ok(Base {
+        let base = Base {
             conn,
             carpeta: Some(carpeta.to_path_buf()),
-        })
+            falla_backup: None,
+        };
+        // La primera vez, las operaciones de Inversiones entran a Gastos desde hoy, y esa fecha queda
+        // guardada, como en la web. Si no, "hoy" se correría cada día y dejarían de contar.
+        if base.config(AUTO_DESDE)?.is_none() {
+            base.guardar_auto_desde(fechas::hoy())?;
+        }
+        Ok(base)
     }
 
     /// Una base vacía en memoria, para los tests.
@@ -44,10 +61,26 @@ impl Base {
         let mut conn = Connection::open_in_memory()?;
         preparar(&conn)?;
         migraciones::aplicar(&mut conn, |_| Ok(()))?;
+        Base::de_conexion(conn)
+    }
+
+    /// Una conexión ya abierta, sin carpeta de datos (para revisar un backup antes de restaurarlo).
+    pub(crate) fn de_conexion(conn: Connection) -> Resultado<Base> {
         Ok(Base {
             conn,
             carpeta: None,
+            falla_backup: None,
         })
+    }
+
+    /// Por qué no se pudo hacer el backup del día, si el último intento falló.
+    pub fn falla_backup(&self) -> Option<&str> {
+        self.falla_backup.as_deref()
+    }
+
+    /// Cambia desde qué fecha entran a Gastos las operaciones de Inversiones.
+    pub fn guardar_auto_desde(&self, desde: fechas::NaiveDate) -> Resultado<()> {
+        self.guardar_config(AUTO_DESDE, &desde.format("%Y-%m-%d").to_string())
     }
 
     /// La carpeta de datos (None si la base está en memoria).
@@ -92,6 +125,16 @@ pub(crate) fn guardar_config(conn: &Connection, clave: &str, valor: &str) -> Res
         params![clave, valor],
     )?;
     Ok(())
+}
+
+/// Si SQLite puede leer el archivo entero (`quick_check`: con estos tamaños tarda menos de 1 ms).
+/// Una base en uso por otro programa no cuenta como dañada.
+pub(crate) fn esta_sana(conn: &Connection) -> bool {
+    use rusqlite::ErrorCode::{DatabaseCorrupt, NotADatabase};
+    match conn.query_row("PRAGMA quick_check(1)", [], |f| f.get::<_, String>(0)) {
+        Ok(r) => r == "ok",
+        Err(e) => !matches!(e.sqlite_error_code(), Some(DatabaseCorrupt | NotADatabase)),
+    }
 }
 
 /// Ajustes de cada conexión.
@@ -156,6 +199,25 @@ mod tests {
             }
             otro => panic!("se esperaba BaseMasNueva, vino {:?}", otro.err()),
         }
+        std::fs::remove_dir_all(&carpeta).unwrap();
+    }
+
+    #[test]
+    fn auto_from_queda_guardado_la_primera_vez() {
+        let carpeta = carpeta_temporal("auto-from");
+        let base = Base::abrir(&carpeta).unwrap();
+        let hoy = fechas::hoy().format("%Y-%m-%d").to_string();
+        assert_eq!(base.config(AUTO_DESDE).unwrap(), Some(hoy));
+        let otra = fechas::NaiveDate::from_ymd_opt(2026, 1, 15).unwrap();
+        base.guardar_auto_desde(otra).unwrap();
+        drop(base);
+        let base = Base::abrir(&carpeta).unwrap();
+        assert_eq!(
+            base.config(AUTO_DESDE).unwrap().as_deref(),
+            Some("2026-01-15"),
+            "al reabrir no se pisa"
+        );
+        drop(base);
         std::fs::remove_dir_all(&carpeta).unwrap();
     }
 

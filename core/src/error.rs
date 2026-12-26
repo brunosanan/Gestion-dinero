@@ -20,8 +20,18 @@ pub enum Error {
     )]
     BaseMasNueva { base: i64, app: i64 },
 
+    #[error("El archivo de la base de datos está dañado.")]
+    BaseDanada,
+
     #[error("{0}")]
     Formato(String),
+}
+
+impl Error {
+    /// Si la base está dañada: en ese caso la app ofrece restaurar un backup (decisión F5-4).
+    pub fn es_base_danada(&self) -> bool {
+        matches!(self, Error::BaseDanada)
+    }
 }
 
 /// Atajo: `Resultado<T>` es lo mismo que `Result<T, Error>`.

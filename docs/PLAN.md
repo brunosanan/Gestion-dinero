@@ -1,6 +1,6 @@
 # Plan: Gestión de dinero como app de escritorio
 
-> **Revisión 16 (24/12/2026).** Todo decidido. F0, F1, F2 y F3 terminadas. F4 en tres entregas: F4a terminada (precios, caché y cálculos), F4b terminada (pantallas para ver) y F4c terminada (cargar, editar y borrar; decisiones F4c-1 a F4c-7). Sigue F5.
+> **Revisión 17 (25/12/2026).** Todo decidido. F0 a F5 terminadas. F5 en una entrega: backups diarios, restaurar, exportar en JSON y CSV, y Configuración (decisiones F5-1 a F5-10). Sigue F6.
 
 ## 0. Punto de partida
 
@@ -76,6 +76,16 @@
 | F4c-5 | Ticker | **Sugiere los que ya tenés**; si no figura en los precios en vivo de data912 avisa, pero deja cargarlo |
 | F4c-6 | Meta mensual | **Como la web**: mes y dólares en la tarjeta "Meta mensual" de Aportes; tacho con confirmación en la fila |
 | F4c-7 | Objetivos y mínimos | **Como la web**: se editan en la tabla de Plan con "Sin guardar" y la suma en rojo si no da 100; el plan se recalcula al instante y "Guardar" los graba (un solo paso de Ctrl+Z). El monto en pesos no se guarda y se propone con la meta del mes |
+| F5-1 | Qué cuenta como cambio | **Cargar, editar, borrar, deshacer y rehacer**. Importar y restaurar hacen su propio backup previo; las preferencias no cuentan |
+| F5-2 | Si el backup diario falla | **El cambio se guarda igual y la app avisa** que no pudo hacer el backup. Con el próximo cambio se intenta de nuevo. Antes de importar o restaurar, en cambio, si falla no se sigue |
+| F5-3 | Qué se restaura | **Todos los datos** (Gastos e Inversiones). Las preferencias de la PC (ocultar montos, cómo se dibuja) no cambian. Con confirmación y backup previo; vacía el historial de Ctrl+Z |
+| F5-4 | Desde dónde | **La lista de backups** (fecha, tipo, tamaño y registros) **o "Elegir otro archivo…"**. También se ofrece si la base está dañada y no abre; la dañada no se borra, queda como `gestion-danada-….db` |
+| F5-5 | Exportar JSON | **Los dos archivos de la web**, eligiendo qué: **Todo** (los dos), **Gastos** (`gastos.json`) o **Inversiones** (`cartera.json`) |
+| F5-6 | Exportar CSV | `;` entre columnas y coma decimal. Un CSV no admite varias hojas: son `movimientos.csv` (con lo de Inversiones, columna "Origen"), `cedears.csv` y `bitcoin.csv`. **Un Excel (.xlsx) con varias hojas queda en el backlog** |
+| F5-7 | Dónde va | **Pantalla Configuración**, con su botón abajo en la barra lateral; exportar y restaurar están ahí. Al exportar **se elige dónde** con la ventana de Windows |
+| F5-8 | Qué incluye Configuración | Cómo se dibuja la ventana, la fecha `autoFrom` (que ahora queda guardada la primera vez que se abre la app, como en la web), respaldos y exportar, y la carpeta de datos |
+| F5-9 | Una sola ventana, `logs\` y editar categorías | **Al backlog**, no se hacen por ahora |
+| F5-10 | Entregas de F5 | **Una sola** |
 
 ## 2. Arquitectura
 
@@ -117,7 +127,7 @@ flowchart TB
 - **`core/` no sabe que existe una ventana:** se testea sola y mañana la puede reusar una app de celular o un bot.
 - **La ventana nunca se congela:** la red va en hilos de fondo (`std::thread` + `ureq`), que le avisan a la
   ventana con `slint::invoke_from_event_loop`.
-- HTTPS con `rustls`. Cada consulta tiene un límite de 10 segundos; si una fuente falla se prueba la siguiente,
+- HTTPS con `native-tls`, el cifrado de Windows (F4-2). Cada consulta tiene un límite de 10 segundos; si una fuente falla se prueba la siguiente,
   como hoy (por ejemplo: Binance → espejo de Binance → CoinGecko).
 
 ## 3. Dónde queda cada cosa en Windows
@@ -247,8 +257,11 @@ flowchart TD
 - Así, un error que descubrís hasta 7 días de uso después se puede deshacer restaurando.
 - La copia se hace con la API de backup de SQLite, que es segura aunque la base esté en uso.
 - La caché de precios (`cache.db`) no entra en los backups: se vuelve a bajar.
-- Exportar: **JSON** con el mismo formato que hoy (para no quedar atado a la app) y **CSV** para Excel.
-- Restaurar: desde Archivo → Restaurar, eligiendo un backup de la lista (fecha, tipo y tamaño).
+- **"Hacer backup ahora"** (en Configuración) guarda `manual-AAAA-MM-DD-hhmmss.db`. Esos no se borran solos.
+- Exportar: **JSON** con el mismo formato que la web (para no quedar atado a la app) y **CSV** para Excel (F5-5 y F5-6).
+- Restaurar: desde Configuración o Archivo → "Restaurar un backup…". Antes de tocar los datos, el archivo se copia, se
+  revisa y se lleva al esquema actual: si no sirve, no cambia nada.
+- Al abrir la app se revisa que la base no esté dañada (`quick_check`); así tampoco se copia una dañada a los backups.
 
 ## 6. Flujos dentro de la app
 
@@ -445,7 +458,8 @@ Gestion-dinero/
 │   │   │                      total, aportes, plan, splits; precios (caché y valores a mano), red, cache_db
 │   │   ├── db/                conexión, migraciones, repositorios
 │   │   ├── importar.rs        cartera.json / gastos.json → SQLite
-│   │   └── respaldo.rs        backups, retención, export JSON/CSV, restaurar
+│   │   ├── exportar.rs        SQLite → gastos.json / cartera.json y CSV
+│   │   └── respaldo.rs        backups, retención, restaurar
 │   ├── migrations/001_inicial.sql
 │   └── tests/
 │       ├── muestra/           datos sintéticos que cubren todos los casos (en git)
@@ -541,7 +555,7 @@ flowchart LR
 | F2 ✅ | Balances, listas y pendientes, meses de sueldo a sueldo, detalle, gráfico, Mejoras y "Este mes" dan igual que en JS (con los cambios acordados) sobre la muestra y sobre tus datos |
 | F3 | **Ya podés usar Gastos en la app nueva:** cargar, editar, borrar, deshacer, buscar, pendientes, resumen, detalle, Mejoras. F3a ✅ (ventana, Resumen, listas con filtros y búsqueda, pendientes) · F3b ✅ (cargar, editar, borrar, deshacer) · F3c ✅ (detalle del mes, Mejoras, "Este mes"; con la ventana angosta las tablas se corren de costado y el detalle va en una columna, como la web) |
 | F4 | Inversiones completo: precios con F5, valores a mano que vencen solos, CEDEARs, BTC, splits, total, aportes, plan. F4a ✅ (precios, `cache.db` y todos los cálculos y gráficos, iguales a la web sobre la muestra y sobre tus datos; sin pantallas) · F4b ✅ (pestañas Total, CEDEARs, Bitcoin y Aportes con sus gráficos y tablas, línea de estado de los precios, valores de hoy escritos a mano) · F4c ✅, en una entrega (cargar, editar y borrar operaciones con Ctrl+Z, splits, metas, objetivos, mínimos y la pestaña Plan) |
-| F5 | Backups solo los días con cambios y con retención; export JSON/CSV; restaurar |
+| F5 ✅ | Backups solo los días con cambios y con retención; restaurar (también una base dañada); exportar JSON (verificado: tus datos exportados son iguales a los importados) y CSV; pantalla Configuración |
 | F6 | `Setup.exe` que instala, avisa y aplica actualizaciones (probadas desde una carpeta local) y pregunta por los datos al desinstalar |
 | F7 | Todos los atajos, Acerca de (con la mención de Slint), se deja de usar la web |
 
@@ -575,5 +589,13 @@ desde `main`). Bajar todos los precios de una cartera real tarda menos de medio 
 - Bot de Telegram para cargar desde el celular.
 - Varias cuentas o billeteras (efectivo, banco, USD).
 - Rediseño visual.
+- Exportar a Excel (`.xlsx`): un solo archivo con varias hojas (F5-6).
+- **Una sola ventana a la vez** (P6): abrir la app de nuevo trae al frente la que ya está. Mientras no esté, no conviene
+  tener dos abiertas, sobre todo al restaurar.
+- **Registro de errores** en `logs\` y aviso ante un error grave (§8).
+- **Franja blanca con la placa de video:** más o menos 1 de cada 4 veces, al abrir queda una franja de 25 px abajo (Slint
+  crea la superficie antes de que Windows agregue la barra de menú). Se va al cambiar el tamaño. Cambiarlo solo al abrir
+  no alcanzó; probar con una versión nueva de Slint. Por software no pasa.
+- **Editar las categorías** desde la app (§8). Hoy son fijas en el código; la web descarta las que no conoce.
 - Dónde publicar los instaladores y las actualizaciones (P3), y firma de código.
 - macOS y Linux.

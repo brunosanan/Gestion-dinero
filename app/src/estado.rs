@@ -4,6 +4,7 @@
 //! leer solo después de un cambio (importar, cargar, editar, borrar, deshacer) o al cambiar el día.
 
 use std::cell::RefCell;
+use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -16,7 +17,7 @@ use slint::{ComponentHandle, Timer, TimerMode};
 use crate::form_ui::{self, FormEstado};
 use crate::gastos_ui::{self, Filtro};
 use crate::inversiones::{self, Inversiones};
-use crate::{VentanaPrincipal, cambios_ui, detalle_ui, importar_ui};
+use crate::{VentanaPrincipal, cambios_ui, config_ui, detalle_ui, importar_ui, restaurar_ui};
 
 /// Clave de la tabla `config` donde se recuerda "Ocultar montos" (decisión F3-6).
 const CLAVE_OCULTAR: &str = "ocultarMontos";
@@ -32,10 +33,16 @@ pub enum Pregunta {
     Descartar,
     /// Lo mismo en la ventana de operaciones de Inversiones.
     DescartarOp,
+    /// Reemplazar todos los datos por los de este backup.
+    Restaurar(PathBuf),
+    /// Exportar pisando archivos que ya están: la ruta y el contenido de cada uno.
+    Exportar(Vec<(PathBuf, String)>),
 }
 
 pub struct App {
     pub base: Option<Base>,
+    /// La carpeta de datos (también cuando la base no se pudo abrir).
+    pub carpeta: PathBuf,
     /// La fecha con que se hicieron las cuentas (cambia sola a medianoche, decisión F3-8).
     pub hoy: NaiveDate,
     pub ocultar: bool,
@@ -52,11 +59,15 @@ pub struct App {
     pub historial: Historial,
     /// Inversiones: la cartera, los precios y su actualización.
     pub inv: Inversiones,
+    /// Configuración: el mes del calendario y los backups de la lista.
+    pub config: config_ui::EstadoConfig,
+    /// El día en que ya se avisó que no se pudo hacer el backup (una vez por día alcanza).
+    falla_avisada: Option<NaiveDate>,
     reloj_aviso: Timer,
 }
 
 impl App {
-    pub fn nueva(base: Option<Base>) -> App {
+    pub fn nueva(base: Option<Base>, carpeta: PathBuf) -> App {
         let ocultar = base
             .as_ref()
             .and_then(|b| b.config(CLAVE_OCULTAR).ok().flatten())
@@ -65,6 +76,7 @@ impl App {
         App {
             inv,
             base,
+            carpeta,
             hoy: fechas::hoy(),
             ocultar,
             movs: None,
@@ -73,6 +85,8 @@ impl App {
             pregunta: None,
             form: None,
             historial: Historial::default(),
+            config: Default::default(),
+            falla_avisada: None,
             reloj_aviso: Timer::default(),
         }
     }
@@ -103,6 +117,27 @@ pub fn refrescar(ventana: &VentanaPrincipal, app: &mut App) {
         );
     }
     pintar(ventana, app);
+    avisar_falla_backup(ventana, app);
+}
+
+/// El cambio se guardó, pero sin el backup del día (decisión F5-2). El cartel sale una vez por día;
+/// en Configuración queda a la vista hasta que se pueda hacer.
+fn avisar_falla_backup(ventana: &VentanaPrincipal, app: &mut App) {
+    let Some(falla) = app.base.as_ref().and_then(Base::falla_backup) else {
+        return;
+    };
+    if app.falla_avisada == Some(app.hoy) {
+        return;
+    }
+    app.falla_avisada = Some(app.hoy);
+    importar_ui::aviso(
+        ventana,
+        "No se pudo hacer el backup de hoy",
+        &format!(
+            "El cambio se guardó igual. Con el próximo cambio se intenta de nuevo.\n\n{falla}"
+        ),
+        vec![],
+    );
 }
 
 /// Redibuja todo con lo que ya está en memoria.
@@ -152,6 +187,8 @@ pub fn conectar(ventana: &VentanaPrincipal, app: Rc<RefCell<App>>) {
     cambios_ui::conectar(ventana, app.clone());
     detalle_ui::conectar(ventana, app.clone());
     inversiones::conectar(ventana, app.clone());
+    config_ui::conectar(ventana, app.clone());
+    restaurar_ui::conectar(ventana, app.clone());
 
     let v = ventana.as_weak();
     let a = app.clone();
@@ -171,6 +208,8 @@ pub fn conectar(ventana: &VentanaPrincipal, app: Rc<RefCell<App>>) {
             }
             Some(Pregunta::Descartar) => form_ui::cerrar(&ventana, &mut app),
             Some(Pregunta::DescartarOp) => inversiones::operacion::cerrar(&ventana, &mut app),
+            Some(Pregunta::Restaurar(ruta)) => restaurar_ui::restaurar(&ventana, &mut app, &ruta),
+            Some(Pregunta::Exportar(archivos)) => config_ui::escribir(&ventana, &archivos),
             None => {}
         }
     });
@@ -211,10 +250,10 @@ pub fn conectar(ventana: &VentanaPrincipal, app: Rc<RefCell<App>>) {
 
     let a = app.clone();
     ventana.on_abrir_carpeta(move || {
-        if let Some(carpeta) = a.borrow().base.as_ref().and_then(|b| b.carpeta()) {
-            // El Explorador de Windows; si no abre, no hay nada que hacer.
-            let _ = std::process::Command::new("explorer").arg(carpeta).spawn();
-        }
+        // El Explorador de Windows; si no abre, no hay nada que hacer.
+        let _ = std::process::Command::new("explorer")
+            .arg(&a.borrow().carpeta)
+            .spawn();
     });
 
     ventana.on_salir(|| {

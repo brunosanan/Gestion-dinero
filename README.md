@@ -7,8 +7,8 @@ App de escritorio para Windows con dos módulos:
 
 Está hecha en **Rust + [Slint](https://slint.dev)**, guarda los datos en **SQLite** y se instala con **Velopack**.
 
-> **Estado:** en desarrollo. Gastos e Inversiones ya están completos (fases F0 a F4: ver, cargar,
-> editar, borrar y deshacer); faltan los backups (F5), el instalador (F6) y las terminaciones (F7).
+> **Estado:** en desarrollo. Gastos e Inversiones ya están completos, con backups, exportar y
+> Configuración (fases F0 a F5); faltan el instalador (F6) y las terminaciones (F7).
 > Hasta entonces, la versión que se usa es la web, en [`web-legacy/`](web-legacy/README.md). El plan
 > completo, con decisiones y diagramas, está en [`docs/PLAN.md`](docs/PLAN.md). Si trabajás con un
 > agente (Claude Code), sus instrucciones están en [`CLAUDE.md`](CLAUDE.md).

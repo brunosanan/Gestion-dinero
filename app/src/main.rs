@@ -3,6 +3,7 @@
 
 mod calendario;
 mod cambios_ui;
+mod config_ui;
 mod detalle_ui;
 mod dibujo;
 mod estado;
@@ -12,6 +13,7 @@ mod importar_ui;
 mod inversiones;
 mod md;
 mod mejoras_ui;
+mod restaurar_ui;
 mod rutas;
 
 use std::cell::RefCell;
@@ -26,17 +28,18 @@ use slint::{ComponentHandle, Timer, TimerMode};
 slint::include_modules!();
 
 fn main() -> Result<(), slint::PlatformError> {
-    // Cuando exista la pantalla de Configuración, la preferencia se va a leer de la tabla `config`.
-    let preferida = Dibujo::default();
+    // La base se abre antes que la ventana porque dice cómo dibujarla.
+    let carpeta = rutas::carpeta_datos();
+    let abierta = Base::abrir(&carpeta);
+    let preferida = Dibujo::leer(abierta.as_ref().ok());
     dibujo::activar(preferida);
 
     let ventana = VentanaPrincipal::new()?;
     ventana.set_version(env!("CARGO_PKG_VERSION").into());
     ventana.set_dibujo(preferida.nombre().into());
 
-    // Abrir (o crear) la base. Si falla, la ventana lo muestra y no se puede importar.
-    let carpeta = rutas::carpeta_datos();
-    let base = match Base::abrir(&carpeta) {
+    // Si la base no se pudo abrir, la ventana lo muestra; si está dañada, ofrece restaurar un backup.
+    let base = match abierta {
         Ok(base) => {
             ventana.set_base_ok(true);
             ventana.set_estado_base(
@@ -46,6 +49,7 @@ fn main() -> Result<(), slint::PlatformError> {
         }
         Err(error) => {
             ventana.set_base_ok(false);
+            ventana.set_base_danada(error.es_base_danada());
             ventana.set_estado_base(
                 format!("No se pudo abrir la base en {}: {error}", carpeta.display()).into(),
             );
@@ -54,7 +58,7 @@ fn main() -> Result<(), slint::PlatformError> {
     };
 
     // Siempre abre en Gastos → Resumen (lo pone main.slint); "Ocultar montos" se recuerda.
-    let app = Rc::new(RefCell::new(estado::App::nueva(base)));
+    let app = Rc::new(RefCell::new(estado::App::nueva(base, carpeta)));
     estado::refrescar(&ventana, &mut app.borrow_mut());
     // Los precios vencidos se piden en segundo plano; la ventana ya muestra los últimos guardados.
     inversiones::actualizar_precios(&ventana, &mut app.borrow_mut(), false);
