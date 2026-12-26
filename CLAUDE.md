@@ -43,6 +43,8 @@ cargo test --workspace                                       # incluye los golde
 Los golden comparan los cálculos de Rust con los de la web (`tools/golden/`, con Node). Con datos reales
 (opcionales, solo en la PC del usuario) ver [`core/tests/local/README.md`](core/tests/local/README.md).
 
+La versión de Rust está fija en `rust-toolchain.toml` (también para GitHub Actions): se sube a propósito.
+
 ## Datos mientras se programa
 
 - La compilación de desarrollo usa **`%APPDATA%\GestionDinero-dev`**; la versión final,

@@ -21,7 +21,8 @@ jobs:
       # Primero lo rápido: que el tag sea la versión de Cargo.toml y que tenga notas en el CHANGELOG.
       - name: Revisar versión y notas
         run: ./tools/empaquetar.ps1 -SoloRevisar -Tag $env:GITHUB_REF_NAME
-      - uses: dtolnay/rust-toolchain@stable
+      - name: Instalar Rust (la versión de rust-toolchain.toml)
+        run: rustup toolchain install --no-self-update
       - uses: Swatinem/rust-cache@v2
       - name: Tests
         run: cargo test --workspace

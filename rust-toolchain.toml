@@ -1,0 +1,7 @@
+# La versión de Rust del proyecto, la misma en la PC y en GitHub Actions: así un Rust nuevo no rompe el CI
+# solo. rustup la baja la primera vez que se usa cargo en esta carpeta.
+# Para subirla: cambiar el número, correr fmt, clippy y los tests, y corregir los avisos nuevos.
+[toolchain]
+channel = "1.101.0"
+profile = "minimal"
+components = ["rustfmt", "clippy"]

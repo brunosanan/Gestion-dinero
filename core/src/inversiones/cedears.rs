@@ -67,7 +67,7 @@ pub fn resumen(c: &Cartera, m: &Mercado) -> ResumenCedears {
                 f.valor_usd = Some(usd);
                 f.valor_ars = Some(p.qty * px.v);
                 f.resultado = Some(res);
-                f.pct = (p.costo_usd > 0.0).then(|| res / p.costo_usd);
+                f.pct = (p.costo_usd > 0.0).then_some(res / p.costo_usd);
             }
             f
         })

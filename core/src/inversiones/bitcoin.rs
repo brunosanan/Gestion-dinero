@@ -112,7 +112,7 @@ pub fn datos_ibit(c: &Cartera, m: &Mercado, r: RefCripto) -> Option<DatosIbit> {
 /// Precio de BTC promedio al que compraste IBIT, siempre en dólar cripto (`ibitEntry()`).
 pub fn entrada_ibit(c: &Cartera, m: &Mercado) -> Option<f64> {
     let d = datos_ibit(c, m, RefCripto::Cripto)?;
-    (d.qty > 0.0 && !d.falta && d.eq > 0.0).then(|| d.costo / d.eq)
+    (d.qty > 0.0 && !d.falta && d.eq > 0.0).then_some(d.costo / d.eq)
 }
 
 /// Todo lo que muestra la pestaña Bitcoin, medido en el dólar elegido (`btcBook()`).
@@ -221,7 +221,7 @@ pub fn libro_btc(c: &Cartera, m: &Mercado, r: RefCripto) -> LibroBtc {
         costo_ok: !(r == RefCripto::Ccl && cr_d.faltan > 0),
         costo,
         base_eq,
-        entrada: (base_eq > 0.0 && !ibit_falta).then(|| costo / base_eq),
+        entrada: (base_eq > 0.0 && !ibit_falta).then_some(costo / base_eq),
         realizado: cr_d.realizado_usd + i.as_ref().map_or(0.0, |i| i.realizado),
         c: cr_d,
         ibit: i,

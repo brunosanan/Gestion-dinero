@@ -93,6 +93,7 @@
 | F6-5 | Primera versión | **0.1.0**, "beta". La 1.0.0, cuando la app se saque de verdad |
 | F6-6 | Una sola ventana | **Entra en F6.** Abrir la app de nuevo trae al frente la que está. La instalada y la de desarrollo son independientes |
 | F6-7 | Visual C++ | **Lo baja el instalador** si a la PC le falta; no va adentro del exe |
+| F6-8 | Versión de Rust | **Fija en `rust-toolchain.toml`** (1.101.0), la misma en la PC y en GitHub. Antes GitHub usaba siempre la última, y los avisos nuevos de clippy de la 1.101 rompieron el CI. Se sube a propósito, corrigiendo los avisos en ese momento |
 
 ## 2. Arquitectura
 
@@ -466,6 +467,7 @@ El registro de errores graves en `logs\` quedó en el backlog (F5-9).
 ```
 Gestion-dinero/
 ├── Cargo.toml                 workspace + perfil de release
+├── rust-toolchain.toml        versión de Rust del proyecto (F6-8)
 ├── core/                      lógica, Rust puro (el lugar para aprender Rust, con tests)
 │   ├── src/
 │   │   ├── lib.rs
