@@ -1,6 +1,9 @@
 # Compilación de Rust
 /target/
 
+# Instaladores que arma tools/empaquetar.ps1.
+/Releases/
+
 # Datos personales: nunca se suben.
 # - Los JSON de la versión web (la carpeta se versiona vacía).
 web-legacy/datos/*

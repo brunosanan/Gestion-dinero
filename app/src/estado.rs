@@ -14,6 +14,7 @@ use gestion_core::gastos::{Historial, Kind, Mes, Movimientos};
 use gestion_core::importar::Preparado;
 use slint::{ComponentHandle, Timer, TimerMode};
 
+use crate::actualizar::{self, Actualizador};
 use crate::form_ui::{self, FormEstado};
 use crate::gastos_ui::{self, Filtro};
 use crate::inversiones::{self, Inversiones};
@@ -37,6 +38,8 @@ pub enum Pregunta {
     Restaurar(PathBuf),
     /// Exportar pisando archivos que ya están: la ruta y el contenido de cada uno.
     Exportar(Vec<(PathBuf, String)>),
+    /// Desinstalar y borrar también los datos.
+    DesinstalarTodo,
 }
 
 pub struct App {
@@ -63,6 +66,7 @@ pub struct App {
     pub config: config_ui::EstadoConfig,
     /// El día en que ya se avisó que no se pudo hacer el backup (una vez por día alcanza).
     falla_avisada: Option<NaiveDate>,
+    pub actualizador: Actualizador,
     reloj_aviso: Timer,
 }
 
@@ -87,6 +91,7 @@ impl App {
             historial: Historial::default(),
             config: Default::default(),
             falla_avisada: None,
+            actualizador: Default::default(),
             reloj_aviso: Timer::default(),
         }
     }
@@ -189,6 +194,7 @@ pub fn conectar(ventana: &VentanaPrincipal, app: Rc<RefCell<App>>) {
     inversiones::conectar(ventana, app.clone());
     config_ui::conectar(ventana, app.clone());
     restaurar_ui::conectar(ventana, app.clone());
+    actualizar::conectar(ventana, app.clone());
 
     let v = ventana.as_weak();
     let a = app.clone();
@@ -209,6 +215,7 @@ pub fn conectar(ventana: &VentanaPrincipal, app: Rc<RefCell<App>>) {
             Some(Pregunta::Descartar) => form_ui::cerrar(&ventana, &mut app),
             Some(Pregunta::DescartarOp) => inversiones::operacion::cerrar(&ventana, &mut app),
             Some(Pregunta::Restaurar(ruta)) => restaurar_ui::restaurar(&ventana, &mut app, &ruta),
+            Some(Pregunta::DesinstalarTodo) => actualizar::confirmar_desinstalar(&mut app, true),
             Some(Pregunta::Exportar(archivos)) => config_ui::escribir(&ventana, &archivos),
             None => {}
         }
@@ -269,5 +276,6 @@ pub fn revisar_fecha(ventana: &VentanaPrincipal, app: &mut App) {
     if hoy != app.hoy {
         app.hoy = hoy;
         refrescar(ventana, app);
+        actualizar::buscar_si_toca(ventana, app);
     }
 }

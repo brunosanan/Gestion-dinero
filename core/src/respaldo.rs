@@ -29,7 +29,12 @@ const PREFIJO_PREVIO: &str = "previo-";
 const PREFIJO_MANUAL: &str = "manual-";
 
 /// Lo de la tabla `config` que es de esta PC y no de los datos: al restaurar no cambia (F5-3).
-const PREFERENCIAS: &[&str] = &["ocultarMontos", "dibujo"];
+const PREFERENCIAS: &[&str] = &[
+    "ocultarMontos",
+    "dibujo",
+    "actualizacionBuscada",
+    "versionSalteada",
+];
 
 /// La copia ya revisada que se usa para restaurar; se borra al terminar.
 const PREPARADA: &str = "restaurando.db";
@@ -368,6 +373,44 @@ fn revisar(archivo: &Path, copia: &Path, preferencias: &[(&str, Option<String>)]
     Ok(())
 }
 
+/* ---------- Borrar todo (al desinstalar) ---------- */
+
+/// Borra los datos y los backups. Solo los archivos de la app: si en la carpeta hay otra cosa (por
+/// ejemplo, algo que exportaste ahí), queda, y la carpeta también.
+pub fn borrar_datos(carpeta: &Path) -> std::io::Result<()> {
+    let es_de_la_app = |n: &str| {
+        [ARCHIVO, "cache.db", PREPARADA]
+            .iter()
+            .any(|a| n == *a || n.strip_prefix(a).is_some_and(|r| r.starts_with('-')))
+            || n.starts_with("gestion-danada-")
+    };
+    let es_backup = |n: &str| {
+        [PREFIJO_DIARIO, PREFIJO_PREVIO, PREFIJO_MANUAL]
+            .iter()
+            .any(|p| n.starts_with(p))
+            && (n.ends_with(".db") || n.ends_with(".tmp"))
+    };
+    borrar_archivos(&carpeta_backups(carpeta), es_backup)?;
+    borrar_archivos(carpeta, es_de_la_app)
+}
+
+/// Borra los archivos que cumplen y, si quedó vacía, la carpeta.
+fn borrar_archivos(carpeta: &Path, cual: impl Fn(&str) -> bool) -> std::io::Result<()> {
+    if !carpeta.is_dir() {
+        return Ok(());
+    }
+    for archivo in std::fs::read_dir(carpeta)? {
+        let ruta = archivo?.path();
+        if ruta.is_file() && cual(nombre(&ruta)) {
+            std::fs::remove_file(ruta)?;
+        }
+    }
+    if std::fs::read_dir(carpeta)?.next().is_none() {
+        std::fs::remove_dir(carpeta)?;
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -641,6 +684,26 @@ mod tests {
         assert!(nombres(&c).iter().any(|n| n.starts_with("gestion-danada-")));
         drop(base);
         std::fs::remove_dir_all(&c).unwrap();
+    }
+
+    #[test]
+    fn borrar_todo_deja_lo_que_no_es_de_la_app() {
+        let c = carpeta("borrar");
+        let base = Base::abrir(&c).unwrap();
+        backup_manual(&base).unwrap();
+        drop(base);
+        for n in ["cache.db", "gestion.db-journal", "gestion-danada-x.db"] {
+            std::fs::write(c.join(n), "").unwrap();
+        }
+        std::fs::write(c.join("gastos.json"), "exportado").unwrap();
+        borrar_datos(&c).unwrap();
+        assert_eq!(nombres(&c), ["gastos.json"]);
+
+        std::fs::remove_file(c.join("gastos.json")).unwrap();
+        drop(Base::abrir(&c).unwrap());
+        borrar_datos(&c).unwrap();
+        assert!(!c.exists());
+        borrar_datos(&c).unwrap();
     }
 
     #[test]

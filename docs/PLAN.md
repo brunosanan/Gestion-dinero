@@ -1,6 +1,6 @@
 # Plan: Gestión de dinero como app de escritorio
 
-> **Revisión 17 (25/12/2026).** Todo decidido. F0 a F5 terminadas. F5 en una entrega: backups diarios, restaurar, exportar en JSON y CSV, y Configuración (decisiones F5-1 a F5-10). Sigue F6.
+> **Revisión 18 (26/12/2026).** Todo decidido. F0 a F6 terminadas. F6: instalador y actualizaciones con Velopack, desinstalar y una sola ventana a la vez (decisiones F6-1 a F6-7). Sigue F7.
 
 ## 0. Punto de partida
 
@@ -17,7 +17,7 @@
 |---|---|---|
 | P1 | Tecnología | **Rust nativo + Slint**. El rendimiento al usarla importa más que el costo de desarrollo |
 | P2 | Proyecto Maven | **Archivar**. Las HU pasan a `docs/`; el repo se archiva en GitHub, confirmándolo en ese momento |
-| P3 | Repo | **Privado** (`Gestion-dinero`). Dónde publicar los instaladores queda **postergado** |
+| P3 | Repo | `Gestion-dinero`, **público** desde la primera versión publicada (F6-1). Los instaladores se publican ahí mismo |
 | P4 | Datos | **SQLite** dentro del programa. **Instalador** por usuario, no portable. Datos aparte del programa |
 | P4b | Montos | **Pesos como centavos enteros** (`$4.500,50` → `450050`). Cantidades y cotizaciones, decimales |
 | P4c | Desinstalar | **Se elige** entre conservar los datos o borrar todo. Si no se puede preguntar, se conservan |
@@ -86,6 +86,13 @@
 | F5-8 | Qué incluye Configuración | Cómo se dibuja la ventana, la fecha `autoFrom` (que ahora queda guardada la primera vez que se abre la app, como en la web), respaldos y exportar, y la carpeta de datos |
 | F5-9 | Una sola ventana, `logs\` y editar categorías | **Al backlog**, no se hacen por ahora |
 | F5-10 | Entregas de F5 | **Una sola** |
+| F6-1 | Dónde se publica | **En este mismo repo, que pasa a ser público** (lo hace el usuario). La app busca las versiones en sus releases de GitHub, sin claves |
+| F6-2 | Cómo se publica | **Con un tag `v…`**: GitHub Actions corre los tests, arma el instalador y deja un release **en borrador**, que el usuario publica con un clic |
+| F6-3 | Desinstalar | **Desde Windows se conservan siempre los datos.** En Configuración, "Desinstalar…" deja elegir entre conservarlos o borrar todo (también los backups), con una segunda confirmación para borrar |
+| F6-4 | Ícono | **Sin ícono por ahora**; lo arma el usuario y se suma después |
+| F6-5 | Primera versión | **0.1.0**, "beta". La 1.0.0, cuando la app se saque de verdad |
+| F6-6 | Una sola ventana | **Entra en F6.** Abrir la app de nuevo trae al frente la que está. La instalada y la de desarrollo son independientes |
+| F6-7 | Visual C++ | **Lo baja el instalador** si a la PC le falta; no va adentro del exe |
 
 ## 2. Arquitectura
 
@@ -121,7 +128,7 @@ flowchart TB
     MKT --> CDB[("cache.db")]
     BK --> BKF[("backups/")]
     MKT --> EXT["data912 · ArgentinaDatos · DolarApi<br/>Binance · CoinGecko"]
-    UPD --> REL["Servidor de releases<br/>(a definir, P3)"]
+    UPD --> REL["Releases de GitHub<br/>(F6-1)"]
 ```
 
 - **`core/` no sabe que existe una ventana:** se testea sola y mañana la puede reusar una app de celular o un bot.
@@ -143,7 +150,6 @@ flowchart LR
         D1[("gestion.db  · tus datos")]
         D4[("cache.db  · precios bajados, sin backup")]
         D2["backups\  diarios, mensuales y previos"]
-        D3["logs\  registro de errores"]
     end
     subgraph WIN["Windows"]
         W1["Menú Inicio y escritorio: acceso directo"]
@@ -159,8 +165,8 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    A([Doble clic en GestionDinero-Setup.exe]) --> S["SmartScreen: 'Windows protegió su PC'<br/>→ Más información → Ejecutar de todas formas<br/>(el exe no está firmado)"]
-    S --> B["Se instala en %LOCALAPPDATA%<br/>sin pedir administrador"]
+    A([Doble clic en GestionDinero-win-Setup.exe]) --> S["SmartScreen: 'Windows protegió su PC'<br/>→ Más información → Ejecutar de todas formas<br/>(el exe no está firmado)"]
+    S --> B["Se instala en %LOCALAPPDATA%<br/>sin pedir administrador<br/>(si falta Visual C++, lo baja; ahí Windows sí pide permiso)"]
     B --> C[Acceso en el menú Inicio y en el escritorio]
     C --> D([Primera apertura → ver Arranque])
 ```
@@ -200,9 +206,9 @@ sequenceDiagram
     participant U as Usuario
     participant App
     participant H as Hilo de fondo
-    participant S as Servidor de releases
+    participant S as Releases de GitHub
     participant VP as Velopack
-    App->>H: buscar actualización (una vez por día, o desde Ayuda)
+    App->>H: buscar actualización (una vez por día, o desde Configuración)
     H->>S: ¿hay versión nueva?
     alt hay versión nueva y no fue salteada
         S-->>H: 1.3.0 + notas del CHANGELOG
@@ -230,16 +236,28 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-    A(["Desinstalar<br/>(desde Aplicaciones instaladas o desde Configuración de la app)"]) --> B{¿Se le puede<br/>preguntar al usuario?}
-    B -- sí --> C{"¿Qué hacemos con tus datos?"}
-    C -- Conservar --> K[Se borra solo el programa]
-    C -- Borrar todo --> X["Se borran el programa<br/>y %APPDATA%\GestionDinero"]
-    B -- "no (desinstalación silenciosa)" --> K
+    W(["Desde Windows<br/>(Aplicaciones instaladas)"]) --> K
+    A(["Desde la app<br/>(Configuración → Desinstalar…)"]) --> C{"¿Borrar también<br/>los datos y los backups?"}
+    C -- no --> K[Se borra solo el programa]
+    C -- sí --> S{"Segunda confirmación"}
+    S -- cancelar --> A
+    S -- borrar todo --> X["Se borran el programa y los archivos<br/>de la app en %APPDATA%\GestionDinero"]
     K --> N["Si después se reinstala,<br/>la app encuentra los datos y los usa"]
 ```
 
-> A verificar en F6: si Velopack deja mostrar la pregunta durante la desinstalación.
-> Si no lo permite, la pregunta va en **Configuración → Desinstalar…** de la app, que después lanza el desinstalador.
+> Velopack no deja mostrar ventanas mientras desinstala, por eso la pregunta va en la app. Al borrar todo solo se
+> borran los archivos de la app: si en la carpeta hay otra cosa (por ejemplo, algo exportado ahí), queda.
+
+### Publicar una versión
+
+1. Subir `version` en `Cargo.toml` y, en el CHANGELOG, pasar "Sin publicar" a `## [1.2.3] - AAAA-MM-DD`.
+   Esas notas son las que muestra el aviso.
+2. Commit y push, y después el tag: `git tag v1.2.3` y `git push origin v1.2.3`.
+3. Cuando termina el workflow Release, revisar el borrador en GitHub → Releases y tocar "Publish release".
+   **Sin marcar "pre-release"**: la app no mira esas.
+
+Para probar el instalador sin publicar nada, `tools/empaquetar.ps1 -Prueba <carpeta>`: instala una app aparte, con
+otro nombre y otros datos, que busca las versiones nuevas en esa carpeta.
 
 ## 5. Respaldos
 
@@ -441,7 +459,7 @@ si no hay ninguna, el popup dice "Importación exitosa".
 Al cerrar la app el historial se vacía; para volver más atrás están los backups (§5).
 
 **Perfil de release:** `opt-level = "s"`, `lto = true`, `codegen-units = 1`, `strip = true`, `panic = "abort"`.
-Ante un error grave, antes de cerrarse la app escribe el detalle en `logs\` y muestra un aviso.
+El registro de errores graves en `logs\` quedó en el backlog (F5-9).
 
 ## 9. Estructura del repo
 
@@ -476,16 +494,19 @@ Gestion-dinero/
 │   │   ├── gastos/            resumen, ingresos, egresos, detalle, mejoras
 │   │   └── inversiones/       total, cedears, bitcoin, splits, aportes, plan
 │   └── src/
-│       ├── main.rs            arranque, instancia única, Velopack
+│       ├── main.rs            arranque
+│       ├── instancia.rs       una sola ventana a la vez
+│       ├── actualizar.rs      actualizaciones y desinstalar (Velopack)
 │       ├── atajos.rs
 │       └── pantallas/         conecta cada pantalla .slint con core
 ├── tools/golden/              muestra.mjs arma la muestra; golden.mjs corre la versión JS y genera golden/
 │                              (muestra_inv.mjs y golden_inv.mjs, lo mismo para Inversiones)
+├── tools/empaquetar.ps1       arma el instalador (lo usa release.yml)
 ├── web-legacy/                la app web actual, sin cambios hasta que se reemplace
 ├── docs/                      este plan + HU del proyecto Maven
 ├── .github/workflows/
 │   ├── ci.yml                 en cada push: cargo fmt, clippy y test
-│   └── release.yml            con un tag v1.2.3: tests + Setup.exe (por ahora como artefacto privado)
+│   └── release.yml            con un tag v1.2.3: tests + instalador, en un release en borrador
 ├── CHANGELOG.md
 └── README.md
 ```
@@ -556,8 +577,8 @@ flowchart LR
 | F3 | **Ya podés usar Gastos en la app nueva:** cargar, editar, borrar, deshacer, buscar, pendientes, resumen, detalle, Mejoras. F3a ✅ (ventana, Resumen, listas con filtros y búsqueda, pendientes) · F3b ✅ (cargar, editar, borrar, deshacer) · F3c ✅ (detalle del mes, Mejoras, "Este mes"; con la ventana angosta las tablas se corren de costado y el detalle va en una columna, como la web) |
 | F4 | Inversiones completo: precios con F5, valores a mano que vencen solos, CEDEARs, BTC, splits, total, aportes, plan. F4a ✅ (precios, `cache.db` y todos los cálculos y gráficos, iguales a la web sobre la muestra y sobre tus datos; sin pantallas) · F4b ✅ (pestañas Total, CEDEARs, Bitcoin y Aportes con sus gráficos y tablas, línea de estado de los precios, valores de hoy escritos a mano) · F4c ✅, en una entrega (cargar, editar y borrar operaciones con Ctrl+Z, splits, metas, objetivos, mínimos y la pestaña Plan) |
 | F5 ✅ | Backups solo los días con cambios y con retención; restaurar (también una base dañada); exportar JSON (verificado: tus datos exportados son iguales a los importados) y CSV; pantalla Configuración |
-| F6 | `Setup.exe` que instala, avisa y aplica actualizaciones (probadas desde una carpeta local) y pregunta por los datos al desinstalar |
-| F7 | Todos los atajos, Acerca de (con la mención de Slint), se deja de usar la web |
+| F6 ✅ | `Setup.exe` que instala, avisa y aplica actualizaciones (probadas desde una carpeta local); desinstalar desde la app preguntando por los datos; una sola ventana; tag → release en borrador |
+| F7 | Todos los atajos, Acerca de en Ayuda (lo mínimo, con la mención de Slint, ya está en Configuración desde F6), se deja de usar la web |
 
 Gastos va primero porque es lo que más usás, tiene la mayor parte de los datos y no depende de la red.
 
@@ -590,12 +611,11 @@ desde `main`). Bajar todos los precios de una cartera real tarda menos de medio 
 - Varias cuentas o billeteras (efectivo, banco, USD).
 - Rediseño visual.
 - Exportar a Excel (`.xlsx`): un solo archivo con varias hojas (F5-6).
-- **Una sola ventana a la vez** (P6): abrir la app de nuevo trae al frente la que ya está. Mientras no esté, no conviene
-  tener dos abiertas, sobre todo al restaurar.
 - **Registro de errores** en `logs\` y aviso ante un error grave (§8).
-- **Franja blanca con la placa de video:** más o menos 1 de cada 4 veces, al abrir queda una franja de 25 px abajo (Slint
+- **Franja blanca al abrir:** más o menos 1 de cada 4 veces con la placa de video, y 1 de 16 por software (medido en F6), queda una franja de 25 px abajo (Slint
   crea la superficie antes de que Windows agregue la barra de menú). Se va al cambiar el tamaño. Cambiarlo solo al abrir
-  no alcanzó; probar con una versión nueva de Slint. Por software no pasa.
+  no alcanzó; probar con una versión nueva de Slint.
 - **Editar las categorías** desde la app (§8). Hoy son fijas en el código; la web descarta las que no conoce.
-- Dónde publicar los instaladores y las actualizaciones (P3), y firma de código.
+- Ícono de la app (F6-4).
+- Firma de código: sin ella, Windows avisa "protegió su PC" al instalar.
 - macOS y Linux.

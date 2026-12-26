@@ -1,11 +1,12 @@
 // La pantalla de Configuración (decisiones F5-7 y F5-8). La maneja Rust (app/src/config_ui.rs) con el
 // global `Config`.
 
-import { ComboBox, ScrollView } from "std-widgets.slint";
+import { AboutSlint, ComboBox, ScrollView } from "std-widgets.slint";
 import { Tema } from "tema.slint";
 import { Panel, EncabezadoPanel, Boton, Rotulo } from "componentes.slint";
 import { Calendario, DiaCal, EntradaFecha } from "calendario.slint";
 import { Restaurar } from "restaurar.slint";
+import { Actualizacion } from "actualizar.slint";
 
 export global Config {
     in property <bool> base-ok;
@@ -53,6 +54,7 @@ component Explicacion inherits Text {
 }
 
 export component Configuracion inherits Rectangle {
+    in property <string> version;
     callback abrir-carpeta();
 
     sv := ScrollView {
@@ -200,7 +202,7 @@ export component Configuracion inherits Rectangle {
                         }
                     }
                     Explicacion {
-                        text: "Por software usa mucha menos memoria. Probá la placa de video solo si la ventana responde lento; si al abrir queda una franja blanca abajo, se va cambiando el tamaño de la ventana." + Config.dibujo-nota;
+                        text: "Por software usa mucha menos memoria. Probá la placa de video solo si la ventana responde lento. Si al abrir queda una franja blanca abajo (pasa más con la placa), se va cambiando el tamaño de la ventana." + Config.dibujo-nota;
                     }
                 }
             }
@@ -222,6 +224,42 @@ export component Configuracion inherits Rectangle {
                             clic => {
                                 root.abrir-carpeta();
                             }
+                        }
+                    }
+                }
+            }
+
+            Panel {
+                EncabezadoPanel {
+                    titulo: "Acerca de";
+                    nota: "Versión " + root.version;
+                }
+                Cuerpo {
+                    if Actualizacion.nota != "": Explicacion {
+                        text: Actualizacion.nota;
+                    }
+                    if Actualizacion.instalada: HorizontalLayout {
+                        alignment: start;
+                        spacing: 8px;
+                        Boton {
+                            texto: "Buscar actualizaciones";
+                            clic => {
+                                Actualizacion.buscar();
+                            }
+                        }
+                        Boton {
+                            texto: "Desinstalar…";
+                            clic => {
+                                Actualizacion.borrar-datos = false;
+                                Actualizacion.desinstalar-abierta = true;
+                            }
+                        }
+                    }
+                    // La licencia gratuita de Slint pide mostrar esto en la app.
+                    HorizontalLayout {
+                        alignment: start;
+                        AboutSlint {
+                            preferred-width: 160px;
                         }
                     }
                 }

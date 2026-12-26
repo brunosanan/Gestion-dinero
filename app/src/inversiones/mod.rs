@@ -114,6 +114,11 @@ impl Inversiones {
         self.cache = nueva.cache;
     }
 
+    /// Al salir: que nadie tenga abierto `cache.db`.
+    pub fn cerrar_cache(&mut self) {
+        self.cache = None;
+    }
+
     pub fn recargar(&mut self, base: &Base) -> gestion_core::Resultado<()> {
         self.cartera = Cartera::cargar(base)?;
         Ok(())

@@ -1,24 +1,38 @@
-# Con un tag v1.2.3: tests y versión final.
-# Por ahora el exe queda como artefacto privado del workflow. En F6 se suma el instalador
-# de Velopack, y la publicación espera a que se decida dónde (P3).
+# Con un tag v1.2.3 (decisión F6-2): tests, versión final e instalador de Velopack.
+# Deja un release EN BORRADOR con las notas del CHANGELOG: nadie lo ve hasta que se publica a mano.
 name: Release
 
 on:
   push:
     tags: ["v*"]
 
+permissions:
+  contents: write # para crear el release
+
 jobs:
   build:
     runs-on: windows-latest
+    env:
+      REPO: https://github.com/${{ github.repository }}
+      TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
     steps:
       - uses: actions/checkout@v7
+      # Primero lo rápido: que el tag sea la versión de Cargo.toml y que tenga notas en el CHANGELOG.
+      - name: Revisar versión y notas
+        run: ./tools/empaquetar.ps1 -SoloRevisar -Tag $env:GITHUB_REF_NAME
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Tests
         run: cargo test --workspace
-      - name: Compilar versión final
-        run: cargo build --release -p gestion-dinero
-      - uses: actions/upload-artifact@v7
-        with:
-          name: GestionDinero-${{ github.ref_name }}
-          path: target/release/GestionDinero.exe
+      # La misma versión que el crate `velopack` de app/Cargo.toml.
+      - name: Instalar vpk
+        run: dotnet tool install -g vpk --version 1.2.161
+      # La versión anterior sirve para armar la descarga chica (solo lo que cambió). La primera vez no hay.
+      - name: Bajar la versión anterior
+        continue-on-error: true
+        run: vpk download github --repoUrl $env:REPO --token $env:TOKEN
+      - name: Armar el instalador
+        run: ./tools/empaquetar.ps1
+      - name: Subir el borrador
+        run: vpk upload github --repoUrl $env:REPO --token $env:TOKEN --tag $env:GITHUB_REF_NAME --releaseName "Gestión de dinero $env:GITHUB_REF_NAME"

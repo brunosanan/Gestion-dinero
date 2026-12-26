@@ -5,6 +5,10 @@ y MAYOR cuando cambia mucho. Las notas de cada versión son las que muestra el a
 
 ## [Sin publicar]
 
+## [0.1.0] - 2026-12-26
+
+Primera versión para instalar. Es una beta: va a cambiar seguido.
+
 ### Agregado
 - Esqueleto de la app de escritorio en Rust + Slint (F0): workspace `core/` + `app/`, CI en GitHub Actions.
 - `core::dinero::Pesos`: montos en centavos enteros, con formato `$ 1.234` y `$ 1.234,56`.
@@ -57,6 +61,12 @@ y MAYOR cuando cambia mucho. Las notas de cada versión son las que muestra el a
 - Exportar (F5): Todo, Gastos o Inversiones, en JSON (los mismos archivos que la web) o en CSV para Excel.
 - Pantalla Configuración (F5), abajo en la barra lateral: respaldos, exportar, desde qué fecha entran las operaciones de
   Inversiones a Gastos, dibujar por software o con la placa de video, y la carpeta de datos.
+- Instalador para Windows (F6): instala por usuario, con accesos en el escritorio y el menú Inicio.
+- Actualizaciones (F6): una vez por día la app se fija si hay una versión nueva, muestra qué cambió y pregunta antes de
+  bajarla. Se instala reiniciando o al cerrar la app, y se puede saltear una versión. También se puede buscar a mano desde
+  Configuración.
+- Desinstalar (F6): desde Windows los datos se conservan siempre; desde Configuración se puede elegir borrarlos también.
+- Una sola ventana (F6): si la app ya está abierta, abrirla de nuevo la trae al frente.
 
 ### Corregido
 - Sin haber importado un `gastos.json`, la fecha desde la que las operaciones de Inversiones cuentan en Gastos no quedaba

@@ -25,9 +25,9 @@ antes de proponer o cambiar algo. Lo que ya se hizo está en [`CHANGELOG.md`](CH
 
 ## Estado
 
-F0 a F5 terminadas (Gastos e Inversiones completos, backups, restaurar, exportar y Configuración).
-**Sigue F6** (instalador con Velopack), empezando por sus decisiones. Después F7 (atajos, Acerca de,
-dejar la web). Ver "Fases" en el PLAN.
+F0 a F6 terminadas (Gastos e Inversiones completos, backups, exportar, Configuración, instalador y
+actualizaciones con Velopack, una sola ventana). **Sigue F7** (atajos, Acerca de, dejar la web),
+empezando por sus decisiones. Ver "Fases" en el PLAN.
 
 ## Comandos
 
@@ -51,6 +51,10 @@ Los golden comparan los cálculos de Rust con los de la web (`tools/golden/`, co
   lugar temporal y volvela a poner al terminar.
 - Si la carpeta está vacía (PC nueva), se cargan datos desde el menú Archivo → "Importar gastos.json
   de la web…" y "Importar cartera.json de la web…" (los JSON los copia el usuario a mano).
+- Una sola ventana a la vez: si el usuario tiene abierta la de desarrollo, abrir otra solo trae la suya al
+  frente y sale.
+- Instalador: `tools/empaquetar.ps1 -Prueba <carpeta>` arma uno aparte (otro nombre, otros datos). El crate
+  `velopack` y `vpk` tienen que ser de la misma versión.
 
 ## Probar en pantalla
 

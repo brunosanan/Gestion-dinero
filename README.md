@@ -7,11 +7,19 @@ App de escritorio para Windows con dos módulos:
 
 Está hecha en **Rust + [Slint](https://slint.dev)**, guarda los datos en **SQLite** y se instala con **Velopack**.
 
-> **Estado:** en desarrollo. Gastos e Inversiones ya están completos, con backups, exportar y
-> Configuración (fases F0 a F5); faltan el instalador (F6) y las terminaciones (F7).
-> Hasta entonces, la versión que se usa es la web, en [`web-legacy/`](web-legacy/README.md). El plan
+> **Estado:** beta. Gastos e Inversiones están completos, con backups, exportar, instalador y actualizaciones
+> (fases F0 a F6); faltan las terminaciones (F7). La versión web anterior está en
+> [`web-legacy/`](web-legacy/README.md). El plan
 > completo, con decisiones y diagramas, está en [`docs/PLAN.md`](docs/PLAN.md). Si trabajás con un
 > agente (Claude Code), sus instrucciones están en [`CLAUDE.md`](CLAUDE.md).
+
+## Instalar
+
+Bajá `GestionDinero-win-Setup.exe` de la [última versión](https://github.com/brunosanan/Gestion-dinero/releases/latest)
+y abrilo (Windows 10/11 de 64 bits). Como no está firmado, Windows muestra "Windows protegió su PC": tocá
+**Más información → Ejecutar de todas formas**. La app avisa sola cuando hay una versión nueva.
+
+Para desinstalarla, desde Windows (conserva tus datos) o desde Configuración → Desinstalar… (podés borrarlos).
 
 ## Requisitos para compilar
 
@@ -34,6 +42,8 @@ cargo build --release -p gestion-dinero  # versión final: target\release\Gestio
 
 La primera compilación tarda varios minutos porque baja y compila Slint; las siguientes son rápidas.
 
+Cómo publicar una versión y cómo probar el instalador: "Publicar una versión" en [`docs/PLAN.md`](docs/PLAN.md).
+
 ## Estructura
 
 ```
@@ -41,7 +51,8 @@ core/        lógica en Rust puro, sin interfaz: datos, cálculos, base, APIs. C
 app/         la ventana: pantallas en app/ui/*.slint y el código que las conecta con core.
 web-legacy/  la versión web actual, sin cambios hasta que la app nueva la reemplace.
 docs/        plan (PLAN.md) e historias de usuario (hu/).
-tools/       golden/ (cálculos de la web para comparar) y captura.ps1 (probar la app en pantalla).
+tools/       golden/ (cálculos de la web para comparar), captura.ps1 (probar la app en pantalla)
+             y empaquetar.ps1 (armar el instalador).
 ```
 
 `core/` no depende de `app/`: los cálculos se pueden probar sin abrir ninguna ventana.
@@ -59,4 +70,4 @@ Ver [`CHANGELOG.md`](CHANGELOG.md).
 ## Licencias de terceros
 
 La interfaz usa Slint bajo su *Royalty-free license*, que pide mencionar a Slint en la app
-(irá en Ayuda → Acerca de).
+(está en Configuración → Acerca de).

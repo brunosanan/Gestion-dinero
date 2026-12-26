@@ -1,6 +1,7 @@
 // En la versión final no se abre la consola negra de fondo; al desarrollar, sí (sirve para ver errores).
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod actualizar;
 mod calendario;
 mod cambios_ui;
 mod config_ui;
@@ -10,6 +11,7 @@ mod estado;
 mod form_ui;
 mod gastos_ui;
 mod importar_ui;
+mod instancia;
 mod inversiones;
 mod md;
 mod mejoras_ui;
@@ -28,6 +30,14 @@ use slint::{ComponentHandle, Timer, TimerMode};
 slint::include_modules!();
 
 fn main() -> Result<(), slint::PlatformError> {
+    // En este orden: los avisos de Velopack van aunque haya una ventana abierta, y una actualización
+    // pendiente solo se instala si no la hay.
+    actualizar::atender_avisos();
+    let Some(instancia) = instancia::tomar() else {
+        return Ok(()); // la otra ventana ya viene al frente
+    };
+    actualizar::iniciar();
+
     // La base se abre antes que la ventana porque dice cómo dibujarla.
     let carpeta = rutas::carpeta_datos();
     let abierta = Base::abrir(&carpeta);
@@ -63,16 +73,20 @@ fn main() -> Result<(), slint::PlatformError> {
     // Los precios vencidos se piden en segundo plano; la ventana ya muestra los últimos guardados.
     inversiones::actualizar_precios(&ventana, &mut app.borrow_mut(), false);
     estado::conectar(&ventana, app.clone());
+    actualizar::buscar_si_toca(&ventana, &mut app.borrow_mut());
+    instancia.escuchar(&ventana);
 
     // Una vez por minuto se fija si cambió el día (decisión F3-8).
     let reloj = Timer::default();
-    let v = ventana.as_weak();
+    let (v, a) = (ventana.as_weak(), app.clone());
     reloj.start(TimerMode::Repeated, Duration::from_secs(60), move || {
-        if let (Some(ventana), Ok(mut app)) = (v.upgrade(), app.try_borrow_mut()) {
+        if let (Some(ventana), Ok(mut app)) = (v.upgrade(), a.try_borrow_mut()) {
             estado::revisar_fecha(&ventana, &mut app);
         }
     });
 
     // Muestra la ventana y espera hasta que se cierre.
-    ventana.run()
+    ventana.run()?;
+    actualizar::terminar(&mut app.borrow_mut());
+    Ok(())
 }

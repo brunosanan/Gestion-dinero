@@ -27,7 +27,8 @@ export { PlanUi, FormOp, OpCargadaUi, SplitsInv, SugerenciaUi }
 // Módulos (barra lateral) y pestañas de Gastos.
 import { Config, Configuracion } from "configuracion.slint";
 import { Restaurar, VentanaRestaurar, BackupUi } from "restaurar.slint";
-export { Config, Restaurar, BackupUi }
+import { Actualizacion, VentanaActualizar, VentanaDesinstalar } from "actualizar.slint";
+export { Config, Restaurar, BackupUi, Actualizacion }
 
 export enum Modulo { inversiones, gastos, configuracion }
 
@@ -162,7 +163,9 @@ export component VentanaPrincipal inherits Window {
     in property <string> aviso;
 
     // Con una ventana emergente abierta, los atajos de la ventana no hacen nada.
-    property <bool> libre: !Form.abierto && !FormOp.abierto && !SplitsInv.abierto && !Restaurar.abierto && !root.dialogo-visible;
+    property <bool> libre: !root.ocupada && !Actualizacion.abierta;
+    // El aviso de una versión nueva espera a que se cierre lo que haya abierto.
+    property <bool> ocupada: Form.abierto || FormOp.abierto || SplitsInv.abierto || Restaurar.abierto || Actualizacion.desinstalar-abierta || root.dialogo-visible;
     // En Configuración no hay nada para deshacer: Ctrl+Z es de la sección que se está viendo (F4c-2).
     property <bool> en-configuracion: root.modulo == Modulo.configuracion;
     changed en-configuracion => {
@@ -565,6 +568,7 @@ export component VentanaPrincipal inherits Window {
                     property <bool> en-inversiones: root.modulo == Modulo.inversiones;
 
                     if root.en-configuracion: Configuracion {
+                        version: root.version;
                         abrir-carpeta => {
                             root.abrir-carpeta();
                         }
@@ -825,6 +829,21 @@ export component VentanaPrincipal inherits Window {
     }
 
     if Restaurar.abierto: VentanaRestaurar {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        bloqueado: root.dialogo-visible;
+    }
+
+    if Actualizacion.abierta && !root.ocupada: VentanaActualizar {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+    }
+
+    if Actualizacion.desinstalar-abierta: VentanaDesinstalar {
         x: 0;
         y: 0;
         width: root.width;

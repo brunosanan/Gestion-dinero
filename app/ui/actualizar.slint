@@ -1,0 +1,201 @@
+// El aviso de una versión nueva (decisión P7) y la ventana para desinstalar (F6-3). Las maneja Rust
+// (app/src/actualizar.rs) con el global `Actualizacion`.
+
+import { CheckBox, ListView, ProgressIndicator } from "std-widgets.slint";
+import { Tema } from "tema.slint";
+import { Boton, Linea } from "componentes.slint";
+
+export global Actualizacion {
+    // Si no está instalada (la de desarrollo), no se actualiza ni se desinstala.
+    in property <bool> instalada;
+    // Al lado de la versión, en Configuración: "Buscando…", "Tenés la última versión."
+    in property <string> nota;
+    in-out property <bool> abierta;
+    // 0 ofrecer, 1 bajando, 2 lista para instalar, 3 error.
+    in-out property <int> paso;
+    in property <string> version;
+    in property <[Linea]> notas;
+    in property <int> progreso;
+    in property <string> error;
+    in-out property <bool> desinstalar-abierta;
+    in-out property <bool> borrar-datos;
+
+    callback buscar();
+    // Lo llama el hilo de red cuando dejó un mensaje.
+    callback llego();
+    callback bajar();
+    callback saltear();
+    callback reiniciar-ahora();
+    callback al-cerrar();
+    callback desinstalar();
+}
+
+// Fondo oscuro que tapa la ventana, con una tarjeta en el medio. Esc llama a `escape`.
+component Tarjeta inherits Rectangle {
+    in property <string> titulo;
+    in property <length> alto;
+    in property <bool> bloqueado;
+    callback escape();
+    background: #00000088;
+    init => {
+        teclas.focus();
+    }
+    TouchArea { }
+    teclas := FocusScope {
+        key-pressed(e) => {
+            if !root.bloqueado && e.text == Key.Escape {
+                root.escape();
+                return accept;
+            }
+            reject
+        }
+    }
+    Rectangle {
+        width: min(620px, root.width - 48px);
+        height: min(root.alto, root.height - 48px);
+        background: Tema.surface;
+        border-radius: 10px;
+        drop-shadow-blur: 16px;
+        drop-shadow-color: #00000066;
+        VerticalLayout {
+            padding: 20px;
+            spacing: 12px;
+            Text {
+                text: root.titulo;
+                font-size: 18px;
+                font-weight: 600;
+                color: Tema.ink;
+            }
+            @children
+        }
+    }
+}
+
+component Parrafo inherits Text {
+    color: Tema.ink;
+    wrap: word-wrap;
+}
+
+export component VentanaActualizar inherits Tarjeta {
+    titulo: Actualizacion.paso == 2 ? "La versión " + Actualizacion.version + " está lista"
+        : Actualizacion.paso == 3 ? "No se pudo bajar la actualización"
+        : "Hay una versión nueva: " + Actualizacion.version;
+    alto: Actualizacion.paso == 0 ? 480px : 220px;
+    // Mientras baja no se cierra.
+    escape => {
+        if Actualizacion.paso == 0 || Actualizacion.paso == 3 {
+            Actualizacion.abierta = false;
+        } else if Actualizacion.paso == 2 {
+            Actualizacion.al-cerrar();
+        }
+    }
+
+    if Actualizacion.paso == 0: ListView {
+        vertical-stretch: 1;
+        for l in Actualizacion.notas: VerticalLayout {
+            padding-top: 4px;
+            padding-bottom: 4px;
+            padding-right: 12px;
+            Parrafo {
+                text: l.detalle == "" ? l.texto : "• " + l.texto;
+                font-weight: l.detalle == "" ? 600 : 400;
+            }
+        }
+    }
+    if Actualizacion.paso == 1: Parrafo {
+        text: "Bajando… " + Actualizacion.progreso + "%";
+    }
+    if Actualizacion.paso == 1: ProgressIndicator {
+        progress: Actualizacion.progreso / 100;
+    }
+    if Actualizacion.paso == 2: Parrafo {
+        text: "¿Reiniciar la app ahora para instalarla, o instalarla cuando la cierres? Tus datos no cambian.";
+    }
+    if Actualizacion.paso == 3: Parrafo {
+        text: Actualizacion.error + "\n\nLa app sigue funcionando como hasta ahora.";
+    }
+    if Actualizacion.paso != 0: Rectangle {
+        vertical-stretch: 1;
+    }
+    HorizontalLayout {
+        spacing: 8px;
+        if Actualizacion.paso == 0: Boton {
+            texto: "Saltear esta versión";
+            clic => {
+                Actualizacion.saltear();
+            }
+        }
+        Rectangle {
+            horizontal-stretch: 1;
+        }
+        if Actualizacion.paso == 0: Boton {
+            texto: "Ahora no";
+            clic => {
+                Actualizacion.abierta = false;
+            }
+        }
+        if Actualizacion.paso == 0: Boton {
+            texto: "Actualizar";
+            primario: true;
+            clic => {
+                Actualizacion.bajar();
+            }
+        }
+        if Actualizacion.paso == 2: Boton {
+            texto: "Al cerrar la app";
+            clic => {
+                Actualizacion.al-cerrar();
+            }
+        }
+        if Actualizacion.paso == 2: Boton {
+            texto: "Reiniciar ahora";
+            primario: true;
+            clic => {
+                Actualizacion.reiniciar-ahora();
+            }
+        }
+        if Actualizacion.paso == 3: Boton {
+            texto: "Cerrar";
+            primario: true;
+            clic => {
+                Actualizacion.abierta = false;
+            }
+        }
+    }
+}
+
+export component VentanaDesinstalar inherits Tarjeta {
+    titulo: "Desinstalar Gestión de dinero";
+    alto: 250px;
+    escape => {
+        Actualizacion.desinstalar-abierta = false;
+    }
+
+    Parrafo {
+        text: "Se borra el programa de esta PC. Tus datos y los backups se conservan: si volvés a instalarlo, aparecen como los dejaste.";
+    }
+    CheckBox {
+        text: "Borrar también mis datos y los backups";
+        checked <=> Actualizacion.borrar-datos;
+    }
+    Rectangle {
+        vertical-stretch: 1;
+    }
+    HorizontalLayout {
+        alignment: end;
+        spacing: 8px;
+        Boton {
+            texto: "Cancelar";
+            clic => {
+                Actualizacion.desinstalar-abierta = false;
+            }
+        }
+        Boton {
+            texto: Actualizacion.borrar-datos ? "Desinstalar…" : "Desinstalar";
+            primario: true;
+            clic => {
+                Actualizacion.desinstalar();
+            }
+        }
+    }
+}
