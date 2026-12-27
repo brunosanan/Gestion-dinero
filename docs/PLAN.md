@@ -498,6 +498,7 @@ Gestion-dinero/
 │   └── src/
 │       ├── main.rs            arranque
 │       ├── instancia.rs       una sola ventana a la vez
+│       ├── ventana.rs         traerla al frente y que entre en la pantalla al abrir
 │       ├── actualizar.rs      actualizaciones y desinstalar (Velopack)
 │       ├── atajos.rs
 │       └── pantallas/         conecta cada pantalla .slint con core
@@ -614,9 +615,6 @@ desde `main`). Bajar todos los precios de una cartera real tarda menos de medio 
 - Rediseño visual.
 - Exportar a Excel (`.xlsx`): un solo archivo con varias hojas (F5-6).
 - **Registro de errores** en `logs\` y aviso ante un error grave (§8).
-- **Franja blanca al abrir:** más o menos 1 de cada 4 veces con la placa de video, y 1 de 16 por software (medido en F6), queda una franja de 25 px abajo (Slint
-  crea la superficie antes de que Windows agregue la barra de menú). Se va al cambiar el tamaño. Cambiarlo solo al abrir
-  no alcanzó; probar con una versión nueva de Slint.
 - **Editar las categorías** desde la app (§8). Hoy son fijas en el código; la web descarta las que no conoce.
 - Ícono de la app (F6-4).
 - Firma de código: sin ella, Windows avisa "protegió su PC" al instalar.

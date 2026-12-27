@@ -18,10 +18,11 @@ dirs = "7"
 rfd = { version = "0.18", default-features = false }
 # Instalador y actualizaciones. La misma versión que `vpk` (tools/empaquetar.ps1).
 velopack = "=1.2.161"
-# Una sola ventana a la vez (instancia.rs). Slint y rfd ya las usan.
+# Una sola ventana a la vez y dónde se abre (instancia.rs y ventana.rs). Slint y rfd ya las usan.
 raw-window-handle = "0.6"
 windows-sys = { version = "0.61", features = [
     "Win32_Foundation",
+    "Win32_Graphics_Gdi",
     "Win32_Security",
     "Win32_System_Threading",
     "Win32_UI_WindowsAndMessaging",

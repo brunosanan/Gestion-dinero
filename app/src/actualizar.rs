@@ -29,10 +29,17 @@ const BAJANDO: i32 = 1;
 const LISTA: i32 = 2;
 const ERROR: i32 = 3;
 
+/// El resultado de buscar.
+enum Encontrado {
+    Nueva(Box<UpdateInfo>),
+    AlDia,
+    /// No hay ninguna versión publicada (o las que hay son "pre-release").
+    Nada,
+}
+
 /// Lo que manda el hilo.
 enum Mensaje {
-    /// Terminó de buscar. `None`: no hay nada más nuevo.
-    Busqueda(Result<Option<Box<UpdateInfo>>, String>),
+    Busqueda(Result<Encontrado, String>),
     Bajada(Result<(), String>),
 }
 
@@ -103,7 +110,22 @@ fn iso(f: NaiveDate) -> String {
 
 fn buscar(ventana: &VentanaPrincipal, app: &mut App, a_pedido: bool) {
     let act = &mut app.actualizador;
-    if act.trabajando || act.al_salir.is_some() || administrador().is_err() {
+    if act.trabajando {
+        // Ya está buscando sola: que conteste como si se hubiera buscado con el botón.
+        if a_pedido {
+            act.a_pedido = true;
+            nota(ventana, "Buscando…");
+        }
+        return;
+    }
+    if let Some(AlSalir::Instalar { version, .. }) = &act.al_salir {
+        if a_pedido {
+            let texto = al_cerrar(&version.Version);
+            estado::avisar(ventana, app, &texto);
+        }
+        return;
+    }
+    if act.al_salir.is_some() || administrador().is_err() {
         return;
     }
     act.trabajando = true;
@@ -113,8 +135,9 @@ fn buscar(ventana: &VentanaPrincipal, app: &mut App, a_pedido: bool) {
     let v = ventana.as_weak();
     std::thread::spawn(move || {
         let r = administrador().and_then(|m| match m.check_for_updates() {
-            Ok(UpdateCheck::UpdateAvailable(info)) => Ok(Some(info)),
-            Ok(_) => Ok(None),
+            Ok(UpdateCheck::UpdateAvailable(info)) => Ok(Encontrado::Nueva(info)),
+            Ok(UpdateCheck::NoUpdateAvailable) => Ok(Encontrado::AlDia),
+            Ok(UpdateCheck::RemoteIsEmpty) => Ok(Encontrado::Nada),
             Err(e) => Err(e.to_string()),
         });
         avisar(&buzon, &v, Mensaje::Busqueda(r));
@@ -155,9 +178,12 @@ fn llego(ventana: &VentanaPrincipal, app: &mut App) {
                 .base
                 .as_ref()
                 .and_then(|b| b.config(CLAVE_SALTEADA).ok().flatten());
-            nota(ventana, "Tenés la última versión.");
-            let Some(info) = encontrada else {
-                return;
+            let info = match encontrada {
+                Encontrado::Nueva(info) => info,
+                Encontrado::AlDia => return nota(ventana, "Tenés la última versión."),
+                Encontrado::Nada => {
+                    return nota(ventana, "No se encontró ninguna versión publicada.");
+                }
             };
             let version = info.TargetFullRelease.Version.clone();
             nota(ventana, &format!("Hay una versión nueva: {version}."));
@@ -265,10 +291,14 @@ fn instalar(ventana: &VentanaPrincipal, app: &mut App, ahora: bool) {
     if ahora {
         let _ = slint::quit_event_loop();
     } else {
-        let texto = format!("La versión {version} se instala cuando cierres la app.");
+        let texto = al_cerrar(&version);
         nota(ventana, &texto);
         estado::avisar(ventana, app, &texto);
     }
+}
+
+fn al_cerrar(version: &str) -> String {
+    format!("La versión {version} se instala cuando cierres la app.")
 }
 
 fn saltear(ventana: &VentanaPrincipal, app: &mut App) {

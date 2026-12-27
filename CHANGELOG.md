@@ -5,6 +5,13 @@ y MAYOR cuando cambia mucho. Las notas de cada versión son las que muestra el a
 
 ## [Sin publicar]
 
+## [0.1.1] - 2026-12-27
+
+### Corregido
+- A veces la ventana se abría con la parte de abajo fuera de la pantalla. Ahora siempre entra, y en pantallas chicas se achica.
+- "Buscar actualizaciones" decía "Tenés la última versión" aunque no encontrara ninguna publicada.
+- "Buscar actualizaciones" no contestaba si la app ya estaba buscando sola o si había una versión esperando a que la cierres.
+
 ## [0.1.0] - 2026-12-26
 
 Primera versión para instalar. Es una beta: va a cambiar seguido.

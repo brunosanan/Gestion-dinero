@@ -17,6 +17,7 @@ mod md;
 mod mejoras_ui;
 mod restaurar_ui;
 mod rutas;
+mod ventana;
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -84,6 +85,8 @@ fn main() -> Result<(), slint::PlatformError> {
             estado::revisar_fecha(&ventana, &mut app);
         }
     });
+
+    ventana::encajar_al_abrir(ventana.as_weak(), 200);
 
     // Muestra la ventana y espera hasta que se cierre.
     ventana.run()?;

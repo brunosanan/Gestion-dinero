@@ -4,17 +4,14 @@
 //! existe, la segunda lo dispara y se cierra; la primera lo está esperando y se trae al frente.
 //! El nombre cambia entre la app instalada y la de desarrollo: usan datos distintos y son independientes.
 
-use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use slint::ComponentHandle;
 use windows_sys::Win32::Foundation::{ERROR_ALREADY_EXISTS, GetLastError, HANDLE, WAIT_OBJECT_0};
 use windows_sys::Win32::System::Threading::{
     CreateEventW, INFINITE, SetEvent, WaitForSingleObject,
 };
-use windows_sys::Win32::UI::WindowsAndMessaging::{
-    ASFW_ANY, AllowSetForegroundWindow, IsIconic, SW_RESTORE, SetForegroundWindow, ShowWindow,
-};
+use windows_sys::Win32::UI::WindowsAndMessaging::{ASFW_ANY, AllowSetForegroundWindow};
 
-use crate::{VentanaPrincipal, rutas};
+use crate::{VentanaPrincipal, rutas, ventana};
 
 /// El evento de esta app. Windows lo borra solo cuando el programa termina, también si se cuelga.
 pub struct Instancia(HANDLE);
@@ -44,38 +41,23 @@ pub fn tomar() -> Option<Instancia> {
 
 impl Instancia {
     /// Espera en un hilo a que se abra otra app, y trae esta ventana al frente cada vez.
-    pub fn escuchar(&self, ventana: &VentanaPrincipal) {
+    pub fn escuchar(&self, principal: &VentanaPrincipal) {
         if self.0.is_null() {
             return;
         }
         // Un HANDLE no se puede pasar a otro hilo; el número, sí. No se cierra mientras la app viva.
         let evento = self.0 as isize;
-        let v = ventana.as_weak();
+        let v = principal.as_weak();
         std::thread::spawn(move || {
             // SAFETY: el evento sigue abierto hasta que termina el programa.
             while unsafe { WaitForSingleObject(evento as HANDLE, INFINITE) } == WAIT_OBJECT_0 {
                 let v = v.clone();
                 let _ = slint::invoke_from_event_loop(move || {
-                    if let Some(ventana) = v.upgrade() {
-                        al_frente(&ventana);
+                    if let Some(v) = v.upgrade() {
+                        ventana::al_frente(&v);
                     }
                 });
             }
         });
-    }
-}
-
-fn al_frente(ventana: &VentanaPrincipal) {
-    let manija = ventana.window().window_handle();
-    let Ok(RawWindowHandle::Win32(h)) = manija.window_handle().map(|h| h.as_raw()) else {
-        return;
-    };
-    let hwnd = h.hwnd.get() as *mut core::ffi::c_void;
-    // SAFETY: `hwnd` es la ventana de esta app, que está abierta (la tenemos en `ventana`).
-    unsafe {
-        if IsIconic(hwnd) != 0 {
-            ShowWindow(hwnd, SW_RESTORE);
-        }
-        SetForegroundWindow(hwnd);
     }
 }

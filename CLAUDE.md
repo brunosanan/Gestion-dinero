@@ -67,6 +67,7 @@ captura con PrintWindow. El uso está al principio del script. Reglas:
 - Abrir la app con `Start-Process -PassThru`, anotar el PID y cerrar **solo ese** al terminar. Hay que
   cerrarla antes de compilar (si no, el exe queda bloqueado).
 - Ctrl/Alt/Mayús y el menú de arriba no se pueden probar así: decile al usuario qué probar a mano.
+- En las capturas, lo que queda fuera de la pantalla sale blanco (no es un error de dibujo).
 - La ventana arranca en 1240×820; lo que se vea tiene que entrar en ese tamaño.
 
 ## Estructura y convenciones
