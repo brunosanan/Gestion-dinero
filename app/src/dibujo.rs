@@ -39,7 +39,7 @@ impl Dibujo {
     pub fn nombre(self) -> &'static str {
         match self {
             Dibujo::Software => "software",
-            Dibujo::PlacaDeVideo => "placa de video",
+            Dibujo::PlacaDeVideo => "tarjeta gráfica",
         }
     }
 }

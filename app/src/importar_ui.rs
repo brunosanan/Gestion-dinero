@@ -27,7 +27,7 @@ fn importar(ventana: &VentanaPrincipal, app: &Rc<RefCell<App>>, modulo: Modulo) 
     // El diálogo se abre antes de tomar el estado, y atado a la ventana: mientras está abierto,
     // la ventana no responde a otros clics.
     let Some(ruta) = rfd::FileDialog::new()
-        .set_title(format!("Elegí el {} de la versión web", modulo.archivo()))
+        .set_title(format!("Elegir el {} de la versión web", modulo.archivo()))
         .add_filter("JSON", &["json"])
         .set_parent(&ventana.window().window_handle())
         .pick_file()
@@ -72,13 +72,13 @@ fn importar(ventana: &VentanaPrincipal, app: &Rc<RefCell<App>>, modulo: Modulo) 
     let nuevos: usize = preparado.a_importar().iter().map(|(_, n)| n).sum();
     let mut mensaje = format!(
         "Ya hay {actuales} registros de {}. Se van a reemplazar por los {nuevos} del archivo. \
-         Antes se hace un backup.",
+         Antes se hace una copia de seguridad.",
         modulo.nombre()
     );
     let descartadas = preparado.descartadas().len();
     if descartadas > 0 {
         mensaje.push_str(&format!(
-            "\n\nOjo: {descartadas} filas del archivo no se pueden importar. Al terminar te muestro cuáles."
+            "\n\nAtención: {descartadas} filas del archivo no se pueden importar. Al terminar se muestra cuáles."
         ));
     }
     estado::preguntar(
@@ -167,7 +167,7 @@ fn mostrar_informe(ventana: &VentanaPrincipal, informe: &Informe) {
         )
     };
     let mensaje = match &informe.backup {
-        Some(ruta) => format!("{mensaje}\nBackup previo: {}", ruta.display()),
+        Some(ruta) => format!("{mensaje}\nCopia de seguridad previa: {}", ruta.display()),
         None => mensaje,
     };
     aviso(ventana, &titulo, &mensaje, lineas);

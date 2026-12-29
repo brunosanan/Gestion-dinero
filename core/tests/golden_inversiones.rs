@@ -353,6 +353,31 @@ fn calcular_todo(esc: &Value) -> Value {
 
 /* ---------- Comparación ---------- */
 
+/// Los textos de la app son más neutros que los de la web (decisión U-1): qué dice cada una.
+const TEXTOS: [(&str, &str); 7] = [
+    ("Apretá Actualizar precios", "Presionar Actualizar precios"),
+    ("Cargá operaciones", "Cargar operaciones"),
+    ("Cargá tus objetivos", "Cargar los objetivos"),
+    (
+        "Poné cuántos pesos vas a invertir.",
+        "Ingresar cuántos pesos se van a invertir.",
+    ),
+    (
+        "más de lo que vas a invertir. Bajalos o subí el monto.",
+        "más de lo que se va a invertir. Reducirlos o aumentar el importe.",
+    ),
+    ("a tus compras", "a las compras"),
+    ("uniendo tus precios", "uniendo los precios"),
+];
+
+/// Un texto de la web como lo escribe la app. `Intl.NumberFormat` separa "$" del número con un
+/// espacio duro.
+fn como_la_app(web: &str) -> String {
+    TEXTOS
+        .iter()
+        .fold(web.replace('\u{a0}', " "), |t, (de, a)| t.replace(de, a))
+}
+
 fn comparar(ruta: &str, rust: &Value, web: &Value, difs: &mut Vec<String>) {
     match (rust, web) {
         (Value::Number(a), Value::Number(b)) => {
@@ -361,9 +386,8 @@ fn comparar(ruta: &str, rust: &Value, web: &Value, difs: &mut Vec<String>) {
                 difs.push(format!("{ruta}: rust {a} ≠ web {b}"));
             }
         }
-        // Intl.NumberFormat separa "$" del número con un espacio duro.
         (Value::String(a), Value::String(b)) => {
-            if a.replace('\u{a0}', " ") != b.replace('\u{a0}', " ") {
+            if a.replace('\u{a0}', " ") != como_la_app(b) {
                 difs.push(format!("{ruta}: rust {a:?} ≠ web {b:?}"));
             }
         }

@@ -129,7 +129,7 @@ pub fn pintar(
             format!("{cumplidos} de {}", con_meta.len())
         },
         if con_meta.is_empty() {
-            "Cargá una meta".into()
+            "Sin metas cargadas".into()
         } else {
             format!(
                 "{} de los meses con meta",
@@ -181,11 +181,11 @@ pub fn pintar(
         barras: modelo(barras),
         eje: modelo(eje.into_iter().map(Into::into).collect()),
         nota: if hay && !periodos.inicios().is_empty() {
-            "BTC pasado a dólares al CCL de cada compra. Cada mes va desde que cobrás el sueldo hasta el cobro siguiente."
+            "BTC pasado a dólares al CCL de cada compra. Cada mes va desde que se cobra el sueldo hasta el cobro siguiente."
         } else if hay {
             "BTC pasado a dólares al CCL de cada compra."
         } else {
-            "Cargá compras para ver tus aportes."
+            "Cargar compras para ver los aportes."
         }
         .into(),
         hay_metas: !c.metas.is_empty(),

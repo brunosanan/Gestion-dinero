@@ -91,10 +91,10 @@ impl ErrorPlan {
                 "Los objetivos tienen que sumar 100% (ahora suman {}%).",
                 numero(*suman, 2)
             ),
-            ErrorPlan::SinObjetivos => "Cargá tus objetivos para ver qué comprar.".into(),
-            ErrorPlan::SinMonto => "Poné cuántos pesos vas a invertir.".into(),
+            ErrorPlan::SinObjetivos => "Cargar los objetivos para ver qué comprar.".into(),
+            ErrorPlan::SinMonto => "Ingresar cuántos pesos se van a invertir.".into(),
             ErrorPlan::FaltanPrecios(f) => format!(
-                "Faltan precios de hoy{}. Apretá Actualizar precios.",
+                "Faltan precios de hoy{}. Presionar Actualizar precios.",
                 if f.is_empty() {
                     String::new()
                 } else {
@@ -103,7 +103,7 @@ impl ErrorPlan {
             ),
             ErrorPlan::FaltaPrecio(f) => format!("Falta el precio de hoy de {}.", f.join(", ")),
             ErrorPlan::Minimos { pesos } => format!(
-                "Los mínimos suman {}, más de lo que vas a invertir. Bajalos o subí el monto.",
+                "Los mínimos suman {}, más de lo que se va a invertir. Reducirlos o aumentar el importe.",
                 a_centavos(pesos.round()).fmt_entero()
             ),
         }

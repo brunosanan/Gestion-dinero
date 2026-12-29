@@ -84,7 +84,7 @@ fn resumen(c: &Cartera, m: &Mercado, t: &Total, hoy: NaiveDate, f: Montos) -> Ve
         String::new()
     };
     v.push(stat(
-        "Costo de lo que tenés",
+        "Costo de la cartera",
         if t.abiertas > 0 {
             f.usd0(t.costo_todo)
         } else {
@@ -131,7 +131,7 @@ fn resumen(c: &Cartera, m: &Mercado, t: &Total, hoy: NaiveDate, f: Montos) -> Ve
             "Rendimiento anual (TIR)",
             format!("{} anual", pct(r)),
             format!(
-                "En dólares, desde {}, según cuándo pusiste cada peso",
+                "En dólares, desde {}, según cuándo se invirtió cada peso",
                 fecha(desde)
             ),
             tono(r),
@@ -186,9 +186,9 @@ fn pintar_torta(c: &Cartera, t: &Total, f: Montos) -> TortaUi {
     if t.items.is_empty() || t.valor.is_nan() || t.valor <= 0.0 {
         return TortaUi {
             nota: if t.abiertas > 0 {
-                "Faltan precios o el CCL de hoy para armar el gráfico. Apretá Actualizar precios o cargalos a mano en cada pestaña."
+                "Faltan precios o el CCL de hoy para armar el gráfico. Presionar Actualizar precios o cargarlos manualmente en cada pestaña."
             } else {
-                "Cargá operaciones en CEDEARs o Bitcoin para ver la composición."
+                "Cargar operaciones en CEDEARs o Bitcoin para ver la composición."
             }
             .into(),
             ..Default::default()
@@ -344,9 +344,9 @@ fn pintar_dia(m: &Mercado, t: &Total) -> TotalUi {
     if filas.is_empty() {
         return TotalUi {
             nota_dia: if t.items.is_empty() {
-                "Cuando tengas posiciones, acá vas a ver cuánto se movieron hoy."
+                "Cuando haya posiciones, aquí se va a ver cuánto se movieron hoy."
             } else {
-                "Todavía no hay datos para calcular la variación. Apretá Actualizar precios."
+                "Todavía no hay datos para calcular la variación. Presionar Actualizar precios."
             }
             .into(),
             ..Default::default()

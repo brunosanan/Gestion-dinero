@@ -8,7 +8,7 @@ import { Boton, Linea } from "componentes.slint";
 export global Actualizacion {
     // Si no está instalada (la de desarrollo), no se actualiza ni se desinstala.
     in property <bool> instalada;
-    // Al lado de la versión, en Configuración: "Buscando…", "Tenés la última versión."
+    // Al lado de la versión, en Configuración: "Buscando…", "Esta es la última versión."
     in property <string> nota;
     in-out property <bool> abierta;
     // 0 ofrecer, 1 bajando, 2 lista para instalar, 3 error.
@@ -78,7 +78,7 @@ component Parrafo inherits Text {
 
 export component VentanaActualizar inherits Tarjeta {
     titulo: Actualizacion.paso == 2 ? "La versión " + Actualizacion.version + " está lista"
-        : Actualizacion.paso == 3 ? "No se pudo bajar la actualización"
+        : Actualizacion.paso == 3 ? "No se pudo descargar la actualización"
         : "Hay una versión nueva: " + Actualizacion.version;
     alto: Actualizacion.paso == 0 ? 480px : 220px;
     // Mientras baja no se cierra.
@@ -103,13 +103,13 @@ export component VentanaActualizar inherits Tarjeta {
         }
     }
     if Actualizacion.paso == 1: Parrafo {
-        text: "Bajando… " + Actualizacion.progreso + "%";
+        text: "Descargando… " + Actualizacion.progreso + "%";
     }
     if Actualizacion.paso == 1: ProgressIndicator {
         progress: Actualizacion.progreso / 100;
     }
     if Actualizacion.paso == 2: Parrafo {
-        text: "¿Reiniciar la app ahora para instalarla, o instalarla cuando la cierres? Tus datos no cambian.";
+        text: "¿Reiniciar la app ahora para instalarla, o instalarla al cerrarla? Los datos no cambian.";
     }
     if Actualizacion.paso == 3: Parrafo {
         text: Actualizacion.error + "\n\nLa app sigue funcionando como hasta ahora.";
@@ -120,7 +120,7 @@ export component VentanaActualizar inherits Tarjeta {
     HorizontalLayout {
         spacing: 8px;
         if Actualizacion.paso == 0: Boton {
-            texto: "Saltear esta versión";
+            texto: "Omitir esta versión";
             clic => {
                 Actualizacion.saltear();
             }
@@ -172,10 +172,10 @@ export component VentanaDesinstalar inherits Tarjeta {
     }
 
     Parrafo {
-        text: "Se borra el programa de esta PC. Tus datos y los backups se conservan: si volvés a instalarlo, aparecen como los dejaste.";
+        text: "Se borra el programa de esta PC. Los datos y las copias de seguridad se conservan: al volver a instalarlo, aparecen como estaban.";
     }
     CheckBox {
-        text: "Borrar también mis datos y los backups";
+        text: "Borrar también los datos y las copias de seguridad";
         checked <=> Actualizacion.borrar-datos;
     }
     Rectangle {

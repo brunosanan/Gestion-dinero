@@ -156,7 +156,7 @@ fn detalle(r: &Resumen, i: usize, app: &App, colores: &Colores) -> DetalleMesUi 
         Some(x) => (
             format!("{}%", (x * 100.0).round() as i64),
             format!(
-                "de lo que cobraste ({}) después de los gastos",
+                "de lo cobrado ({}) después de los gastos",
                 entero(f.liquidos, ocultar)
             ),
             i32::from(x < 0.0),
@@ -164,7 +164,7 @@ fn detalle(r: &Resumen, i: usize, app: &App, colores: &Colores) -> DetalleMesUi 
     };
     let kpis = vec![
         KpiUi {
-            k: "Gastaste".into(),
+            k: "Gastado".into(),
             v: plata(f.gasto, ocultar).into(),
             tono: 0,
             s: md::texto(&gastaste),
@@ -176,7 +176,7 @@ fn detalle(r: &Resumen, i: usize, app: &App, colores: &Colores) -> DetalleMesUi 
             s: md::plano(&format!("{} días{hasta}", d.dias)),
         },
         KpiUi {
-            k: "Te quedó".into(),
+            k: "Ahorro".into(),
             v: quedo.into(),
             tono: quedo_tono,
             s: md::plano(&quedo_sub),

@@ -81,7 +81,7 @@ component Titulos inherits Rectangle {
             color: Tema.muted;
         }
         Text {
-            text: "MONTO";
+            text: "IMPORTE";
             width: Columnas.monto;
             horizontal-alignment: right;
             vertical-alignment: center;
@@ -550,7 +550,7 @@ export component Lista inherits Panel {
                         }
                     }
                     Guia {
-                        text: "Buscar por descripción o monto (Ctrl+F)";
+                        text: "Buscar por descripción o importe (Ctrl+F)";
                         height: parent.height;
                         vacio: root.buscar == "";
                     }
@@ -652,7 +652,7 @@ export component Pendientes inherits Panel {
         padding-top: 10px;
         padding-bottom: 14px;
         Text {
-            text: "Egresos con fecha posterior a hoy. En los balances y en los gastos del mes ya cuentan como gastados, porque esa plata queda apartada. El día de su fecha pasan solos a la lista de egresos.";
+            text: "Egresos con fecha posterior a hoy. En los balances y en los gastos del mes ya cuentan como gastados, porque ese dinero queda reservado. El día de su fecha pasan solos a la lista de egresos.";
             font-size: 12.5px;
             color: Tema.muted;
             wrap: word-wrap;

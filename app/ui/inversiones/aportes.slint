@@ -190,7 +190,7 @@ export component AportesInv inherits Rectangle {
             Panel {
                 EncabezadoPanel {
                     titulo: "Meta mensual";
-                    nota: "Si la cambiás, cargá la nueva desde el mes en que empieza.";
+                    nota: "Para cambiarla, cargar la nueva desde el mes en que empieza.";
                 }
                 HorizontalLayout {
                     padding-left: 18px;
@@ -245,7 +245,7 @@ export component AportesInv inherits Rectangle {
                     }
                 }
                 if !root.d.hay-metas: Vacio {
-                    texto: "Todavía no cargaste una meta.";
+                    texto: "Todavía no hay metas cargadas.";
                 }
             }
             Panel {
@@ -257,7 +257,7 @@ export component AportesInv inherits Rectangle {
                     t: root.d.detalle;
                 }
                 if root.d.vacio: Vacio {
-                    texto: "Cuando cargues compras, acá vas a ver cuánto aportaste cada mes.";
+                    texto: "Al cargar compras, aquí se va a ver cuánto se aportó cada mes.";
                 }
             }
         }

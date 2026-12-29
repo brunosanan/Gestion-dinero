@@ -45,7 +45,7 @@ fn positivo(texto: &str) -> Option<f64> {
 fn fecha_valida(fecha: Option<NaiveDate>, hoy: NaiveDate) -> Result<NaiveDate, String> {
     fecha
         .filter(|d| *d <= hoy)
-        .ok_or_else(|| "Elegí una fecha que no sea futura.".to_string())
+        .ok_or_else(|| "Elegir una fecha que no sea futura.".to_string())
 }
 
 /// Lo escrito para una operación de CEDEARs.
@@ -62,7 +62,7 @@ pub fn validar_cedear(b: &BorradorCedear, hoy: NaiveDate, id: String) -> Result<
     let fecha = fecha_valida(b.fecha, hoy)?;
     let t = ticker(b.ticker);
     if !ticker_valido(&t) {
-        return Err("Ingresá el ticker, por ejemplo AAPL.".into());
+        return Err("Ingresar el ticker, por ejemplo AAPL.".into());
     }
     let qty = leer_numero(b.qty)
         .filter(|q| *q > 0.0 && q.fract() == 0.0)
@@ -94,7 +94,7 @@ pub fn validar_cripto(b: &BorradorCripto, hoy: NaiveDate, id: String) -> Result<
     let fecha = fecha_valida(b.fecha, hoy)?;
     let qty = leer_btc(b.qty)
         .filter(|q| *q > 0.0)
-        .ok_or("Ingresá la cantidad de BTC, por ejemplo 0,0015.")?;
+        .ok_or("Ingresar la cantidad de BTC, por ejemplo 0,0015.")?;
     let ars = positivo(b.ars).ok_or(if b.compra {
         "Faltan los pesos pagados."
     } else {
@@ -122,14 +122,14 @@ pub fn validar_split(
 ) -> Result<Split, String> {
     let t = ticker(t);
     if !ticker_valido(&t) {
-        return Err("Ingresá el ticker.".into());
+        return Err("Ingresar el ticker.".into());
     }
     let fecha = fecha
         .filter(|d| *d <= hoy)
-        .ok_or("Elegí la fecha del cambio (no puede ser futura).")?;
+        .ok_or("Elegir la fecha del cambio (no puede ser futura).")?;
     let factor = positivo(factor)
         .filter(|f| *f != 1.0)
-        .ok_or("Ingresá cuántos CEDEARs nuevos recibís por cada uno, por ejemplo 2.")?;
+        .ok_or("Ingresar cuántos CEDEARs nuevos se reciben por cada uno, por ejemplo 2.")?;
     Ok(Split {
         id,
         ticker: t,
@@ -162,8 +162,8 @@ pub fn mes_escrito(desde: &str) -> String {
 pub fn validar_meta(usd: &str, mes: &str) -> Result<(String, f64), String> {
     let v = leer_numero(usd)
         .filter(|v| *v >= 0.0)
-        .ok_or("Ingresá la meta en dólares, por ejemplo 600.")?;
-    let desde = leer_mes(mes).ok_or("Elegí desde qué mes rige (mm/aaaa).")?;
+        .ok_or("Ingresar la meta en dólares, por ejemplo 600.")?;
+    let desde = leer_mes(mes).ok_or("Elegir desde qué mes rige (mm/aaaa).")?;
     Ok((desde, v))
 }
 
@@ -330,7 +330,7 @@ mod tests {
         };
         assert_eq!(
             validar_cedear(&futura, hoy, "x".into()),
-            Err("Elegí una fecha que no sea futura.".into())
+            Err("Elegir una fecha que no sea futura.".into())
         );
         assert!(!ticker_valido("SP Y") && !ticker_valido("") && ticker_valido("BRK.B"));
 
@@ -351,7 +351,7 @@ mod tests {
         assert_eq!(leer_btc("1.234,5"), None);
         assert_eq!(
             validar_cripto(&c("abc", false), hoy, "x".into()),
-            Err("Ingresá la cantidad de BTC, por ejemplo 0,0015.".into())
+            Err("Ingresar la cantidad de BTC, por ejemplo 0,0015.".into())
         );
         let sin_pesos = BorradorCripto {
             ars: "",
@@ -364,7 +364,7 @@ mod tests {
 
         assert_eq!(
             validar_split("spy", Some(hoy), "1", hoy, "s".into()),
-            Err("Ingresá cuántos CEDEARs nuevos recibís por cada uno, por ejemplo 2.".into())
+            Err("Ingresar cuántos CEDEARs nuevos se reciben por cada uno, por ejemplo 2.".into())
         );
         assert_eq!(
             validar_split("spy", Some(hoy), "2", hoy, "s".into())

@@ -180,7 +180,7 @@ fn llego(ventana: &VentanaPrincipal, app: &mut App) {
                 .and_then(|b| b.config(CLAVE_SALTEADA).ok().flatten());
             let info = match encontrada {
                 Encontrado::Nueva(info) => info,
-                Encontrado::AlDia => return nota(ventana, "Tenés la última versión."),
+                Encontrado::AlDia => return nota(ventana, "Esta es la última versión."),
                 Encontrado::Nada => {
                     return nota(ventana, "No se encontró ninguna versión publicada.");
                 }
@@ -298,7 +298,7 @@ fn instalar(ventana: &VentanaPrincipal, app: &mut App, ahora: bool) {
 }
 
 fn al_cerrar(version: &str) -> String {
-    format!("La versión {version} se instala cuando cierres la app.")
+    format!("La versión {version} se instala al cerrar la app.")
 }
 
 fn saltear(ventana: &VentanaPrincipal, app: &mut App) {
@@ -320,10 +320,10 @@ fn desinstalar(ventana: &VentanaPrincipal, app: &mut App) {
         ventana,
         app,
         Pregunta::DesinstalarTodo,
-        "¿Borrar también todos tus datos?",
+        "¿Borrar también todos los datos?",
         &format!(
-            "Se borran los movimientos, las operaciones y todos los backups de {}. \
-             No se pueden recuperar.\n\nSi querés guardar una copia, cancelá y exportalos antes.",
+            "Se borran los movimientos, las operaciones y todas las copias de seguridad de {}. \
+             No se pueden recuperar.\n\nPara guardar una copia, cancelar y exportarlos antes.",
             app.carpeta.display()
         ),
         "Borrar todo y desinstalar",
@@ -356,13 +356,13 @@ pub fn terminar(app: &mut App) {
             // Primero el desinstalador: si no arranca, no se borra nada.
             if let Err(e) = lanzar_desinstalador() {
                 error_al_salir(&format!(
-                    "No se pudo desinstalar: {e}\n\nProbá desde Configuración de Windows → Aplicaciones. \
-                     Tus datos siguen como estaban."
+                    "No se pudo desinstalar: {e}\n\nOtra opción es hacerlo desde Configuración \
+                     de Windows → Aplicaciones. Los datos siguen como estaban."
                 ));
             } else if borrar_datos && let Err(e) = respaldo::borrar_datos(&app.carpeta) {
                 error_al_salir(&format!(
-                    "La app se desinstaló, pero no se pudieron borrar todos los datos de {}: {e}\n\n\
-                     Podés borrar esa carpeta a mano.",
+                    "La app se desinstaló, pero no se pudieron borrar todos los datos de {}: \
+                     {e}\n\nEsa carpeta se puede borrar manualmente.",
                     app.carpeta.display()
                 ));
             }

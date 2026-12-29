@@ -6,8 +6,10 @@ antes de proponer o cambiar algo. Lo que ya se hizo está en [`CHANGELOG.md`](CH
 
 ## Cómo trabajar con el usuario
 
-- **Siempre en castellano rioplatense** (respuestas, comentarios del código, textos de la app, PLAN y
-  CHANGELOG). Nunca en inglés.
+- **Siempre en castellano rioplatense** (respuestas, comentarios del código, PLAN y CHANGELOG). Nunca en
+  inglés. **Los textos de la app, en cambio, son neutros** (U-1): sin voseo ni coloquialismos, en forma
+  impersonal ("Cargar una meta", "Gastado"); "importe", "dinero" y "copia de seguridad". También las
+  notas del CHANGELOG, que se ven en el aviso de actualización.
 - **Está aprendiendo Rust.** Explicá en palabras simples lo que haga falta. Prefiere que la app gaste
   pocos recursos aunque cueste más programarla.
 - **No asumir decisiones.** Antes de cada fase, armá las preguntas (F5-1, F5-2…) con qué es cada
@@ -80,7 +82,8 @@ captura con PrintWindow. El uso está al principio del script. Reglas:
 - Todo cambio en los datos pasa por `Historial`, que hace el backup del día (`respaldo::con_backup_diario`).
 - Internet: hilos comunes con `ureq` (sin tokio). El hilo deja el resultado en un buzón
   (`Arc<Mutex<Option<…>>>`) y avisa con `slint::invoke_from_event_loop`.
-- Los mensajes de error y los textos copian los de la web salvo que el PLAN diga otra cosa.
+- Los mensajes de error y los textos parten de los de la web, pasados a la forma neutra (U-1). Si cambia uno
+  que comparan los golden, va a la tabla `TEXTOS` de `core/tests/golden_inversiones.rs`.
 - **Finales de línea:** hay archivos con CRLF y otros con LF (git los normaliza). Al editar con un
   script, respetá los que tenga el archivo.
 

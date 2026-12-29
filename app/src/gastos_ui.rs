@@ -51,7 +51,7 @@ fn textos(kind: Kind) -> Textos {
     }
 }
 
-/// Como `money()` de la web: `$ 1.234` o `−$ 1.234`, tapado con "Ocultar montos".
+/// Como `money()` de la web: `$ 1.234` o `−$ 1.234`, tapado con "Ocultar importes".
 pub fn plata(p: Pesos, ocultar: bool) -> String {
     if ocultar {
         MASCARA.into()
@@ -60,7 +60,7 @@ pub fn plata(p: Pesos, ocultar: bool) -> String {
     }
 }
 
-/// Como `ars0` de la web: sin signo especial, tapado con "Ocultar montos".
+/// Como `ars0` de la web: sin signo especial, tapado con "Ocultar importes".
 pub fn entero(p: Pesos, ocultar: bool) -> String {
     if ocultar {
         MASCARA.into()
@@ -135,7 +135,7 @@ pub fn pintar_resumen(ventana: &VentanaPrincipal, app: &App) {
             .filter(|m| m.tipo.pozo == Pozo::Liquido),
     );
     let sub_liquido = if !hay {
-        "Cargá tus ingresos y egresos para ver tus balances".to_string()
+        "Cargar ingresos y egresos para ver los balances".to_string()
     } else if pt > Pesos::CERO {
         format!("Ya descuenta {} de egresos pendientes", entero(pt, ocultar))
     } else {
@@ -150,7 +150,7 @@ pub fn pintar_resumen(ventana: &VentanaPrincipal, app: &App) {
         Some(c) if hay => {
             let mut s = if c.de_sueldo {
                 format!(
-                    "Desde el {}, cuando cobraste el sueldo",
+                    "Desde el {}, cuando se cobró el sueldo",
                     fechas::dia_mes(c.desde)
                 )
             } else {
@@ -213,7 +213,7 @@ pub fn pintar_resumen(ventana: &VentanaPrincipal, app: &App) {
         if calendario {
             "En pesos. Cada mes va del 1 al último día."
         } else {
-            "En pesos. Cada mes empieza el día que cobrás el sueldo."
+            "En pesos. Cada mes empieza el día que se cobra el sueldo."
         }
         .into(),
     );
@@ -237,7 +237,7 @@ fn pintar_grafico(ventana: &VentanaPrincipal, r: &Resumen, calendario: bool, ocu
         ventana.set_leyenda_anterior("".into());
         ventana.set_leyenda_este("".into());
         ventana.set_nota_grafico(
-            "Cuando cargues gastos, acá vas a ver cuánto gastaste cada mes.".into(),
+            "Al cargar gastos, aquí se va a ver cuánto se gastó cada mes.".into(),
         );
         return;
     }
@@ -245,7 +245,7 @@ fn pintar_grafico(ventana: &VentanaPrincipal, r: &Resumen, calendario: bool, ocu
     let dos = hay_anterior;
     let mut nota = "Solo egresos de tipo Gasto.".to_string();
     if !calendario {
-        nota.push_str(" Cada mes va desde que cobrás el sueldo hasta el cobro siguiente.");
+        nota.push_str(" Cada mes va desde que se cobra el sueldo hasta el cobro siguiente.");
     }
     if dos {
         nota.push_str(&format!(" Compara {anio} con {} mes a mes.", anio - 1));
@@ -297,7 +297,7 @@ fn pintar_grafico(ventana: &VentanaPrincipal, r: &Resumen, calendario: bool, ocu
         })
         .collect();
 
-    // Las 5 líneas del eje, de abajo hacia arriba. Con "Ocultar montos" quedan sin número.
+    // Las 5 líneas del eje, de abajo hacia arriba. Con "Ocultar importes" quedan sin número.
     let eje = (0..5)
         .map(|i| {
             if ocultar {
@@ -516,8 +516,8 @@ pub fn pintar_lista(ventana: &VentanaPrincipal, app: &mut App, kind: Kind) {
         total: plata(suma(lista.iter().copied()), ocultar).into(),
         vacia: todos.is_empty(),
         nota: format!(
-            "{} que cargues en Inversiones con fecha desde el {} aparecen acá solas, como {}. \
-             Se cambian o se borran desde Inversiones.",
+            "{} cargadas en Inversiones con fecha desde el {} aparecen aquí solas, como {}. Se \
+             cambian o se borran desde Inversiones.",
             t.auto,
             fechas::fecha_ar(movs.auto_desde()),
             t.tipo_auto

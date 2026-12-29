@@ -6,10 +6,12 @@ y MAYOR cuando cambia mucho. Las notas de cada versión son las que muestra el a
 ## [Sin publicar]
 
 ### Agregado
-- Configuración → "Cómo se cuentan los meses": de cobro a cobro (como hasta ahora) o mes calendario. Vale para Gastos e Inversiones, y se puede cambiar cuando quieras.
+- Configuración → "Cómo se cuentan los meses": de cobro a cobro (como hasta ahora) o mes calendario. Vale para Gastos e Inversiones, y se puede cambiar en cualquier momento.
+- Un ojo en el botón "Ocultar importes": abierto si se ven, tachado si están ocultos.
 
 ### Cambiado
-- Aportes y la meta que propone Plan usan los mismos meses que Gastos: lo que invertís desde el día que cobrás ya cuenta para el mes nuevo. Antes usaban siempre el mes calendario.
+- Aportes y la meta que propone Plan usan los mismos meses que Gastos: lo invertido desde el día del cobro ya cuenta para el mes nuevo. Antes usaban siempre el mes calendario.
+- Textos más neutros en toda la app: "importe" en vez de "monto", "copia de seguridad" en vez de "backup", y sin expresiones coloquiales. En el CSV de movimientos, la columna "Monto" ahora se llama "Importe".
 
 ## [0.1.1] - 2026-12-27
 

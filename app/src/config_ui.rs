@@ -31,8 +31,8 @@ pub fn pintar(ventana: &VentanaPrincipal, app: &App) {
     c.set_carpeta(app.carpeta.display().to_string().into());
     c.set_ultimo_backup(
         match respaldo::listar(&app.carpeta).first() {
-            Some(b) => format!("Último: {}", restaurar_ui::cuando(b)),
-            None => "Todavía no hay ninguno".into(),
+            Some(b) => format!("Última: {}", restaurar_ui::cuando(b)),
+            None => "Todavía no hay ninguna".into(),
         }
         .into(),
     );
@@ -40,7 +40,7 @@ pub fn pintar(ventana: &VentanaPrincipal, app: &App) {
     c.set_falla_backup(
         falla
             .map_or(String::new(), |f| {
-                format!("No se pudo hacer el backup de hoy: {f}")
+                format!("No se pudo hacer la copia de seguridad de hoy: {f}")
             })
             .into(),
     );
@@ -76,11 +76,11 @@ fn backup_ahora(ventana: &VentanaPrincipal, app: &App) {
     match respaldo::backup_manual(base) {
         Ok(ruta) => {
             let nombre = ruta.file_name().unwrap_or_default().to_string_lossy();
-            estado::avisar(ventana, app, &format!("Backup hecho: {nombre}"));
+            estado::avisar(ventana, app, &format!("Copia de seguridad hecha: {nombre}"));
         }
         Err(e) => aviso(
             ventana,
-            "No se pudo hacer el backup",
+            "No se pudo hacer la copia de seguridad",
             &e.to_string(),
             vec![],
         ),
@@ -92,7 +92,7 @@ fn backup_ahora(ventana: &VentanaPrincipal, app: &App) {
 fn guardar_desde(ventana: &VentanaPrincipal, app: &mut App) {
     let c = ventana.global::<Config>();
     let Some(nueva) = fechas::leer(&c.get_desde(), app.hoy) else {
-        return c.set_desde_error("Poné una fecha válida, como 15/01/2026.".into());
+        return c.set_desde_error("Ingresar una fecha válida, como 15/01/2026.".into());
     };
     let (Some(base), Some(movs)) = (&app.base, &app.movs) else {
         return;
@@ -195,7 +195,7 @@ fn exportar(ventana: &VentanaPrincipal, app: &Rc<RefCell<App>>) {
         return;
     }
     let Some(carpeta) = dialogo
-        .set_title("Elegí la carpeta donde guardar los archivos")
+        .set_title("Elegir la carpeta donde guardar los archivos")
         .pick_folder()
     else {
         return; // canceló

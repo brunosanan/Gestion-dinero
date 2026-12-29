@@ -30,7 +30,7 @@ pub fn pintar(ventana: &VentanaPrincipal, app: &App, r: &Resumen, b: &Balances, 
     ventana.set_mejoras(mejoras(r, ocultar, &c));
 }
 
-/// Pesos con decimales (promedios), redondeados y tapados con "Ocultar montos".
+/// Pesos con decimales (promedios), redondeados y tapados con "Ocultar importes".
 fn pesos(x: f64, ocultar: bool) -> String {
     entero(a_centavos(x), ocultar)
 }
@@ -101,7 +101,7 @@ fn este_mes(
         dm(t.fin)
     );
     let sub = format!(
-        "Mes de {}, desde el {}. Vas por el día {}; {} {hasta} ({}).",
+        "Mes de {}, desde el {}. Hoy es el día {}; {} {hasta} ({}).",
         t.mes.etiqueta(true),
         dm(t.desde),
         t.dia,
@@ -121,7 +121,7 @@ fn este_mes(
     let necesita_max = t.necesita_max.en_pesos();
     let (sobra, sobra_max) = (tiene - t.necesita, tiene - necesita_max);
     let (tiene_sub, tiene_tono) = if sobra < 0.0 {
-        (format!("Te faltan ≈ {} para un mes normal", m(-sobra)), 1)
+        (format!("Faltan ≈ {} para un mes normal", m(-sobra)), 1)
     } else if sobra_max < 0.0 {
         (
             format!(
@@ -133,11 +133,7 @@ fn este_mes(
         )
     } else {
         (
-            format!(
-                "Te sobran ≈ {} (≈ {} aun con margen)",
-                m(sobra),
-                m(sobra_max)
-            ),
+            format!("Sobran ≈ {} (≈ {} aun con margen)", m(sobra), m(sobra_max)),
             2,
         )
     };
@@ -147,9 +143,9 @@ fn este_mes(
     if t.pendiente > Pesos::CERO {
         gastaste.push_str(&format!("Con {} pendientes. ", p(t.pendiente)));
     }
-    gastaste.push_str(&format!("A esta altura solías llevar {}", m(t.ritmo)));
+    gastaste.push_str(&format!("A esta altura, lo habitual es {}", m(t.ritmo)));
     let stats = vec![
-        stat("Gastaste", p(t.gastado), gastaste, false, false),
+        stat("Gastado", p(t.gastado), gastaste, false, false),
         stat(
             "Un mes normal",
             m(t.normal),
@@ -165,7 +161,7 @@ fn este_mes(
             false,
         ),
         stat(
-            "Lo ideal en tu cuenta",
+            "Lo ideal en la cuenta",
             m(t.necesita),
             format!(
                 "Para llegar al {} gastando como siempre · con margen: {}",
@@ -176,7 +172,7 @@ fn este_mes(
             false,
         ),
         stat(
-            "Tenés",
+            "Disponible",
             p(t.tiene),
             format!("Balance líquido. {tiene_sub}"),
             tiene_rojo,
@@ -195,7 +191,7 @@ fn este_mes(
         0.0
     };
     let mut proyeccion = format!(
-        "Si seguís como siempre, el mes cierra en ≈ {}",
+        "Con el ritmo de siempre, el mes cierra en ≈ {}",
         md::negrita(&m(proyectado))
     );
     if t.normal > 0.0 {
@@ -218,9 +214,9 @@ fn este_mes(
     EsteMesUi {
         ok: true,
         titulo: if calendario {
-            "Este mes: cuánto necesitás para llegar a fin de mes"
+            "Este mes: cuánto hace falta para llegar a fin de mes"
         } else {
-            "Este mes: cuánto necesitás para llegar al sueldo"
+            "Este mes: cuánto hace falta para llegar al sueldo"
         }
         .into(),
         sub: sub.into(),
@@ -234,9 +230,9 @@ fn este_mes(
         proyeccion: md::texto(&proyeccion),
         items: textos(de_donde_sale(&t, calendario, ocultar, c)),
         nota: format!(
-            "Se compara con los últimos {}, en pesos de esos meses: con la inflación, lo que falta \
-             puede ser algo más. \"Con margen\" es como el mes que más se gastó. Las inversiones no se \
-             cuentan: si pensás invertir antes {}, sumalo.",
+            "Se compara con los últimos {}, en pesos de esos meses: con la inflación, lo que \
+             falta puede ser algo más. \"Con margen\" es como el mes que más se gastó. Las \
+             inversiones no se cuentan: si se piensa invertir antes {}, hay que sumarlo.",
             if n == 1 {
                 "mes cerrado".to_string()
             } else {
@@ -252,14 +248,14 @@ fn este_mes(
     }
 }
 
-/// De dónde sale "Lo ideal en tu cuenta": el día a día, cada pago del mes y cuánto por día.
+/// De dónde sale "Lo ideal en la cuenta": el día a día, cada pago del mes y cuánto por día.
 fn de_donde_sale(t: &EsteMes, calendario: bool, ocultar: bool, c: &Colores) -> Vec<String> {
     let m = |x: f64| md::esc(&pesos(x, ocultar));
     let p = |x: Pesos| md::esc(&entero(x, ocultar));
     let mut items = Vec::new();
 
     let mut dia_a_dia = format!(
-        "{} · del día {} {} solías gastar ≈ {} en todo lo que no son pagos del mes",
+        "{} · del día {} {} se suele gastar ≈ {} en todo lo que no son pagos del mes",
         md::negrita("Día a día"),
         t.dia,
         if calendario {
@@ -277,9 +273,9 @@ fn de_donde_sale(t: &EsteMes, calendario: bool, ocultar: bool, c: &Colores) -> V
 
     for pago in &t.pagos {
         let ya = if pago.pagado > Pesos::CERO {
-            format!("este mes ya cargaste {}", p(pago.pagado))
+            format!("este mes ya se cargó {}", p(pago.pagado))
         } else {
-            "este mes todavía no cargaste nada".to_string()
+            "este mes todavía no se cargó nada".to_string()
         };
         let falta = if pago.falta > 0.0 {
             format!("Faltarían ≈ {}.", m(pago.falta))
@@ -298,7 +294,7 @@ fn de_donde_sale(t: &EsteMes, calendario: bool, ocultar: bool, c: &Colores) -> V
         ));
     }
 
-    let mut por_dia = format!("{} · con lo que tenés", md::negrita("Por día"));
+    let mut por_dia = format!("{} · con lo disponible", md::negrita("Por día"));
     if t.pagos_faltan > 0.0 {
         por_dia.push_str(&format!(
             ", después de apartar {} de pagos que faltan,",
@@ -307,7 +303,7 @@ fn de_donde_sale(t: &EsteMes, calendario: bool, ocultar: bool, c: &Colores) -> V
     }
     let tono = i32::from(t.por_dia < t.por_dia_habitual);
     por_dia.push_str(&format!(
-        " podés gastar ≈ {} por día hasta el {} (solés gastar ≈ {}).",
+        " se puede gastar ≈ {} por día hasta el {} (lo habitual es ≈ {}).",
         md::negrita_color(c, tono, &pesos(t.por_dia, ocultar)),
         dm(t.fin),
         m(t.por_dia_habitual)
@@ -323,8 +319,9 @@ fn mejoras(r: &Resumen, ocultar: bool, c: &Colores) -> MejorasUi {
         Mejoras::Faltan { tiene, necesita } => {
             return MejorasUi {
                 vacio: format!(
-                    "Para comparar hacen falta al menos {necesita} meses cerrados con movimientos \
-                     (tenés {tiene}). Cuando cargues más, acá vas a ver en qué estás gastando de más."
+                    "Para comparar hacen falta al menos {necesita} meses cerrados con \
+                     movimientos (hay {tiene}). Cuando haya más, aquí se va a ver dónde se \
+                     pueden reducir gastos."
                 )
                 .into(),
                 ..Default::default()
@@ -337,9 +334,9 @@ fn mejoras(r: &Resumen, ocultar: bool, c: &Colores) -> MejorasUi {
     let base = a.base().len();
     let (primero, ultimo) = (ml(a.ventana[0]), ml(a.ventana[n - 1]));
     let referencia = if a.por_ingresos {
-        "de lo que cobrás"
+        "de lo cobrado"
     } else {
-        "de tus gastos"
+        "de los gastos"
     };
 
     let cambio = if a.promedio_base > 0.0 {
@@ -356,7 +353,7 @@ fn mejoras(r: &Resumen, ocultar: bool, c: &Colores) -> MejorasUi {
             m(a.promedio),
             if a.liquidos > Pesos::CERO {
                 format!(
-                    "El {} de lo que cobraste",
+                    "El {} de lo cobrado",
                     parte(a.gasto.en_pesos() / a.liquidos.en_pesos())
                 )
             } else {
@@ -373,7 +370,7 @@ fn mejoras(r: &Resumen, ocultar: bool, c: &Colores) -> MejorasUi {
             false,
         ),
         stat(
-            "Te quedó",
+            "Ahorro",
             a.ahorro_reciente.map_or("—".to_string(), parte),
             match a.ahorro_reciente {
                 None => "No hay ingresos cargados".to_string(),
@@ -387,9 +384,9 @@ fn mejoras(r: &Resumen, ocultar: bool, c: &Colores) -> MejorasUi {
             false,
         ),
         stat(
-            "Meses en rojo",
+            "Meses con déficit",
             format!("{} de {n}", a.en_rojo.len()),
-            "Meses en que gastaste más de lo que cobraste".to_string(),
+            "Meses en que se gastó más de lo que se cobró".to_string(),
             !a.en_rojo.is_empty(),
             false,
         ),
@@ -406,7 +403,7 @@ fn mejoras(r: &Resumen, ocultar: bool, c: &Colores) -> MejorasUi {
         .iter()
         .map(|b| match b {
             Mejora::Ahorro { antes, ahora } => format!(
-                "{} · antes te quedaba el {} de lo que cobrabas, ahora el {}.",
+                "{} · antes se ahorraba el {} de lo cobrado, ahora el {}.",
                 md::negrita("Ahorro"),
                 parte(*antes),
                 parte(*ahora)
@@ -536,7 +533,9 @@ fn consejo(t: &Consejo, a: &Analisis, r: &Resumen, referencia: &str, ocultar: bo
 
     let (tono, etiqueta, titulo, cuerpo, spark_ui, (gana_k, gana_v)) = match t {
         Consejo::Sube { k, impacto } => {
-            let cat = a.cat(k).expect("el consejo viene de una categoría del análisis");
+            let cat = a
+                .cat(k)
+                .expect("el consejo viene de una categoría del análisis");
             let mut cuerpo = format!(
                 "En los últimos 3 meses se llevó el {} {referencia}; en los {} meses anteriores, el {}.",
                 parte(cat.ahora),
@@ -545,7 +544,11 @@ fn consejo(t: &Consejo, a: &Analisis, r: &Resumen, referencia: &str, ocultar: bo
             );
             let (mes, v, peso) = cat.pico_reciente;
             if peso >= 0.5 {
-                cuerpo.push_str(&format!(" Sobre todo en {} ({}).", mes.etiqueta(true), p(v)));
+                cuerpo.push_str(&format!(
+                    " Sobre todo en {} ({}).",
+                    mes.etiqueta(true),
+                    p(v)
+                ));
             }
             (
                 4,
@@ -563,9 +566,9 @@ fn consejo(t: &Consejo, a: &Analisis, r: &Resumen, referencia: &str, ocultar: bo
         } => (
             4,
             "Ahorro",
-            "Estás ahorrando menos".to_string(),
+            "El ahorro bajó".to_string(),
             format!(
-                "En los últimos 3 meses te quedó el {} de lo que cobraste después de los gastos; antes, el {}.",
+                "En los últimos 3 meses se ahorró el {} de lo cobrado; antes, el {}.",
                 parte(*ahora),
                 parte(*antes)
             ),
@@ -586,8 +589,8 @@ fn consejo(t: &Consejo, a: &Analisis, r: &Resumen, referencia: &str, ocultar: bo
                 "Gastos chicos",
                 "Gastos chicos que suman".to_string(),
                 format!(
-                    "{cantidad} gastos de menos de {} (sobre todo en {}) suman {} en {} meses: {} por mes. \
-                     De a uno no se notan.",
+                    "{cantidad} gastos de menos de {} (sobre todo en {}) suman {} en {} meses: \
+                     {} por mes. Por separado pasan desapercibidos.",
                     m(*limite),
                     lista(&top),
                     p(*total),
@@ -604,7 +607,7 @@ fn consejo(t: &Consejo, a: &Analisis, r: &Resumen, referencia: &str, ocultar: bo
                 .filter_map(|mes| r.fila(*mes))
                 .map(|f| {
                     format!(
-                        "{} (gastaste {}, cobraste {})",
+                        "{} (gastado {}, cobrado {})",
                         ml(f),
                         p(f.gasto),
                         p(f.liquidos)
@@ -613,11 +616,11 @@ fn consejo(t: &Consejo, a: &Analisis, r: &Resumen, referencia: &str, ocultar: bo
                 .collect();
             (
                 2,
-                "En rojo",
+                "Déficit",
                 if meses.len() == 1 {
-                    "1 mes gastaste más de lo que cobraste".to_string()
+                    "En 1 mes se gastó más de lo que se cobró".to_string()
                 } else {
-                    format!("{} meses gastaste más de lo que cobraste", meses.len())
+                    format!("En {} meses se gastó más de lo que se cobró", meses.len())
                 },
                 format!("{}.", lista(&textos)),
                 sin_spark(),
@@ -639,11 +642,11 @@ fn consejo(t: &Consejo, a: &Analisis, r: &Resumen, referencia: &str, ocultar: bo
                 .collect();
             (
                 0,
-                "De golpe",
-                "Gastos que llegan de golpe".to_string(),
+                "Extraordinario",
+                "Gastos extraordinarios".to_string(),
                 format!(
-                    "{}{} con más de 3 veces lo normal. Apartar unos {} por mes (su promedio) evita que \
-                     un mes así te desarme.",
+                    "{}{} con más de 3 veces lo normal. Apartar unos {} por mes (su promedio) \
+                     ayuda a cubrir un mes así.",
                     lista(&textos),
                     if cats.len() == 1 {
                         " tuvo un mes"
@@ -660,12 +663,12 @@ fn consejo(t: &Consejo, a: &Analisis, r: &Resumen, referencia: &str, ocultar: bo
             0,
             "Tarjetas",
             format!(
-                "El {}% de tus gastos son pagos de tarjeta",
+                "El {}% de los gastos son pagos de tarjeta",
                 (p_tarjetas * 100.0).round() as i64
             ),
-            "Ahí no se ve en qué se gastó: puede esconder comida, compras o suscripciones. Si cargás \
-             las compras de la tarjeta con su categoría, en vez del pago total, este análisis va a ser \
-             mucho más preciso."
+            "Ahí no se ve en qué se gastó: puede esconder comida, compras o suscripciones. Al \
+             cargar las compras de la tarjeta con su categoría, en vez del pago total, este \
+             análisis va a ser mucho más preciso."
                 .to_string(),
             sin_spark(),
             (String::new(), String::new()),

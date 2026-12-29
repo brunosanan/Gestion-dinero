@@ -20,7 +20,7 @@ use crate::gastos_ui::{self, Filtro};
 use crate::inversiones::{self, Inversiones};
 use crate::{VentanaPrincipal, cambios_ui, config_ui, detalle_ui, importar_ui, restaurar_ui};
 
-/// Clave de la tabla `config` donde se recuerda "Ocultar montos" (decisión F3-6).
+/// Clave de la tabla `config` donde se recuerda "Ocultar importes" (decisión F3-6).
 const CLAVE_OCULTAR: &str = "ocultarMontos";
 
 /// Cuánto queda a la vista el cartel de abajo.
@@ -144,7 +144,7 @@ fn avisar_falla_backup(ventana: &VentanaPrincipal, app: &mut App) {
     app.falla_avisada = Some(app.hoy);
     importar_ui::aviso(
         ventana,
-        "No se pudo hacer el backup de hoy",
+        "No se pudo hacer la copia de seguridad de hoy",
         &format!(
             "El cambio se guardó igual. Con el próximo cambio se intenta de nuevo.\n\n{falla}"
         ),

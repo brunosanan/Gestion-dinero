@@ -40,7 +40,7 @@ component Objetivos inherits VerticalLayout {
     callback escrito(string, int, string);
     callback guardar();
     Subtitulo {
-        texto: "Tus objetivos";
+        texto: "Objetivos";
     }
     Tabla {
         t: root.d.objetivos;
@@ -100,8 +100,8 @@ export component PlanInv inherits Rectangle {
             padding-bottom: 28px;
             Panel {
                 EncabezadoPanel {
-                    titulo: "¿Qué compro este mes?";
-                    nota: "Primero compra los mínimos que pusiste; el resto lo reparte para acercarte a tus objetivos. Nunca te dice que vendas.";
+                    titulo: "Qué comprar este mes";
+                    nota: "Primero se compran los mínimos; el resto se reparte para acercarse a los objetivos. Nunca sugiere vender.";
                 }
                 HorizontalLayout {
                     padding-left: 18px;
@@ -110,7 +110,7 @@ export component PlanInv inherits Rectangle {
                     spacing: 16px;
                     alignment: start;
                     Rotulo {
-                        nombre: "Monto a invertir (pesos)";
+                        nombre: "Importe a invertir (pesos)";
                         width: 200px;
                         CampoTexto {
                             texto <=> root.monto;
@@ -121,7 +121,7 @@ export component PlanInv inherits Rectangle {
                         }
                     }
                     Rotulo {
-                        nombre: "La parte de Bitcoin la compro como";
+                        nombre: "La parte de Bitcoin se compra como";
                         width: 240px;
                         ComboBox {
                             model: ["IBIT (CEDEAR)", "BTC directo"];

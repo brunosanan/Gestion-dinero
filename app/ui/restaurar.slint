@@ -60,7 +60,7 @@ export component VentanaRestaurar inherits Rectangle {
             spacing: 12px;
             HorizontalLayout {
                 Text {
-                    text: "Restaurar un backup";
+                    text: "Restaurar una copia de seguridad";
                     font-size: 18px;
                     font-weight: 600;
                     color: Tema.ink;
@@ -86,7 +86,7 @@ export component VentanaRestaurar inherits Rectangle {
                 border-radius: 8px;
                 clip: true;
                 if Restaurar.backups.length == 0: Text {
-                    text: "Todavía no hay backups en la carpeta de datos.";
+                    text: "Todavía no hay copias de seguridad en la carpeta de datos.";
                     color: Tema.muted;
                 }
                 if Restaurar.backups.length > 0: ListView {

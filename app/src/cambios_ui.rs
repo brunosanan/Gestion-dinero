@@ -44,7 +44,7 @@ pub fn conectar(ventana: &VentanaPrincipal, app: Rc<RefCell<App>>) {
 }
 
 pub const SOLO_INVERSIONES: &str =
-    "Lo que viene de Inversiones se cambia o se borra allá (con la flecha de la fila).";
+    "Lo que viene de Inversiones se cambia o se borra allí (con la flecha de la fila).";
 
 fn borrar(ventana: &VentanaPrincipal, app: &mut App, id: &str) {
     let Some(base) = app.base.as_mut() else {

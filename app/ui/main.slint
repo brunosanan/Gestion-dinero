@@ -3,7 +3,7 @@
 
 import { ScrollView } from "std-widgets.slint";
 import { Tema } from "tema.slint";
-import { Linea, Stat, Panel, EncabezadoPanel, Boton, Pestania, BotonModulo, Dialogo } from "componentes.slint";
+import { Linea, Stat, Panel, EncabezadoPanel, Boton, Iconos, Pestania, BotonModulo, Dialogo } from "componentes.slint";
 import { ResumenGastos, BarraUi, FilaMesUi } from "gastos/resumen.slint";
 import { Lista, Pendientes, ListaUi, MovUi } from "gastos/lista.slint";
 import { VentanaFormulario, Form, DiaCal } from "gastos/formulario.slint";
@@ -224,7 +224,7 @@ export component VentanaPrincipal inherits Window {
                 }
             }
             MenuItem {
-                title: "Restaurar un backup…";
+                title: "Restaurar una copia de seguridad…";
                 enabled: (root.base-ok || root.base-danada) && root.libre;
                 activated => {
                     Restaurar.abrir();
@@ -348,7 +348,7 @@ export component VentanaPrincipal inherits Window {
                 }
             }
             MenuItem {
-                title: root.ocultar ? "Mostrar montos" : "Ocultar montos";
+                title: root.ocultar ? "Mostrar importes" : "Ocultar importes";
                 shortcut: @keys(Control + H);
                 enabled: root.libre;
                 activated => {
@@ -452,7 +452,7 @@ export component VentanaPrincipal inherits Window {
                         }
                         Text {
                             text: root.en-configuracion
-                                ? "Respaldos, exportar los datos y preferencias de esta PC."
+                                ? "Copias de seguridad, exportar los datos y preferencias de esta PC."
                                 : root.modulo == Modulo.gastos
                                 ? "Ingresos y egresos en pesos. Cada movimiento suma o resta del balance líquido o del reservado para impuestos."
                                 : "CEDEARs y Bitcoin en dólares. Cada operación guarda el dólar de su fecha.";
@@ -475,7 +475,9 @@ export component VentanaPrincipal inherits Window {
                                 }
                             }
                             if !root.en-configuracion: Boton {
-                                texto: root.ocultar ? "Mostrar montos" : "Ocultar montos";
+                                // El ojo muestra cómo está: tachado, los importes no se ven.
+                                icono: root.ocultar ? Iconos.ojo-tachado : Iconos.ojo;
+                                texto: root.ocultar ? "Mostrar importes" : "Ocultar importes";
                                 clic => {
                                     root.cambiar-ocultar();
                                 }
@@ -510,7 +512,7 @@ export component VentanaPrincipal inherits Window {
                         if root.base-danada: VerticalLayout {
                             alignment: center;
                             Boton {
-                                texto: "Restaurar un backup…";
+                                texto: "Restaurar una copia de seguridad…";
                                 primario: true;
                                 clic => {
                                     Restaurar.abrir();
@@ -602,7 +604,7 @@ export component VentanaPrincipal inherits Window {
                             padding-bottom: 24px;
                             lista-i := Lista {
                                 titulo: "Ingresos";
-                                texto-vacio: "Acá van a aparecer tus ingresos.";
+                                texto-vacio: "Aquí van a aparecer los ingresos.";
                                 datos: root.ingresos;
                                 mes <=> root.ingresos-mes;
                                 tipo <=> root.ingresos-tipo;
@@ -655,7 +657,7 @@ export component VentanaPrincipal inherits Window {
                                 // Con pendientes, la lista no queda aplastada: la pestaña se desplaza.
                                 min-height: 440px;
                                 titulo: "Egresos";
-                                texto-vacio: "Acá van a aparecer tus egresos.";
+                                texto-vacio: "Aquí van a aparecer los egresos.";
                                 con-categorias: true;
                                 datos: root.egresos;
                                 mes <=> root.egresos-mes;

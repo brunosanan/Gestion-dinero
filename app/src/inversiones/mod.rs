@@ -199,7 +199,7 @@ fn pintar_estado(ventana: &VentanaPrincipal, inv: &Inversiones) {
         let mut s = edad(&inv.mercado, ahora_ms());
         if !inv.fallaron.is_empty() {
             s += &format!(
-                " No se pudo traer: {}. Podés escribir los valores de hoy a mano.",
+                " No se pudo traer: {}. Los valores de hoy se pueden ingresar manualmente.",
                 inv.fallaron.join(", ")
             );
         }

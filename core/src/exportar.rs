@@ -240,7 +240,7 @@ fn movimientos_csv(base: &Base, hoy: NaiveDate) -> Resultado<String> {
         "Tipo",
         "Categoría",
         "Descripción",
-        "Monto",
+        "Importe",
         "Cuenta",
         "Origen",
     ]);
@@ -355,7 +355,7 @@ mod tests {
         let a = archivos(&base(), Que::Todo, Formato::Csv, hoy()).unwrap();
         assert_eq!(
             a[0].contenido,
-            "\u{feff}Fecha;Movimiento;Tipo;Categoría;Descripción;Monto;Cuenta;Origen\r\n\
+            "\u{feff}Fecha;Movimiento;Tipo;Categoría;Descripción;Importe;Cuenta;Origen\r\n\
              20/01/2026;Egreso;Inversión;;Compra SPY (3);135000;;Inversiones (CEDEARs)\r\n\
              03/01/2026;Egreso;Gasto;Supermercado;\"Pan; \"\"casero\"\"\";18700,5;7.500 + 11.200,50;Gastos\r\n\
              01/01/2026;Ingreso;Sueldo;;Sueldo;1000000;;Gastos\r\n"

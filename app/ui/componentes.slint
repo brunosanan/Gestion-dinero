@@ -269,18 +269,37 @@ export component Etiqueta inherits Rectangle {
 // Botón como los de la web: normal, primario (azul) o discreto (sin borde).
 export component Boton inherits Rectangle {
     in property <string> texto;
+    // Opcional: un dibujo de `Iconos` a la izquierda del texto.
+    in property <string> icono;
+    property <length> lugar-icono: root.icono == "" ? 0px : 24px;
     in property <bool> primario;
     in property <bool> discreto;
     in property <bool> activo: true;
     callback clic();
     min-height: root.discreto ? 28px : 34px;
-    min-width: t.preferred-width + (root.discreto ? 16px : 24px);
+    // Como el texto tiene su `x`, ya no le pasa esto al botón: sin estas dos líneas se estira.
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    min-width: t.preferred-width + root.lugar-icono + (root.discreto ? 16px : 24px);
     border-radius: 6px;
     border-width: root.primario || root.discreto ? 0px : 1px;
     border-color: Tema.line;
     background: root.primario ? Tema.accent : (root.discreto && ta.has-hover) ? Tema.accent-soft : root.discreto ? transparent : Tema.surface;
     opacity: root.activo ? 1 : 0.5;
+    if root.icono != "": Path {
+        x: t.x - root.lugar-icono;
+        width: 17px;
+        height: 17px;
+        viewbox-width: 20;
+        viewbox-height: 20;
+        commands: root.icono;
+        stroke: t.color;
+        stroke-width: 1.5px;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+    }
     t := Text {
+        x: (parent.width - self.width + root.lugar-icono) / 2;
         text: root.texto;
         font-size: 13.5px;
         font-weight: 500;
@@ -305,6 +324,8 @@ export global Iconos {
     out property <string> calendario: "M5 5h10a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 8.5h12M7.5 3.5v3M12.5 3.5v3";
     out property <string> izquierda: "M12 5l-5 5 5 5";
     out property <string> derecha: "M8 5l5 5-5 5";
+    out property <string> ojo: "M1.8 10C3.4 6.8 6.4 4.8 10 4.8C13.6 4.8 16.6 6.8 18.2 10C16.6 13.2 13.6 15.2 10 15.2C6.4 15.2 3.4 13.2 1.8 10zM7.5 10a2.5 2.5 0 1 1 5 0a2.5 2.5 0 1 1 -5 0z";
+    out property <string> ojo-tachado: "M1.8 10C3.4 6.8 6.4 4.8 10 4.8C13.6 4.8 16.6 6.8 18.2 10C16.6 13.2 13.6 15.2 10 15.2C6.4 15.2 3.4 13.2 1.8 10zM7.5 10a2.5 2.5 0 1 1 5 0a2.5 2.5 0 1 1 -5 0zM3.5 3.5L16.5 16.5";
     out property <string> abajo: "M5 8l5 5 5-5";
 }
 

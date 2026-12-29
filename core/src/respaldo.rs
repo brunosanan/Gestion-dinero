@@ -3,7 +3,7 @@
 //! Hay tres tipos, y el nombre del archivo dice cuál es:
 //! - `diario-AAAA-MM-DD.db`: cómo estaba la base antes del primer cambio de ese día.
 //! - `previo-AAAA-MM-DD-hhmmss-motivo.db`: antes de migrar, importar o restaurar.
-//! - `manual-AAAA-MM-DD-hhmmss.db`: con "Hacer backup ahora". No se borran solos.
+//! - `manual-AAAA-MM-DD-hhmmss.db`: con "Hacer copia de seguridad ahora". No se borran solos.
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -82,7 +82,7 @@ pub fn backup_previo(conn: &Connection, carpeta: &Path, motivo: &str) -> Resulta
     Ok(ruta)
 }
 
-/// "Hacer backup ahora".
+/// "Hacer copia de seguridad ahora".
 pub fn backup_manual(base: &Base) -> Resultado<PathBuf> {
     let carpeta = base
         .carpeta()
@@ -347,12 +347,13 @@ fn preparar(
 }
 
 fn revisar(archivo: &Path, copia: &Path, preferencias: &[(&str, Option<String>)]) -> Resultado<()> {
-    let no_sirve =
-        |_| Error::Formato("El archivo no es un backup de esta app, o está dañado.".into());
+    let no_sirve = |_| {
+        Error::Formato("El archivo no es una copia de seguridad de esta app, o está dañado.".into())
+    };
     let original = abrir_solo_lectura(archivo).map_err(no_sirve)?;
     contar(archivo).map_err(no_sirve)?;
     if !crate::db::esta_sana(&original) {
-        return Err(Error::Formato("El backup está dañado.".into()));
+        return Err(Error::Formato("La copia de seguridad está dañada.".into()));
     }
     copiar(&original, copia)?;
 

@@ -258,11 +258,14 @@ fn texto_valor(
 ) -> String {
     match api {
         Ok(e) if tocado && leer_numero(escrito).is_some_and(|v| (v - e.v).abs() > 0.005) => {
-            format!("{nombre}: escrito a mano (la API dice {})", formato(e.v))
+            format!(
+                "{nombre}: ingresado manualmente (la API dice {})",
+                formato(e.v)
+            )
         }
         Ok(e) => format!("{nombre}: {}", e.fuente),
-        Err(_) if tocado => format!("{nombre}: escrito a mano"),
-        Err(e) => format!("No se pudo traer {que} ({e}). Cargalo a mano."),
+        Err(_) if tocado => format!("{nombre}: ingresado manualmente"),
+        Err(e) => format!("No se pudo traer {que} ({e}). Cargarlo manualmente."),
     }
 }
 
@@ -293,7 +296,7 @@ fn completar(ventana: &VentanaPrincipal, app: &mut App) {
             && !vivo.map.contains_key(&t)
         {
             partes.push(format!(
-                "{t} no figura en los precios en vivo de data912: revisá el ticker."
+                "{t} no figura en los precios en vivo de data912: revisar el ticker."
             ));
         }
         if let (true, Some(d)) = (valido, fecha) {
@@ -342,7 +345,7 @@ fn completar(ventana: &VentanaPrincipal, app: &mut App) {
         } else {
             partes.push(match &cr {
                 Err(_) if !est.dolar_tocado => {
-                    "No se pudo traer el dólar cripto. Cargalo a mano.".into()
+                    "No se pudo traer el dólar cripto. Cargarlo manualmente.".into()
                 }
                 _ => texto_valor(
                     "Dólar cripto",
@@ -614,18 +617,18 @@ fn cancelar(ventana: &VentanaPrincipal, app: &mut App) {
         return cerrar(ventana, app);
     }
     let que = if n == 1 {
-        "Hay 1 operación en \"Para cargar\" que todavía no se guardó. Si cerrás, se pierde."
+        "Hay 1 operación en \"Para cargar\" que todavía no se guardó. Al cerrar, se pierde."
             .to_string()
     } else {
         format!(
-            "Hay {n} operaciones en \"Para cargar\" que todavía no se guardaron. Si cerrás, se pierden."
+            "Hay {n} operaciones en \"Para cargar\" que todavía no se guardaron. Al cerrar, se pierden."
         )
     };
     estado::preguntar(
         ventana,
         app,
         Pregunta::DescartarOp,
-        "¿Descartar lo que no cargaste?",
+        "¿Descartar lo que no se cargó?",
         &que,
         "Descartar",
     );

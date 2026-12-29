@@ -134,7 +134,7 @@ pub fn pintar_splits(ventana: &VentanaPrincipal, app: &mut App) {
         .map(|c| SugerenciaUi {
             ticker: c.ticker.as_str().into(),
             texto: format!(
-                "el {} el precio en dólares {} {}% de un día para el otro. Si fue un cambio de ratio, tu cantidad se multiplica por {}.",
+                "el {} el precio en dólares {} {}% de un día para el otro. Si fue un cambio de ratio, la cantidad se multiplica por {}.",
                 fecha(c.fecha),
                 if c.ratio < 1.0 { "cayó" } else { "subió" },
                 numero(((c.ratio - 1.0) * 100.0).abs(), 0),

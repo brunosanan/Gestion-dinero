@@ -50,24 +50,24 @@ impl FaltaEvolucion {
     /// El texto de la web.
     pub fn texto(self) -> &'static str {
         match self {
-            FaltaEvolucion::SinOperaciones => "Cargá operaciones para ver la evolución.",
+            FaltaEvolucion::SinOperaciones => "Cargar operaciones para ver la evolución.",
             FaltaEvolucion::SinOperacionesBtc => {
-                "Cargá operaciones de BTC o IBIT para ver la evolución."
+                "Cargar operaciones de BTC o IBIT para ver la evolución."
             }
             FaltaEvolucion::SinHistorico => {
-                "Todavía no hay histórico de precios y CCL. Apretá Actualizar precios."
+                "Todavía no hay histórico de precios y CCL. Presionar Actualizar precios."
             }
             FaltaEvolucion::SinHistoricoBtc => {
                 "Falta el histórico de BTC, del dólar cripto o del CCL."
             }
             FaltaEvolucion::SinPrecioBtc => {
-                "Todavía no hay histórico del precio de BTC. Apretá Actualizar precios."
+                "Todavía no hay histórico del precio de BTC. Presionar Actualizar precios."
             }
             FaltaEvolucion::SinDolar { ccl: false } => {
-                "Falta el histórico del dólar cripto. Apretá Actualizar precios."
+                "Falta el histórico del dólar cripto. Presionar Actualizar precios."
             }
             FaltaEvolucion::SinDolar { ccl: true } => {
-                "Falta el histórico del dólar cripto o del CCL. Apretá Actualizar precios."
+                "Falta el histórico del dólar cripto o del CCL. Presionar Actualizar precios."
             }
             FaltaEvolucion::PocosDatos => {
                 "Hace falta más de un día de datos para dibujar la evolución."
@@ -139,7 +139,7 @@ impl EvolucionTotal {
     /// La nota debajo del gráfico de la pestaña Total (`paintChart()` de `views/total.js`).
     pub fn nota(&self) -> String {
         match self.falta {
-            Some(f) if self.falta_parte => format!("{} Apretá Actualizar precios.", f.texto()),
+            Some(f) if self.falta_parte => format!("{} Presionar Actualizar precios.", f.texto()),
             Some(f) => f.texto().into(),
             None => {
                 let mut nota = format!(
@@ -172,7 +172,7 @@ impl EvolucionBitcoin {
             Some(IbitEnGrafico::ConHistorico { est }) => {
                 nota += "Incluye IBIT, valuado al precio del CEDEAR de cada día";
                 nota += if est {
-                    " (estimado con el precio de BTC y ajustado a tus compras)."
+                    " (estimado con el precio de BTC y ajustado a las compras)."
                 } else {
                     "."
                 };
@@ -660,12 +660,12 @@ pub fn nota_estimadas(est: &[String]) -> String {
         .map(|t| match t.as_str() {
             "GLD" => "GLD con el precio del oro".to_string(),
             "IBIT" => "IBIT con el de BTC".to_string(),
-            "SLV" => "SLV uniendo tus precios de compra".to_string(),
+            "SLV" => "SLV uniendo los precios de compra".to_string(),
             _ => t.clone(),
         })
         .collect();
     format!(
-        "Histórico estimado (data912 no lo tiene): {}, ajustados a tus compras y al precio de hoy. ",
+        "Histórico estimado (data912 no lo tiene): {}, ajustados a las compras y al precio de hoy. ",
         como.join(", ")
     )
 }

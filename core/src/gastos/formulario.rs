@@ -34,7 +34,7 @@ pub struct Valido {
 pub const LARGO_DESCRIPCION: usize = 120;
 
 const NO_SE_ENTIENDE: &str =
-    "No se entiende el monto. Usá números con +, - o *, por ejemplo 7.500 + 11.200.";
+    "No se entiende el importe. Usar números con +, - o *, por ejemplo 7.500 + 11.200.";
 
 /// Valida el formulario. El error es el mensaje para mostrar, el mismo de la web.
 pub fn validar(kind: Kind, b: &Borrador) -> Result<Valido, String> {
@@ -42,14 +42,14 @@ pub fn validar(kind: Kind, b: &Borrador) -> Result<Valido, String> {
         Kind::Ingreso => "Sueldo Noviembre",
         Kind::Egreso => "Compra supermercado",
     };
-    let tipo = tipo_de(kind, b.tipo).ok_or("Elegí el tipo.")?;
+    let tipo = tipo_de(kind, b.tipo).ok_or("Elegir el tipo.")?;
     let fecha = b
         .fecha
-        .ok_or("Escribí la fecha como dd/mm/aaaa, por ejemplo 03/12/2026.")?;
+        .ok_or("Escribir la fecha como dd/mm/aaaa, por ejemplo 03/12/2026.")?;
     let descr = b.descr.trim();
     if descr.is_empty() {
         return Err(format!(
-            "Escribí una descripción, por ejemplo \"{ejemplo}\"."
+            "Escribir una descripción, por ejemplo \"{ejemplo}\"."
         ));
     }
     if descr.chars().count() > LARGO_DESCRIPCION {
@@ -58,19 +58,19 @@ pub fn validar(kind: Kind, b: &Borrador) -> Result<Valido, String> {
         ));
     }
     if b.monto.trim().is_empty() {
-        return Err("Ingresá el monto.".into());
+        return Err("Ingresar el importe.".into());
     }
     let cuenta = dinero::leer_cuenta(b.monto).ok_or(NO_SE_ENTIENDE)?;
     let monto = dinero::a_centavos(cuenta.valor);
     if monto <= Pesos::CERO {
-        return Err("El monto tiene que ser mayor a cero.".into());
+        return Err("El importe tiene que ser mayor a cero.".into());
     }
     let pide_cat = pide_categoria(kind, tipo.k);
     let cat = if pide_cat {
         let c = b
             .cat
             .and_then(categoria)
-            .ok_or("Elegí la categoría del gasto.")?;
+            .ok_or("Elegir la categoría del gasto.")?;
         Some(c.k.to_string())
     } else {
         None
@@ -138,18 +138,18 @@ mod tests {
         let err = |b: Borrador| validar(Kind::Egreso, &b).unwrap_err();
         assert_eq!(
             err(gasto("", "1", Some("ocio"))),
-            "Escribí una descripción, por ejemplo \"Compra supermercado\"."
+            "Escribir una descripción, por ejemplo \"Compra supermercado\"."
         );
-        assert_eq!(err(gasto("x", " ", Some("ocio"))), "Ingresá el monto.");
+        assert_eq!(err(gasto("x", " ", Some("ocio"))), "Ingresar el importe.");
         assert_eq!(err(gasto("x", "abc", Some("ocio"))), NO_SE_ENTIENDE);
         assert_eq!(
             err(gasto("x", "5 - 5", Some("ocio"))),
-            "El monto tiene que ser mayor a cero."
+            "El importe tiene que ser mayor a cero."
         );
-        assert_eq!(err(gasto("x", "5", None)), "Elegí la categoría del gasto.");
+        assert_eq!(err(gasto("x", "5", None)), "Elegir la categoría del gasto.");
         let mut sin_fecha = gasto("x", "5", Some("ocio"));
         sin_fecha.fecha = None;
-        assert!(err(sin_fecha).starts_with("Escribí la fecha"));
+        assert!(err(sin_fecha).starts_with("Escribir la fecha"));
     }
 
     #[test]

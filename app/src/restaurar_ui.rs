@@ -1,4 +1,4 @@
-//! La ventana "Restaurar un backup" (decisiones F5-3 y F5-4). También sirve cuando la base está dañada
+//! La ventana "Restaurar una copia de seguridad" (decisiones F5-3 y F5-4). También sirve cuando la base está dañada
 //! y la app no la pudo abrir.
 
 use std::cell::RefCell;
@@ -24,15 +24,15 @@ pub fn cuando(b: &Backup) -> String {
 
 fn tipo(t: &TipoBackup) -> String {
     match t {
-        TipoBackup::Diario => "Diario, antes del primer cambio del día".into(),
-        TipoBackup::Mensual => "El último de ese mes".into(),
-        TipoBackup::Manual => "Hecho a mano".into(),
+        TipoBackup::Diario => "Diaria, antes del primer cambio del día".into(),
+        TipoBackup::Mensual => "La última de ese mes".into(),
+        TipoBackup::Manual => "Manual".into(),
         TipoBackup::Previo(motivo) => match motivo.as_str() {
             "importar-gastos" => "Antes de importar Gastos".into(),
             "importar-inversiones" => "Antes de importar Inversiones".into(),
-            "restaurar" => "Antes de restaurar otro backup".into(),
+            "restaurar" => "Antes de restaurar otra copia".into(),
             "migracion" => "Antes de actualizar la app".into(),
-            otro => format!("Previo ({otro})"),
+            otro => format!("Previa ({otro})"),
         },
     }
 }
@@ -76,7 +76,7 @@ fn abrir(ventana: &VentanaPrincipal, app: &mut App) {
     r.set_abierto(true);
 }
 
-/// Pide confirmación. `que`: "el backup del 22/12/2026 15:57 (574 movimientos y 68 operaciones)".
+/// Pide confirmación. `que`: "la copia de seguridad del 22/12/2026 15:57 (574 movimientos y 68 operaciones)".
 fn confirmar(ventana: &VentanaPrincipal, app: &mut App, ruta: &Path, que: &str) {
     let antes = if app.base.is_some() {
         "Antes se guarda una copia de cómo están ahora."
@@ -101,7 +101,7 @@ pub fn restaurar(ventana: &VentanaPrincipal, app: &mut App, ruta: &Path) {
     let hecho = match app.base.as_mut() {
         Some(base) => respaldo::restaurar(base, ruta).map(|previo| {
             format!(
-                "Si no era el que buscabas, podés volver a como estaba con el backup \"{}\".",
+                "Si no era la copia buscada, se puede volver a como estaba con la copia de seguridad \"{}\".",
                 previo.file_name().unwrap_or_default().to_string_lossy()
             )
         }),
@@ -116,7 +116,7 @@ pub fn restaurar(ventana: &VentanaPrincipal, app: &mut App, ruta: &Path) {
             return aviso(
                 ventana,
                 "No se pudo restaurar",
-                &format!("{e}\n\nTus datos quedaron como estaban."),
+                &format!("{e}\n\nLos datos quedaron como estaban."),
                 vec![],
             );
         }
@@ -158,7 +158,11 @@ pub fn conectar(ventana: &VentanaPrincipal, app: Rc<RefCell<App>>) {
         let Some(b) = app.config.backups.get(i as usize).cloned() else {
             return;
         };
-        let que = format!("el backup del {} ({})", cuando(&b), contenido(b.registros));
+        let que = format!(
+            "la copia de seguridad del {} ({})",
+            cuando(&b),
+            contenido(b.registros)
+        );
         confirmar(&v.unwrap(), &mut app, &b.ruta, &que);
     });
 
@@ -167,8 +171,8 @@ pub fn conectar(ventana: &VentanaPrincipal, app: Rc<RefCell<App>>) {
         let ventana = v.unwrap();
         // El diálogo se abre antes de tomar el estado (como al importar).
         let Some(ruta) = rfd::FileDialog::new()
-            .set_title("Elegí un backup de Gestión de dinero")
-            .add_filter("Backup", &["db"])
+            .set_title("Elegir una copia de seguridad de Gestión de dinero")
+            .add_filter("Copia de seguridad", &["db"])
             .set_parent(&ventana.window().window_handle())
             .pick_file()
         else {

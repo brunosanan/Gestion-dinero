@@ -115,7 +115,7 @@ pub const TIPOS_INGRESO: &[Tipo] = &[
         "Ganancia de fondos",
         Pozo::Liquido,
         false,
-        "Lo que te dieron de ganancia los fondos. Suma al balance líquido.",
+        "La ganancia que dieron los fondos. Suma al balance líquido.",
     ),
     tipo(
         "otros",
@@ -130,15 +130,15 @@ pub const TIPOS_INGRESO: &[Tipo] = &[
         "Rescate",
         Pozo::Liquido,
         false,
-        "Plata que sacás de una inversión: suma al balance líquido. Las ventas que cargás en \
-         Inversiones aparecen solas; usalo para lo que no está ahí, como fondos comunes.",
+        "Dinero que sale de una inversión: suma al balance líquido. Las ventas cargadas en \
+         Inversiones aparecen solas; usar este tipo para lo que no está ahí, como fondos comunes.",
     ),
     tipo(
         "impuesto",
         "Impuesto",
         Pozo::Reservado,
         false,
-        "Plata que apartás para pagar impuestos: suma al balance reservado, no al líquido.",
+        "Dinero apartado para pagar impuestos: suma al balance reservado, no al líquido.",
     ),
 ];
 
@@ -155,8 +155,9 @@ pub const TIPOS_EGRESO: &[Tipo] = &[
         "Inversión",
         Pozo::Liquido,
         false,
-        "Plata que pasás a una inversión: resta del balance líquido. Las compras que cargás en \
-         Inversiones aparecen solas; usalo para lo que no está ahí, como fondos comunes o dólares.",
+        "Dinero que va a una inversión: resta del balance líquido. Las compras cargadas en \
+         Inversiones aparecen solas; usar este tipo para lo que no está ahí, como fondos comunes \
+         o dólares.",
     ),
     tipo(
         "impuesto",

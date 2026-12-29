@@ -10,7 +10,7 @@ import { Actualizacion } from "actualizar.slint";
 
 export global Config {
     in property <bool> base-ok;
-    // Respaldos: "Último backup: 25/12/2026 (diario)" y, si el último intento falló, por qué.
+    // Respaldos: "Última: 25/12/2026 (diario)" y, si el último intento falló, por qué.
     in property <string> ultimo-backup;
     in property <string> falla-backup;
     // Exportar: 0 todo, 1 Gastos, 2 Inversiones · 0 JSON, 1 CSV.
@@ -69,12 +69,12 @@ export component Configuracion inherits Rectangle {
 
             Panel {
                 EncabezadoPanel {
-                    titulo: "Respaldos";
+                    titulo: "Copias de seguridad";
                     nota: Config.ultimo-backup;
                 }
                 Cuerpo {
                     Explicacion {
-                        text: "Antes del primer cambio de cada día se guarda sola una copia de los datos. Quedan las de los últimos 7 días con cambios y una por mes durante un año. También se hace una antes de importar o restaurar (quedan las últimas 5). Las que hagas a mano no se borran solas.";
+                        text: "Antes del primer cambio de cada día se guarda sola una copia de los datos. Quedan las de los últimos 7 días con cambios y una por mes durante un año. También se hace una antes de importar o restaurar (quedan las últimas 5). Las manuales no se borran solas.";
                     }
                     if Config.falla-backup != "": Text {
                         text: Config.falla-backup;
@@ -85,7 +85,7 @@ export component Configuracion inherits Rectangle {
                         alignment: start;
                         spacing: 8px;
                         Boton {
-                            texto: "Hacer backup ahora";
+                            texto: "Hacer copia de seguridad ahora";
                             primario: true;
                             activo: Config.base-ok;
                             clic => {
@@ -166,9 +166,9 @@ export component Configuracion inherits Rectangle {
                     }
                     Explicacion {
                         text: (Config.meses == 0
-                            ? "Cada mes empieza el día que cobrás el sueldo y termina el día antes del cobro siguiente. Si cobrás el 29/12, lo que gastes o inviertas desde ese día ya cuenta para enero."
-                            : "Cada mes va del 1 al último día, sin importar cuándo cobrás. Un sueldo cobrado el 29/12 cuenta en diciembre.")
-                            + " Vale para Gastos e Inversiones. Tus datos no cambian: podés volver cuando quieras.";
+                            ? "Cada mes empieza el día que se cobra el sueldo y termina el día antes del cobro siguiente. Si se cobra el 29/12, lo que se gaste o invierta desde ese día ya cuenta para enero."
+                            : "Cada mes va del 1 al último día, sin importar cuándo se cobra. Un sueldo cobrado el 29/12 cuenta en diciembre.")
+                            + " Vale para Gastos e Inversiones. Los datos no cambian: se puede volver atrás en cualquier momento.";
                     }
                 }
             }
@@ -223,7 +223,7 @@ export component Configuracion inherits Rectangle {
                         ComboBox {
                             width: 240px;
                             enabled: Config.base-ok;
-                            model: ["Por software", "Con la placa de video"];
+                            model: ["Por software", "Con la tarjeta gráfica"];
                             current-index: Config.dibujo;
                             selected => {
                                 Config.dibujo-elegido(self.current-index);
@@ -231,7 +231,7 @@ export component Configuracion inherits Rectangle {
                         }
                     }
                     Explicacion {
-                        text: "Por software usa mucha menos memoria. Probá la placa de video solo si la ventana responde lento." + Config.dibujo-nota;
+                        text: "Por software usa mucha menos memoria. La tarjeta gráfica conviene solo si la ventana responde lento." + Config.dibujo-nota;
                     }
                 }
             }

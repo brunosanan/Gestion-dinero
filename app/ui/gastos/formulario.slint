@@ -128,7 +128,7 @@ component FilaCargado inherits Rectangle {
             alignment: center;
             BotonIcono {
                 icono: Iconos.cruz;
-                ayuda: "Sacar de la lista";
+                ayuda: "Quitar de la lista";
                 peligro: true;
                 clic => {
                     root.quitar();
@@ -330,7 +330,7 @@ export component VentanaFormulario inherits Rectangle {
                 HorizontalLayout {
                     spacing: 12px;
                     Campo {
-                        nombre: "Monto (pesos). Podés escribir una cuenta: 7.500 + 11.200 o 69.000 * 4";
+                        nombre: "Importe (pesos). Admite cuentas: 7.500 + 11.200 o 69.000 * 4";
                         horizontal-stretch: 1;
                         Rectangle {
                             min-height: monto.min-height;

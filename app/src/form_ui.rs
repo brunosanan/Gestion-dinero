@@ -147,7 +147,8 @@ pub fn abrir_editar(ventana: &VentanaPrincipal, app: &mut App, id: &str) {
 fn preparar(f: &Form, kind: Kind) {
     f.set_tipos(textos(kind.tipos().iter().map(|t| t.label.to_string())));
     f.set_cats(textos(
-        std::iter::once("Elegí…".to_string()).chain(CATEGORIAS.iter().map(|c| c.label.to_string())),
+        std::iter::once("Elegir…".to_string())
+            .chain(CATEGORIAS.iter().map(|c| c.label.to_string())),
     ));
     f.set_vista("".into());
     f.set_vista_error(false);
@@ -345,12 +346,12 @@ fn cancelar(ventana: &VentanaPrincipal, app: &mut App) {
     }
     let que = if n == 1 {
         format!(
-            "Hay 1 {} en \"Para cargar\" que todavía no se guardó. Si cerrás, se pierde.",
+            "Hay 1 {} en \"Para cargar\" que todavía no se guardó. Al cerrar, se pierde.",
             nombre(form.kind)
         )
     } else {
         format!(
-            "Hay {n} {}s en \"Para cargar\" que todavía no se guardaron. Si cerrás, se pierden.",
+            "Hay {n} {}s en \"Para cargar\" que todavía no se guardaron. Al cerrar, se pierden.",
             nombre(form.kind)
         )
     };
@@ -358,7 +359,7 @@ fn cancelar(ventana: &VentanaPrincipal, app: &mut App) {
         ventana,
         app,
         Pregunta::Descartar,
-        "¿Descartar lo que no cargaste?",
+        "¿Descartar lo que no se cargó?",
         &que,
         "Descartar",
     );

@@ -14,8 +14,8 @@ use super::formato::{
 use super::{grafico, modelo};
 use crate::{BitcoinUi, FilaUi, Stat, TablaUi};
 
-const NOTA_CRIPTO: &str = "Costo = pesos pagados ÷ dólar cripto de ese día. Valor = BTC × precio en dólares. Mide cuántos dólares cripto (USDT) tenés.";
-const NOTA_CCL: &str = "Costo = pesos ÷ CCL de cada día, igual que los CEDEARs, así podés comparar o sumar las dos carteras. Incluye la brecha entre dólar cripto y CCL.";
+const NOTA_CRIPTO: &str = "Costo = pesos pagados ÷ dólar cripto de ese día. Valor = BTC × precio en dólares. Mide el resultado en dólares cripto (USDT).";
+const NOTA_CCL: &str = "Costo = pesos ÷ CCL de cada día, igual que los CEDEARs, para poder comparar o sumar las dos carteras. Incluye la brecha entre dólar cripto y CCL.";
 
 fn stat(k: &str, v: String, s: String, t: i32) -> Stat {
     Stat {
@@ -83,9 +83,9 @@ fn resumen(c: &Cartera, x: &LibroBtc, f: Montos) -> Vec<Stat> {
                 "—".into()
             },
             if !hay_d {
-                "Todavía no cargaste BTC"
+                "Todavía no hay BTC cargado"
             } else if !abierta_d {
-                "Vendiste todo"
+                "Todo vendido"
             } else {
                 "Falta el precio de BTC o el dólar de hoy"
             }
@@ -108,7 +108,7 @@ fn resumen(c: &Cartera, x: &LibroBtc, f: Montos) -> Vec<Stat> {
         None => String::new(),
     };
     v.push(stat(
-        "Costo de lo que tenés",
+        "Costo de la cartera",
         if abierta_d && x.costo_ok {
             f.usd_a(cd.costo_usd)
         } else {
@@ -150,9 +150,9 @@ fn resumen(c: &Cartera, x: &LibroBtc, f: Montos) -> Vec<Stat> {
     }
 
     let sub_btc = match &x.btc {
-        None => "No se pudo traer. Escribilo a mano.".to_string(),
+        None => "No se pudo traer. Ingresarlo manualmente.".to_string(),
         Some(b) if b.fuente == Fuente::Manual => {
-            "Cargado a mano. Borralo para usar el de la API.".into()
+            "Valor manual. Borrarlo para usar el de la API.".into()
         }
         Some(b) if b.fuente == Fuente::Historico => format!(
             "Cierre del {}",
@@ -239,7 +239,7 @@ fn desglose(x: &LibroBtc, f: Montos) -> (bool, TablaUi, String) {
             "IBIT (CEDEAR)",
             x.i_eq_hoy,
             if i.qty > 0.0 {
-                format!("{} IBIT · comprabas {} BTC", f.cant(i.qty), f.btc(i.eq))
+                format!("{} IBIT · equivalía a {} BTC", f.cant(i.qty), f.btc(i.eq))
             } else {
                 String::new()
             },
@@ -259,7 +259,7 @@ fn desglose(x: &LibroBtc, f: Montos) -> (bool, TablaUi, String) {
     let mut nota = String::new();
     if let Some(eq) = x.i_eq_hoy.filter(|_| i.eq > 0.0) {
         nota += &format!(
-            "Tu IBIT equivale hoy a {} de BTC respecto de lo que comprabas directo con esos pesos (comisión del ETF, brecha CCL–cripto y horarios). ",
+            "El IBIT equivale hoy a {} de BTC respecto de lo que se compraba directo con esos pesos (comisión del ETF, brecha CCL–cripto y horarios). ",
             pct(eq / i.eq - 1.0)
         );
     }

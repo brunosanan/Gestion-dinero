@@ -30,9 +30,9 @@ fn stat(k: &str, v: String, s: String, t: i32) -> Stat {
 /// El texto debajo de un valor de hoy que se puede escribir a mano (CCL, BTC, dólar cripto).
 pub fn sub_valor_hoy(c: Option<&Cotizacion>, venta: bool) -> String {
     match c {
-        None => "No se pudo traer. Escribilo a mano.".into(),
+        None => "No se pudo traer. Ingresarlo manualmente.".into(),
         Some(c) if c.fuente == Fuente::Manual => {
-            "Cargado a mano. Borralo para usar el de la API.".into()
+            "Valor manual. Borrarlo para usar el de la API.".into()
         }
         Some(c) => {
             let mut s = if venta {
@@ -92,7 +92,7 @@ pub fn pintar(
             0,
         ),
         stat(
-            "Costo de lo que tenés",
+            "Costo de la cartera",
             if filas > 0 {
                 f.usd0(s.costo_todo)
             } else {
@@ -157,7 +157,7 @@ pub fn pintar(
                         x.fecha.as_deref().map_or(String::new(), fecha_texto)
                     )
                 }
-                Some(x) if x.fuente == Fuente::Manual => " · a mano".into(),
+                Some(x) if x.fuente == Fuente::Manual => " · manual".into(),
                 _ => String::new(),
             };
             let precio = match (&r.px, &s.ccl) {

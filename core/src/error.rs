@@ -15,8 +15,8 @@ pub enum Error {
     Json(#[from] serde_json::Error),
 
     #[error(
-        "Estos datos son de una versión más nueva de la app (esquema {base}; esta versión entiende hasta el {app}). \
-         Actualizá la app para abrirlos."
+        "Estos datos son de una versión más nueva de la app (esquema {base}; esta versión \
+         entiende hasta el {app}). Hay que actualizar la app para abrirlos."
     )]
     BaseMasNueva { base: i64, app: i64 },
 

@@ -13,7 +13,7 @@ export struct SparkUi {
     tip: string,
 }
 
-// Un consejo de "Dónde estás gastando de más". tono de la etiqueta: 0 azul, 2 rojo, 4 aviso.
+// Un consejo de "Dónde se pueden reducir gastos". tono de la etiqueta: 0 azul, 2 rojo, 4 aviso.
 export struct ConsejoUi {
     etiqueta: string,
     tono: int,
@@ -445,8 +445,8 @@ export component MejorasGastos inherits Rectangle {
 
                 Panel {
                     Encabezado {
-                        titulo: "Dónde estás gastando de más";
-                        sub: "Primero, lo que más plata te ahorraría.";
+                        titulo: "Dónde se pueden reducir gastos";
+                        sub: "Primero, lo que más permitiría ahorrar.";
                     }
                     VerticalLayout {
                         padding-left: 18px;
@@ -454,7 +454,7 @@ export component MejorasGastos inherits Rectangle {
                         padding-bottom: 16px;
                         spacing: 10px;
                         if root.mejoras.consejos.length == 0: Text {
-                            text: "No encontramos categorías en las que estés gastando de más. Seguí así.";
+                            text: "No hay categorías con gastos por encima de lo habitual.";
                             color: Tema.muted;
                         }
                         for c in root.mejoras.consejos: Tarjeta {
@@ -465,7 +465,7 @@ export component MejorasGastos inherits Rectangle {
 
                 if root.mejoras.mejoras.length > 0: Panel {
                     EncabezadoPanel {
-                        titulo: "Lo que mejoraste";
+                        titulo: "Lo que mejoró";
                     }
                     VerticalLayout {
                         padding-left: 18px;
@@ -585,7 +585,7 @@ export component MejorasGastos inherits Rectangle {
                         padding-top: 10px;
                         padding-bottom: 14px;
                         Text {
-                            text: "Las comparaciones usan qué parte de lo que cobrás (sueldo, ganancias y otros ingresos) se fue en cada categoría, no los pesos: así la inflación no hace parecer que todo sube. En rojo, lo que subió; en verde, lo que bajó.";
+                            text: "Las comparaciones usan qué parte de lo cobrado (sueldo, ganancias y otros ingresos) se fue en cada categoría, no los pesos: así la inflación no hace parecer que todo sube. En rojo, lo que subió; en verde, lo que bajó.";
                             font-size: 12.5px;
                             color: Tema.muted;
                             wrap: word-wrap;

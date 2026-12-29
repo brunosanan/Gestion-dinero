@@ -29,7 +29,7 @@ pub struct EstadoPlan {
     pub borrador: Option<Objetivos>,
     /// "Sin guardar", "Guardado".
     mensaje: String,
-    /// Las filas de "Tus objetivos", que se reusan al redibujar (ver `filas_fijas`).
+    /// Las filas de "Objetivos", que se reusan al redibujar (ver `filas_fijas`).
     filas: Option<FilasFijas>,
 }
 
@@ -219,14 +219,14 @@ pub fn pintar(ventana: &VentanaPrincipal, app: &mut App, sugerir: bool) {
                 .collect();
             let sobra = if p.sobra >= 1.0 {
                 format!(
-                    "Te sobran {} que no alcanzan para otro CEDEAR. ",
+                    "Sobran {} que no alcanzan para otro CEDEAR. ",
                     m.ars0(p.sobra)
                 )
             } else {
                 String::new()
             };
             let nota = format!(
-                "{sobra}Con precios de hoy y el CCL a {}. Los precios cambian: revisá antes de comprar.",
+                "{sobra}Con precios de hoy y el CCL a {}. Los precios cambian: revisar antes de comprar.",
                 plano(p.ccl.v)
             );
             let tabla = TablaUi {

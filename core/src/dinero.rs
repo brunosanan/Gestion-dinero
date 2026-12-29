@@ -9,7 +9,7 @@ use std::fmt;
 /// Espacio que no se corta, el mismo que pone el navegador entre `$` y el número.
 const NBSP: char = '\u{a0}';
 
-/// Lo que se muestra en lugar de un monto con "Ocultar montos" (como la web).
+/// Lo que se muestra en lugar de un monto con "Ocultar importes" (como la web).
 pub const MASCARA: &str = "•••••";
 
 /// Un monto en pesos, guardado en centavos.

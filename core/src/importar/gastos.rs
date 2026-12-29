@@ -40,7 +40,7 @@ pub fn preparar_gastos(contenido: &str, hoy: NaiveDate) -> Resultado<GastosPrepa
         || doc.get("egresos").is_some_and(Value::is_array);
     if !tiene_listas {
         let pista = if doc.get("transactions").is_some() {
-            " Parece un cartera.json: importalo en Inversiones."
+            " Parece un cartera.json: hay que importarlo en Inversiones."
         } else {
             ""
         };
@@ -120,7 +120,7 @@ fn movimiento(fila: &Value, kind: Kind) -> Result<Movimiento, String> {
         return Err(format!("el tipo \"{tipo}\" no existe en {}s", kind.clave()));
     }
     let monto =
-        valores::positivo(fila.get("amount")).ok_or("el monto no es un número mayor que cero")?;
+        valores::positivo(fila.get("amount")).ok_or("el importe no es un número mayor que cero")?;
     let calc = valores::texto(fila.get("calc")).map(|c| c.chars().take(120).collect());
     let cat = match fila.get("cat").and_then(Value::as_str) {
         Some(c) if kind == Kind::Egreso && tipo == "gasto" && categoria(c).is_some() => {

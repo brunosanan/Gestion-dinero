@@ -84,7 +84,7 @@ export component BitcoinInv inherits Rectangle {
             if root.d.hay-ibit: Panel {
                 EncabezadoPanel {
                     titulo: "BTC directo y vía IBIT";
-                    nota: "Las compras de IBIT cuentan como el BTC que comprabas con esos pesos ese día.";
+                    nota: "Las compras de IBIT cuentan como el BTC que se podía comprar con esos pesos ese día.";
                 }
                 Tabla {
                     t: root.d.ibit;
@@ -130,7 +130,7 @@ export component BitcoinInv inherits Rectangle {
                     }
                 }
                 if root.d.operaciones.filas.length == 0: Vacio {
-                    texto: "Acá van a aparecer tus compras y ventas de BTC.";
+                    texto: "Aquí van a aparecer las compras y ventas de BTC.";
                 }
             }
         }

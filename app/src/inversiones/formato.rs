@@ -2,7 +2,7 @@
 //! las tablas.
 //!
 //! Como en la web, los precios de mercado se ven siempre y los montos de tu cartera se tapan con
-//! "Ocultar montos".
+//! "Ocultar importes".
 
 use gestion_core::dinero::{MASCARA, moneda, numero, porcentaje};
 use gestion_core::fechas::NaiveDate;
@@ -71,7 +71,7 @@ pub fn mes(m: &str, largo: bool) -> String {
     }
 }
 
-/// Los montos de tu cartera (`usd0`, `ars0`, `qtyH`...): se tapan con "Ocultar montos".
+/// Los montos de tu cartera (`usd0`, `ars0`, `qtyH`...): se tapan con "Ocultar importes".
 #[derive(Clone, Copy)]
 pub struct Montos {
     pub ocultar: bool,

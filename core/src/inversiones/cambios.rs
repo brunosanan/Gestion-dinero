@@ -534,7 +534,7 @@ pub fn validar(c: &Cartera, cambio: &CambioInv) -> Result<(), String> {
         let f = fecha_ar(f);
         return Err(match cambio {
             CambioInv::Alta(_) => {
-                format!("Con esa venta tendrías cantidad negativa de {t} al {f}.")
+                format!("Con esa venta quedaría una cantidad negativa de {t} al {f}.")
             }
             CambioInv::Baja(_) => format!(
                 "No se puede borrar esa compra: después hay una venta de {t} que quedaría sin respaldo."
@@ -548,7 +548,7 @@ pub fn validar(c: &Cartera, cambio: &CambioInv) -> Result<(), String> {
     if let Some(f) = mala_btc(&despues).filter(|m| Some(*m) != mala_btc(c)) {
         let f = fecha_ar(f);
         return Err(match cambio {
-            CambioInv::Alta(_) => format!("Con esa venta tendrías BTC negativo al {f}."),
+            CambioInv::Alta(_) => format!("Con esa venta quedaría BTC negativo al {f}."),
             CambioInv::Baja(_) => format!(
                 "No se puede borrar esa compra: la venta del {f} quedaría sin BTC suficiente."
             ),
@@ -709,7 +709,7 @@ mod tests {
         let venta = CambioInv::Alta(vec![ced("t2", "2026-01-08", false, "SPY", 11.0)]);
         assert_eq!(
             validar(&c, &venta),
-            Err("Con esa venta tendrías cantidad negativa de SPY al 08/01/2026.".into())
+            Err("Con esa venta quedaría una cantidad negativa de SPY al 08/01/2026.".into())
         );
         assert!(
             validar(

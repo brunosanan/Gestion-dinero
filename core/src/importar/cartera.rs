@@ -62,7 +62,7 @@ pub fn preparar_cartera(contenido: &str) -> Resultado<CarteraPreparada> {
         .any(|k| doc.get(k).is_some());
     if !reconocible {
         let pista = if doc.get("ingresos").is_some() || doc.get("egresos").is_some() {
-            " Parece un gastos.json: importalo en Gastos."
+            " Parece un gastos.json: hay que importarlo en Gastos."
         } else {
             ""
         };
@@ -138,7 +138,7 @@ pub fn preparar_cartera(contenido: &str) -> Resultado<CarteraPreparada> {
         let tipo = compra_o_venta(fila)?;
         let qty = valores::positivo(fila.get("qty")).ok_or("la cantidad no es mayor que cero")?;
         let ars =
-            valores::positivo(fila.get("ars")).ok_or("el monto en pesos no es mayor que cero")?;
+            valores::positivo(fila.get("ars")).ok_or("el importe en pesos no es mayor que cero")?;
         let cripto =
             valores::positivo(fila.get("cripto")).ok_or("el dólar cripto no es mayor que cero")?;
         let (id, repetido) = ids.asignar(fila.get("id"));
@@ -161,7 +161,7 @@ pub fn preparar_cartera(contenido: &str) -> Resultado<CarteraPreparada> {
             valores::mes(fila.get("from")).ok_or("el mes \"from\" no tiene el formato AAAA-MM")?;
         let usd = valores::numero(fila.get("usd"))
             .filter(|u| *u >= 0.0)
-            .ok_or("el monto en USD no es un número mayor o igual a cero")?;
+            .ok_or("el importe en USD no es un número mayor o igual a cero")?;
         if let Some(previa) = p.metas.iter_mut().find(|(d, _)| *d == desde) {
             p.avisos.push(format!(
                 "goals: el mes {desde} estaba dos veces; quedó el último valor (US$ {usd})."

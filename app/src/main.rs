@@ -68,7 +68,7 @@ fn main() -> Result<(), slint::PlatformError> {
         }
     };
 
-    // Siempre abre en Gastos → Resumen (lo pone main.slint); "Ocultar montos" se recuerda.
+    // Siempre abre en Gastos → Resumen (lo pone main.slint); "Ocultar importes" se recuerda.
     let app = Rc::new(RefCell::new(estado::App::nueva(base, carpeta)));
     estado::refrescar(&ventana, &mut app.borrow_mut());
     // Los precios vencidos se piden en segundo plano; la ventana ya muestra los últimos guardados.

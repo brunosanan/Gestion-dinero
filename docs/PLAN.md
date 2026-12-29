@@ -1,6 +1,6 @@
 # Plan: Gestión de dinero como app de escritorio
 
-> **Revisión 19 (29/12/2026).** Los meses de cobro a cobro valen también para Aportes y Plan, y en Configuración se puede elegir mes calendario (decisiones M-1 a M-5).
+> **Revisión 19 (29/12/2026).** Los meses de cobro a cobro valen también para Aportes y Plan, y en Configuración se puede elegir mes calendario (decisiones M-1 a M-5). Textos neutros en toda la app y un ojo en "Ocultar importes" (U-1 a U-3).
 >
 > **Revisión 18 (26/12/2026).** Todo decidido. F0 a F6 terminadas. F6: instalador y actualizaciones con Velopack, desinstalar y una sola ventana a la vez (decisiones F6-1 a F6-7). Sigue F7.
 
@@ -101,6 +101,9 @@
 | M-3 | "Este mes" con mes calendario | **Del 1 al 1 del mes siguiente**, y los textos hablan de fin de mes y no del sueldo |
 | M-4 | Instalación nueva | **De cobro a cobro** (sin sueldos cargados son los meses del calendario). A futuro, una guía inicial que explique todo (backlog) |
 | M-5 | Al restaurar un backup | **La opción no cambia**: es una preferencia de la PC, como ocultar montos |
+| U-1 | Textos de la app | **Neutros: sin coloquialismos ni voseo**, en forma impersonal (ni "vos", ni "tú", ni "usted"): infinitivo para lo que hay que hacer ("Cargar una meta") y sustantivos para los datos ("Gastado", "Disponible"). "Importe" y no "monto", "dinero" y no "plata" |
+| U-2 | "Backup" o "respaldo" | **"Copia de seguridad"** en toda la app. Los archivos y la carpeta `backups` no cambian de nombre |
+| U-3 | Ocultar importes | **Ojo y texto** en el botón de arriba: ojo abierto si los importes se ven, tachado si están ocultos |
 
 ## 2. Arquitectura
 
@@ -555,6 +558,7 @@ correrlo (lista `CAMBIOS`), así los tests comparan contra lo que tiene que hace
 | Cambio | Decisión |
 |---|---|
 | "Este mes" compara con los últimos 6 meses cerrados **incluidos los que no tuvieron gastos** (la web los salteaba). Así cuenta igual que el detalle de un mes y que Mejoras | F2-1 |
+| Los textos son más neutros (los golden comparan los mensajes con una tabla de equivalencias, `TEXTOS` en `core/tests/golden_inversiones.rs`) | U-1 |
 | Aportes y Plan usan los meses de cobro a cobro (la web, siempre los del calendario). Con "Mes calendario" dan igual que la web, y así se comparan en los golden | M-1 |
 | Las descripciones sugeridas **no se repiten** aunque cambien en tildes o espacios ("Compra carnicería" y "Compra  carniceria" son una sola, la más reciente). La web solo juntaba las que cambiaban en mayúsculas | F3b-5 |
 
