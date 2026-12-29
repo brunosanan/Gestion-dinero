@@ -8,7 +8,7 @@
 use chrono::NaiveDate;
 use rusqlite::params;
 
-use super::{Kind, Tipo, plegar, tipo_de};
+use super::{Kind, ModoMes, Tipo, plegar, tipo_de};
 use crate::db::Base;
 use crate::dinero::{self, Pesos};
 use crate::error::{Error, Resultado};
@@ -76,6 +76,8 @@ pub struct Movimientos {
     egresos: Vec<Movimiento>,
     /// Desde qué fecha entran las operaciones de Inversiones (`autoFrom`).
     auto_desde: NaiveDate,
+    /// Cómo se cuentan los meses (se elige en Configuración).
+    modo_mes: ModoMes,
 }
 
 impl Movimientos {
@@ -90,6 +92,7 @@ impl Movimientos {
             ingresos: Vec::new(),
             egresos: Vec::new(),
             auto_desde,
+            modo_mes: ModoMes::leer(base)?,
         };
         let conn = base.conexion();
 
@@ -208,6 +211,11 @@ impl Movimientos {
     /// Desde qué fecha entran las operaciones de Inversiones.
     pub fn auto_desde(&self) -> NaiveDate {
         self.auto_desde
+    }
+
+    /// Cómo se cuentan los meses.
+    pub fn modo_mes(&self) -> ModoMes {
+        self.modo_mes
     }
 
     /// Todos los movimientos de una lista, incluidos los pendientes y los de Inversiones.

@@ -250,6 +250,7 @@ export component ResumenGastos inherits Rectangle {
     in property <string> leyenda-anterior;
     in property <string> leyenda-este;
     in property <string> nota-grafico;
+    in property <string> nota-meses;
     in property <[FilaMesUi]> meses;
     in property <FilaMesUi> total-meses;
     in property <DetalleMesUi> detalle;
@@ -332,7 +333,7 @@ export component ResumenGastos inherits Rectangle {
             Panel {
                 EncabezadoPanel {
                     titulo: "Detalle por mes";
-                    nota: "En pesos. Cada mes empieza el día que cobrás el sueldo.";
+                    nota: root.nota-meses;
                 }
                 if root.meses.length == 0: HorizontalLayout {
                     padding-left: 18px;

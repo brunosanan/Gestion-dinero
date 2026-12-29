@@ -1,11 +1,11 @@
 //! Aportes: solo compras, en dólares al CCL del día de cada una, agrupadas por mes
-//! (`web-legacy/js/model/aportes.js`).
-
-use chrono::Datelike;
+//! (`web-legacy/js/model/aportes.js`). Los meses son los mismos de Gastos (`Periodos`): lo que se
+//! compra el día del cobro ya cuenta para el mes nuevo. La web usaba siempre los del calendario.
 
 use super::cartera::{Cartera, IBIT, Meta, RefCripto};
 use super::precios::Mercado;
 use crate::fechas::NaiveDate;
+use crate::gastos::{Mes, Periodos};
 
 /// Meta mensual vigente en un mes `AAAA-MM`: la última cargada desde ese mes o antes (`goalFor()`).
 pub fn meta_de(metas: &[Meta], mes: &str) -> Option<f64> {
@@ -18,8 +18,7 @@ pub fn meta_de(metas: &[Meta], mes: &str) -> Option<f64> {
 /// Lo aportado en un mes.
 #[derive(Debug, Clone, PartialEq)]
 pub struct MesAportes {
-    /// `AAAA-MM`.
-    pub mes: String,
+    pub mes: Mes,
     /// Por activo, en el orden en que aparecen.
     pub por: Vec<(String, f64)>,
     pub total: f64,
@@ -28,7 +27,8 @@ pub struct MesAportes {
 
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Aportes {
-    /// Todos los meses desde la primera compra hasta hoy, aunque no hayas comprado.
+    /// Todos los meses desde la primera compra hasta hoy, aunque no hayas comprado. No están los que
+    /// no abrió ningún cobro (decisión M-2).
     pub meses: Vec<MesAportes>,
     /// Ordenados por total aportado, con BTC e IBIT juntos.
     pub activos: Vec<String>,
@@ -46,26 +46,12 @@ fn valor(v: &[(String, f64)], k: &str) -> f64 {
     v.iter().find(|p| p.0 == k).map_or(0.0, |p| p.1)
 }
 
-fn mes(d: NaiveDate) -> String {
-    d.format("%Y-%m").to_string()
-}
-
-fn mes_siguiente(m: &str) -> String {
-    let y: i32 = m[..4].parse().unwrap_or(0);
-    let mo: u32 = m[5..].parse().unwrap_or(1);
-    if mo >= 12 {
-        format!("{}-01", y + 1)
-    } else {
-        format!("{y}-{:02}", mo + 1)
-    }
-}
-
 /// Aportes por mes y activo (`aportesData()`).
-pub fn aportes(c: &Cartera, m: &Mercado, hoy: NaiveDate) -> Aportes {
+pub fn aportes(c: &Cartera, m: &Mercado, periodos: &Periodos, hoy: NaiveDate) -> Aportes {
     // Mes → por activo (cada uno en el orden en que aparece), y el orden en que aparecen los activos.
-    let mut por: Vec<(String, Vec<(String, f64)>)> = Vec::new();
+    let mut por: Vec<(Mes, Vec<(String, f64)>)> = Vec::new();
     let mut claves: Vec<String> = Vec::new();
-    let mut agregar = |me: String, k: &str, usd: f64| {
+    let mut agregar = |me: Mes, k: &str, usd: f64| {
         let i = match por.iter().position(|p| p.0 == me) {
             Some(i) => i,
             None => {
@@ -79,40 +65,43 @@ pub fn aportes(c: &Cartera, m: &Mercado, hoy: NaiveDate) -> Aportes {
         }
     };
     for t in c.ops.iter().filter(|t| t.compra) {
-        agregar(mes(t.fecha), &t.ticker, t.qty * t.precio_ars / t.ccl);
+        agregar(
+            periodos.mes_de(t.fecha),
+            &t.ticker,
+            t.qty * t.precio_ars / t.ccl,
+        );
     }
     for o in c.cripto.iter().filter(|o| o.compra) {
         if let Some(r) = m.tasa_op(o, RefCripto::Ccl).filter(|r| *r > 0.0) {
-            agregar(mes(o.fecha), "BTC", o.ars / r);
+            agregar(periodos.mes_de(o.fecha), "BTC", o.ars / r);
         }
     }
-    let mut ms: Vec<&String> = por.iter().map(|p| &p.0).collect();
-    ms.sort();
-    let (Some(primero), Some(ultimo_cargado)) = (ms.first(), ms.last()) else {
+    let cargados = || por.iter().map(|p| p.0);
+    let (Some(primero), Some(ultimo_cargado)) = (cargados().min(), cargados().max()) else {
         return Aportes::default();
     };
-    let mut ultimo = format!("{}-{:02}", hoy.year(), hoy.month());
-    if ultimo_cargado.as_str() > ultimo.as_str() {
-        ultimo = ultimo_cargado.to_string();
-    }
+    let ultimo = ultimo_cargado.max(periodos.mes_de(hoy));
     let mut meses = Vec::new();
-    let mut cur = primero.to_string();
+    let mut cur = primero;
     while cur <= ultimo {
+        if !periodos.existe(cur) {
+            cur = cur.siguiente();
+            continue;
+        }
         let fila = por
             .iter()
             .find(|p| p.0 == cur)
             .map(|p| p.1.clone())
             .unwrap_or_default();
         let total = fila.iter().fold(0.0, |a, p| a + p.1);
-        let meta = meta_de(&c.metas, &cur);
-        let sig = mes_siguiente(&cur);
+        let meta = meta_de(&c.metas, &cur.to_string());
         meses.push(MesAportes {
             mes: cur,
             por: fila,
             total,
             meta,
         });
-        cur = sig;
+        cur = cur.siguiente();
     }
     let mut totales: Vec<(String, f64)> = Vec::new();
     for r in &meses {

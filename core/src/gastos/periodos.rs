@@ -1,5 +1,7 @@
-//! Los "meses" del resumen, que no son de calendario: cada cobro de Sueldo empieza uno, que dura
-//! hasta el día antes del cobro siguiente. Portado de `periods()` de `web-legacy/js/model/gastos.js`.
+//! Los "meses" de la app (Gastos, Aportes y Plan). En Configuración se elige cómo se cuentan
+//! (`ModoMes`): del 1 a fin de mes, o de cobro a cobro, que es lo que sigue.
+//!
+//! Cada cobro de Sueldo empieza un mes, que dura hasta el día antes del cobro siguiente. Portado de `periods()` de `web-legacy/js/model/gastos.js`.
 //!
 //! - El mes se llama como el mes en que cae la mayor parte: se mira la fecha 15 días después del
 //!   cobro. Así el Sueldo Octubre cobrado el 3/11 abre "noviembre", y uno cobrado el 23/12 abre "enero".
@@ -13,7 +15,43 @@ use std::fmt;
 use chrono::{Datelike, NaiveDate};
 
 use super::{Kind, Movimientos};
+use crate::db::Base;
+use crate::error::Resultado;
 use crate::fechas::dias;
+
+/// Clave de `config` donde se guarda cómo se cuentan los meses. Es una preferencia de la PC: no
+/// cambia al restaurar un backup (decisión M-5).
+pub(crate) const CLAVE_MODO: &str = "meses";
+
+/// Cómo se cuentan los meses en toda la app.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum ModoMes {
+    /// Cada cobro de Sueldo empieza un mes (sin sueldos cargados, son los del calendario).
+    #[default]
+    Cobro,
+    /// Del 1 al último día.
+    Calendario,
+}
+
+impl ModoMes {
+    /// El elegido en Configuración; si nunca se eligió, de cobro a cobro.
+    pub fn leer(base: &Base) -> Resultado<ModoMes> {
+        Ok(match base.config(CLAVE_MODO)?.as_deref() {
+            Some("calendario") => ModoMes::Calendario,
+            _ => ModoMes::Cobro,
+        })
+    }
+
+    pub fn guardar(self, base: &Base) -> Resultado<()> {
+        base.guardar_config(
+            CLAVE_MODO,
+            match self {
+                ModoMes::Cobro => "cobro",
+                ModoMes::Calendario => "calendario",
+            },
+        )
+    }
+}
 
 /// Un mes, como la clave `AAAA-MM` de la web. Se ordena como las fechas.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -121,14 +159,18 @@ pub struct InfoMes {
     pub de_sueldo: bool,
 }
 
-/// Los meses de sueldo, calculados con los cobros de Sueldo.
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// Los meses de sueldo, calculados con los cobros de Sueldo. Sin ninguno (`default()`), todos los
+/// meses son de calendario.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Periodos {
     inicios: Vec<Inicio>,
 }
 
 impl Periodos {
     pub fn calcular(movs: &Movimientos) -> Periodos {
+        if movs.modo_mes() == ModoMes::Calendario {
+            return Periodos::default();
+        }
         let mut cobros: Vec<NaiveDate> = movs
             .todos(Kind::Ingreso)
             .iter()
@@ -158,6 +200,13 @@ impl Periodos {
             .rev()
             .find(|s| fecha >= s.desde)
             .map_or_else(|| Mes::de(fecha), |s| s.mes)
+    }
+
+    /// Si el mes existe: después del primer sueldo, solo los que abrió un cobro. Uno sin cobro no
+    /// existe, porque el anterior sigue abierto hasta el cobro siguiente.
+    pub fn existe(&self, mes: Mes) -> bool {
+        self.inicios.first().is_none_or(|p| mes < p.mes)
+            || self.inicios.iter().any(|s| s.mes == mes)
     }
 
     /// Desde cuándo hasta cuándo va un mes del resumen.

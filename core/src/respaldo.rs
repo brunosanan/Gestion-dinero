@@ -32,6 +32,7 @@ const PREFIJO_MANUAL: &str = "manual-";
 const PREFERENCIAS: &[&str] = &[
     "ocultarMontos",
     "dibujo",
+    crate::gastos::CLAVE_MODO,
     "actualizacionBuscada",
     "versionSalteada",
 ];
@@ -414,7 +415,7 @@ fn borrar_archivos(carpeta: &Path, cual: impl Fn(&str) -> bool) -> std::io::Resu
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::gastos::{Cambio, Historial, Kind};
+    use crate::gastos::{Cambio, Historial, Kind, ModoMes};
     use crate::importar::{Preparado, preparar_gastos};
 
     fn carpeta(nombre: &str) -> PathBuf {
@@ -577,12 +578,14 @@ mod tests {
         con_ingreso(&mut base, "nuevo");
         base.guardar_config("ocultarMontos", "1").unwrap();
         base.guardar_config("dibujo", "placa").unwrap();
+        ModoMes::Calendario.guardar(&base).unwrap();
 
         let previo = restaurar(&mut base, &backup).unwrap();
 
         assert_eq!(ids(&base), ["viejo"]);
         assert_eq!(base.config("ocultarMontos").unwrap().as_deref(), Some("1"));
         assert_eq!(base.config("dibujo").unwrap().as_deref(), Some("placa"));
+        assert_eq!(ModoMes::leer(&base).unwrap(), ModoMes::Calendario);
         assert!(!c.join(PREPARADA).exists());
 
         // Y se puede volver a como estaba, y seguir usando la base al reabrirla.

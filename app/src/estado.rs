@@ -10,7 +10,7 @@ use std::time::Duration;
 
 use gestion_core::db::Base;
 use gestion_core::fechas::{self, NaiveDate};
-use gestion_core::gastos::{Historial, Kind, Mes, Movimientos};
+use gestion_core::gastos::{Historial, Kind, Mes, Movimientos, Periodos};
 use gestion_core::importar::Preparado;
 use slint::{ComponentHandle, Timer, TimerMode};
 
@@ -94,6 +94,13 @@ impl App {
             actualizador: Default::default(),
             reloj_aviso: Timer::default(),
         }
+    }
+
+    /// Los meses de toda la app: de cobro a cobro o de calendario, según Configuración.
+    pub fn periodos(&self) -> Periodos {
+        self.movs
+            .as_ref()
+            .map_or_else(Periodos::default, Periodos::calcular)
     }
 
     /// Vuelve a leer los movimientos de la base.

@@ -75,6 +75,8 @@ pub struct Inversiones {
     /// Lo que trae el hilo que completa la ventana de operaciones.
     buzon_form: Arc<Mutex<Option<Llegada>>>,
     splits: editar::EstadoSplits,
+    /// El mes que la app propuso en "Meta mensual" (para no pisar uno escrito a mano).
+    meta_propuesta: String,
     plan: plan::EstadoPlan,
 }
 
@@ -103,6 +105,7 @@ impl Inversiones {
             form: None,
             buzon_form: Arc::default(),
             splits: Default::default(),
+            meta_propuesta: String::new(),
             plan: Default::default(),
         }
     }
@@ -239,6 +242,7 @@ pub fn pintar(ventana: &VentanaPrincipal, app: &mut App) {
         ocultar: app.ocultar,
     };
     let hoy = app.hoy;
+    let periodos = app.periodos();
     let inv = &mut app.inv;
     pintar_estado(ventana, inv);
     let h = Historia::nueva(&inv.cartera, &inv.mercado, hoy);
@@ -271,7 +275,14 @@ pub fn pintar(ventana: &VentanaPrincipal, app: &mut App) {
     d.grafico = armar_linea(&inv.lineas[2], m);
     ventana.set_inv_bitcoin(d);
 
-    ventana.set_inv_aportes(aportes::pintar(&inv.cartera, &inv.mercado, hoy, m));
+    ventana.set_inv_aportes(aportes::pintar(
+        &inv.cartera,
+        &inv.mercado,
+        &periodos,
+        hoy,
+        m,
+    ));
+    editar::proponer_mes_meta(ventana, inv, periodos.mes_de(hoy));
     plan::pintar(ventana, app, true);
     editar::pintar_splits(ventana, app);
 }

@@ -1,5 +1,5 @@
 //! La pantalla de Configuración (decisiones F5-7 y F5-8): backup a mano, exportar, desde qué fecha
-//! entran las operaciones de Inversiones a Gastos y cómo se dibuja la ventana.
+//! entran las operaciones de Inversiones a Gastos, cómo se cuentan los meses y cómo se dibuja la ventana.
 
 use std::cell::RefCell;
 use std::path::PathBuf;
@@ -7,7 +7,7 @@ use std::rc::Rc;
 
 use gestion_core::exportar::{self, Formato, Que};
 use gestion_core::fechas::{self, NaiveDate, fecha_ar};
-use gestion_core::gastos::Mes;
+use gestion_core::gastos::{Mes, ModoMes};
 use gestion_core::respaldo::{self, Backup};
 use slint::{ComponentHandle, ModelRc, VecModel};
 
@@ -44,6 +44,8 @@ pub fn pintar(ventana: &VentanaPrincipal, app: &App) {
             })
             .into(),
     );
+    let modo = app.movs.as_ref().map_or(ModoMes::Cobro, |m| m.modo_mes());
+    c.set_meses((modo == ModoMes::Calendario) as i32);
     let elegido = Dibujo::leer(app.base.as_ref());
     c.set_dibujo((elegido == Dibujo::PlacaDeVideo) as i32);
     c.set_dibujo_nota(
@@ -134,6 +136,22 @@ fn elegir_dibujo(ventana: &VentanaPrincipal, app: &App, i: i32) {
         && let Err(e) = base.guardar_config(dibujo::CLAVE, elegido.clave())
     {
         aviso(ventana, "No se pudo guardar", &e.to_string(), vec![]);
+    }
+    pintar(ventana, app);
+}
+
+/// Cambia cómo se cuentan los meses y rehace las cuentas de Gastos e Inversiones.
+fn elegir_meses(ventana: &VentanaPrincipal, app: &mut App, i: i32) {
+    let elegido = if i == 1 {
+        ModoMes::Calendario
+    } else {
+        ModoMes::Cobro
+    };
+    if let Some(base) = &app.base {
+        match elegido.guardar(base) {
+            Ok(()) => estado::refrescar(ventana, app),
+            Err(e) => aviso(ventana, "No se pudo guardar", &e.to_string(), vec![]),
+        }
     }
     pintar(ventana, app);
 }
@@ -301,6 +319,10 @@ pub fn conectar(ventana: &VentanaPrincipal, app: Rc<RefCell<App>>) {
         }
         c.set_cal_abierto(false);
     });
+
+    let v = ventana.as_weak();
+    let a = app.clone();
+    c.on_meses_elegido(move |i| elegir_meses(&v.unwrap(), &mut a.borrow_mut(), i));
 
     let v = ventana.as_weak();
     c.on_dibujo_elegido(move |i| elegir_dibujo(&v.unwrap(), &app.borrow(), i));

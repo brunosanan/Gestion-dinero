@@ -30,7 +30,8 @@ pub use formulario::{Borrador, LARGO_DESCRIPCION, Valido, pide_categoria, valida
 pub use mejoras::{Analisis, CatAnalisis, Consejo, Mejora, Mejoras, RECIENTES, VENTANA, analizar};
 pub use meses::{CatDelMes, DetalleMes, FilaMes, Grafico, MESES_PROMEDIO, Resumen};
 pub use movimientos::{Descripcion, Movimiento, Movimientos, Origen};
-pub use periodos::{InfoMes, Inicio, MESES, Mes, Periodos};
+pub(crate) use periodos::CLAVE_MODO;
+pub use periodos::{InfoMes, Inicio, MESES, Mes, ModoMes, Periodos};
 
 /// Ingreso o egreso.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

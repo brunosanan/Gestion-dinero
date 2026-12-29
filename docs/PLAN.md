@@ -1,5 +1,7 @@
 # Plan: Gestión de dinero como app de escritorio
 
+> **Revisión 19 (29/12/2026).** Los meses de cobro a cobro valen también para Aportes y Plan, y en Configuración se puede elegir mes calendario (decisiones M-1 a M-5).
+>
 > **Revisión 18 (26/12/2026).** Todo decidido. F0 a F6 terminadas. F6: instalador y actualizaciones con Velopack, desinstalar y una sola ventana a la vez (decisiones F6-1 a F6-7). Sigue F7.
 
 ## 0. Punto de partida
@@ -94,6 +96,11 @@
 | F6-6 | Una sola ventana | **Entra en F6.** Abrir la app de nuevo trae al frente la que está. La instalada y la de desarrollo son independientes |
 | F6-7 | Visual C++ | **Lo baja el instalador** si a la PC le falta; no va adentro del exe |
 | F6-8 | Versión de Rust | **Fija en `rust-toolchain.toml`** (1.101.0), la misma en la PC y en GitHub. Antes GitHub usaba siempre la última, y los avisos nuevos de clippy de la 1.101 rompieron el CI. Se sube a propósito, corrigiendo los avisos en ese momento |
+| M-1 | Meses de Aportes y Plan | **Los mismos que Gastos** (de cobro a cobro, contando el día del cobro), **en todo el historial**. En Configuración, "Cómo se cuentan los meses" deja elegir **mes calendario**, para toda la app a la vez |
+| M-2 | Un mes que no abrió ningún cobro | **No aparece en Aportes**, igual que en Gastos: no baja el promedio ni cuenta como meta sin cumplir |
+| M-3 | "Este mes" con mes calendario | **Del 1 al 1 del mes siguiente**, y los textos hablan de fin de mes y no del sueldo |
+| M-4 | Instalación nueva | **De cobro a cobro** (sin sueldos cargados son los meses del calendario). A futuro, una guía inicial que explique todo (backlog) |
+| M-5 | Al restaurar un backup | **La opción no cambia**: es una preferencia de la PC, como ocultar montos |
 
 ## 2. Arquitectura
 
@@ -548,6 +555,7 @@ correrlo (lista `CAMBIOS`), así los tests comparan contra lo que tiene que hace
 | Cambio | Decisión |
 |---|---|
 | "Este mes" compara con los últimos 6 meses cerrados **incluidos los que no tuvieron gastos** (la web los salteaba). Así cuenta igual que el detalle de un mes y que Mejoras | F2-1 |
+| Aportes y Plan usan los meses de cobro a cobro (la web, siempre los del calendario). Con "Mes calendario" dan igual que la web, y así se comparan en los golden | M-1 |
 | Las descripciones sugeridas **no se repiten** aunque cambien en tildes o espacios ("Compra carnicería" y "Compra  carniceria" son una sola, la más reciente). La web solo juntaba las que cambiaban en mayúsculas | F3b-5 |
 
 - **Inversiones:** compras y ventas de CEDEARs, un split, una sugerencia de split descartada, BTC medido con
@@ -617,5 +625,6 @@ desde `main`). Bajar todos los precios de una cartera real tarda menos de medio 
 - **Registro de errores** en `logs\` y aviso ante un error grave (§8).
 - **Editar las categorías** desde la app (§8). Hoy son fijas en el código; la web descarta las que no conoce.
 - Ícono de la app (F6-4).
+- **Guía inicial** (onboarding) para quien abre la app por primera vez: qué es cada parte y cómo se cuentan los meses (M-4).
 - Firma de código: sin ella, Windows avisa "protegió su PC" al instalar.
 - macOS y Linux.

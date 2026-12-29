@@ -22,10 +22,11 @@ use crate::{CatMejUi, ConsejoUi, EsteMesUi, MejorasUi, SparkUi, Stat, VentanaPri
 /// Alto de los mini-gráficos, en px (para la barra mínima de 2 px, como la web).
 const ALTO_SPARK: f64 = 26.0;
 
-pub fn pintar(ventana: &VentanaPrincipal, app: &App, r: &Resumen, b: &Balances) {
+/// `calendario`: los meses van del 1 al 1, y "Este mes" habla de fin de mes y no del sueldo (M-3).
+pub fn pintar(ventana: &VentanaPrincipal, app: &App, r: &Resumen, b: &Balances, calendario: bool) {
     let c = Colores::de(ventana);
     let ocultar = app.ocultar;
-    ventana.set_este_mes(este_mes(r, b, app.hoy, ocultar, &c));
+    ventana.set_este_mes(este_mes(r, b, app.hoy, calendario, ocultar, &c));
     ventana.set_mejoras(mejoras(r, ocultar, &c));
 }
 
@@ -74,7 +75,14 @@ fn textos(v: Vec<String>) -> ModelRc<StyledText> {
 
 /* ---------- Este mes ---------- */
 
-fn este_mes(r: &Resumen, b: &Balances, hoy: NaiveDate, ocultar: bool, c: &Colores) -> EsteMesUi {
+fn este_mes(
+    r: &Resumen,
+    b: &Balances,
+    hoy: NaiveDate,
+    calendario: bool,
+    ocultar: bool,
+    c: &Colores,
+) -> EsteMesUi {
     let Some(t) = gastos::este_mes(r, b, hoy) else {
         return EsteMesUi::default();
     };
@@ -93,10 +101,15 @@ fn este_mes(r: &Resumen, b: &Balances, hoy: NaiveDate, ocultar: bool, c: &Colore
         dm(t.fin)
     );
     let sub = format!(
-        "Mes de {}, desde el {}. Vas por el día {}; el próximo sueldo llegaría {hasta} ({}).",
+        "Mes de {}, desde el {}. Vas por el día {}; {} {hasta} ({}).",
         t.mes.etiqueta(true),
         dm(t.desde),
         t.dia,
+        if calendario {
+            "el mes siguiente empieza"
+        } else {
+            "el próximo sueldo llegaría"
+        },
         if t.faltan == 1 {
             "falta 1 día".to_string()
         } else {
@@ -204,6 +217,12 @@ fn este_mes(r: &Resumen, b: &Balances, hoy: NaiveDate, ocultar: bool, c: &Colore
 
     EsteMesUi {
         ok: true,
+        titulo: if calendario {
+            "Este mes: cuánto necesitás para llegar a fin de mes"
+        } else {
+            "Este mes: cuánto necesitás para llegar al sueldo"
+        }
+        .into(),
         sub: sub.into(),
         stats: modelo(stats),
         gastado: (gastado / hi) as f32,
@@ -213,15 +232,20 @@ fn este_mes(r: &Resumen, b: &Balances, hoy: NaiveDate, ocultar: bool, c: &Colore
         tip_falta: format!("Lo que suele faltar: {}", m(t.necesita)).into(),
         tip_normal: format!("Un mes normal: {}", m(t.normal)).into(),
         proyeccion: md::texto(&proyeccion),
-        items: textos(de_donde_sale(&t, ocultar, c)),
+        items: textos(de_donde_sale(&t, calendario, ocultar, c)),
         nota: format!(
             "Se compara con los últimos {}, en pesos de esos meses: con la inflación, lo que falta \
              puede ser algo más. \"Con margen\" es como el mes que más se gastó. Las inversiones no se \
-             cuentan: si pensás invertir antes del sueldo, sumalo.",
+             cuentan: si pensás invertir antes {}, sumalo.",
             if n == 1 {
                 "mes cerrado".to_string()
             } else {
                 format!("{n} meses cerrados")
+            },
+            if calendario {
+                "de fin de mes"
+            } else {
+                "del sueldo"
             }
         )
         .into(),
@@ -229,15 +253,20 @@ fn este_mes(r: &Resumen, b: &Balances, hoy: NaiveDate, ocultar: bool, c: &Colore
 }
 
 /// De dónde sale "Lo ideal en tu cuenta": el día a día, cada pago del mes y cuánto por día.
-fn de_donde_sale(t: &EsteMes, ocultar: bool, c: &Colores) -> Vec<String> {
+fn de_donde_sale(t: &EsteMes, calendario: bool, ocultar: bool, c: &Colores) -> Vec<String> {
     let m = |x: f64| md::esc(&pesos(x, ocultar));
     let p = |x: Pesos| md::esc(&entero(x, ocultar));
     let mut items = Vec::new();
 
     let mut dia_a_dia = format!(
-        "{} · del día {} al sueldo solías gastar ≈ {} en todo lo que no son pagos del mes",
+        "{} · del día {} {} solías gastar ≈ {} en todo lo que no son pagos del mes",
         md::negrita("Día a día"),
         t.dia,
+        if calendario {
+            "a fin de mes"
+        } else {
+            "al sueldo"
+        },
         m(t.dia_a_dia.promedio)
     );
     if t.faltan > 0 {

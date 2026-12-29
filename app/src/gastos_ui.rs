@@ -6,7 +6,7 @@
 use gestion_core::dinero::{self, MASCARA, Pesos};
 use gestion_core::fechas::{self, NaiveDate};
 use gestion_core::gastos::{
-    self, Busqueda, InfoMes, Kind, Mes, Movimiento, Periodos, Pozo, Resumen,
+    self, Busqueda, InfoMes, Kind, Mes, ModoMes, Movimiento, Periodos, Pozo, Resumen,
 };
 use slint::{ModelRc, SharedString, VecModel};
 
@@ -208,14 +208,23 @@ pub fn pintar_resumen(ventana: &VentanaPrincipal, app: &App) {
     ];
     ventana.set_stats(modelo(stats));
 
-    pintar_grafico(ventana, &r, ocultar);
+    let calendario = movs.modo_mes() == ModoMes::Calendario;
+    ventana.set_nota_meses(
+        if calendario {
+            "En pesos. Cada mes va del 1 al último día."
+        } else {
+            "En pesos. Cada mes empieza el día que cobrás el sueldo."
+        }
+        .into(),
+    );
+    pintar_grafico(ventana, &r, calendario, ocultar);
     pintar_meses(ventana, &r, ocultar, app.mes_abierto);
     detalle_ui::pintar(ventana, app, &r);
-    mejoras_ui::pintar(ventana, app, &r, &b);
+    mejoras_ui::pintar(ventana, app, &r, &b, calendario);
 }
 
 /// Gastos de cada mes de este año contra el anterior (paintChart() y drawBarChart() de la web).
-fn pintar_grafico(ventana: &VentanaPrincipal, r: &Resumen, ocultar: bool) {
+fn pintar_grafico(ventana: &VentanaPrincipal, r: &Resumen, calendario: bool, ocultar: bool) {
     let g = r.grafico();
     let alguno = |v: &[Pesos; 12]| v.iter().any(|p| *p > Pesos::CERO);
     let (hay_este, hay_anterior) = (alguno(&g.este), alguno(&g.anterior));
@@ -234,9 +243,10 @@ fn pintar_grafico(ventana: &VentanaPrincipal, r: &Resumen, ocultar: bool) {
     }
 
     let dos = hay_anterior;
-    let mut nota =
-        "Solo egresos de tipo Gasto. Cada mes va desde que cobrás el sueldo hasta el cobro siguiente."
-            .to_string();
+    let mut nota = "Solo egresos de tipo Gasto.".to_string();
+    if !calendario {
+        nota.push_str(" Cada mes va desde que cobrás el sueldo hasta el cobro siguiente.");
+    }
     if dos {
         nota.push_str(&format!(" Compara {anio} con {} mes a mes.", anio - 1));
     }
@@ -452,7 +462,7 @@ pub fn pintar_lista(ventana: &VentanaPrincipal, app: &mut App, kind: Kind) {
     let todos = movs.ordenados(kind, app.hoy);
     let p = Periodos::calcular(movs);
 
-    // Los meses del filtro: los mismos del resumen (de sueldo a sueldo), el más nuevo primero.
+    // Los meses del filtro: los mismos del resumen, el más nuevo primero.
     let mut meses: Vec<Mes> = todos.iter().map(|m| p.mes_de(m.fecha)).collect();
     meses.sort_unstable_by(|a, b| b.cmp(a));
     meses.dedup();

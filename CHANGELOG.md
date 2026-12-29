@@ -5,6 +5,12 @@ y MAYOR cuando cambia mucho. Las notas de cada versión son las que muestra el a
 
 ## [Sin publicar]
 
+### Agregado
+- Configuración → "Cómo se cuentan los meses": de cobro a cobro (como hasta ahora) o mes calendario. Vale para Gastos e Inversiones, y se puede cambiar cuando quieras.
+
+### Cambiado
+- Aportes y la meta que propone Plan usan los mismos meses que Gastos: lo que invertís desde el día que cobrás ya cuenta para el mes nuevo. Antes usaban siempre el mes calendario.
+
 ## [0.1.1] - 2026-12-27
 
 ### Corregido

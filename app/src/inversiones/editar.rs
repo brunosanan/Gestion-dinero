@@ -15,7 +15,7 @@ use gestion_core::inversiones::splits::{Sugerencia, sugerencias};
 use slint::ComponentHandle;
 
 use super::formato::{celda, col, col_flex, fecha, plano};
-use super::modelo;
+use super::{Inversiones, modelo};
 use crate::estado::{self, App};
 use crate::{
     FilaUi, Modulo, SplitsInv, SugerenciaUi, TablaUi, VentanaPrincipal, calendario, importar_ui,
@@ -285,6 +285,16 @@ fn pintar_cal_splits(s: &SplitsInv, mes: Mes, hoy: NaiveDate) {
 
 /* ---------- Meta mensual ---------- */
 
+/// El mes de la meta empieza en el actual (como `g-from` de la web). Si el actual cambia (un cobro
+/// nuevo, u otra forma de contar los meses), también, salvo que se haya escrito otro.
+pub fn proponer_mes_meta(ventana: &VentanaPrincipal, inv: &mut Inversiones, actual: Mes) {
+    let nueva = mes_escrito(&actual.to_string());
+    if ventana.get_meta_mes() == inv.meta_propuesta.as_str() {
+        ventana.set_meta_mes(nueva.as_str().into());
+    }
+    inv.meta_propuesta = nueva;
+}
+
 /// "Guardar meta": la nueva rige desde el mes que se escribió (reemplaza la de ese mes si había).
 fn guardar_meta(ventana: &VentanaPrincipal, app: &mut App) {
     let (desde, usd) = match validar_meta(&ventana.get_meta_usd(), &ventana.get_meta_mes()) {
@@ -340,10 +350,6 @@ fn borrar_meta(ventana: &VentanaPrincipal, app: &mut App, desde: &str) {
 }
 
 pub fn conectar(ventana: &VentanaPrincipal, app: Rc<RefCell<App>>) {
-    // El mes de la meta empieza en el actual (como `g-from` de la web).
-    let hoy = app.borrow().hoy;
-    ventana.set_meta_mes(mes_escrito(&hoy.format("%Y-%m").to_string()).into());
-
     let v = ventana.as_weak();
     let a = app.clone();
     ventana.on_inv_borrar(move |id| borrar_op(&v.unwrap(), &mut a.borrow_mut(), &id));

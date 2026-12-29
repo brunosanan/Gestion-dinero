@@ -102,6 +102,7 @@ pub fn pintar(ventana: &VentanaPrincipal, app: &mut App, sugerir: bool) {
     let m = Montos {
         ocultar: app.ocultar,
     };
+    let mes = app.periodos().mes_de(app.hoy).to_string();
     let inv = &mut app.inv;
     let c = &inv.cartera;
     let guardados = Objetivos::de(c);
@@ -110,12 +111,12 @@ pub fn pintar(ventana: &VentanaPrincipal, app: &mut App, sugerir: bool) {
     let g = plan::grupos(&t, &o.objetivos);
 
     // Monto propuesto: la meta del mes en pesos, redondeada a miles.
-    if sugerir && ventana.get_plan_monto().trim().is_empty() {
-        let mes = app.hoy.format("%Y-%m").to_string();
-        if let (Some(meta), Some(ccl)) = (meta_de(&c.metas, &mes).filter(|v| *v > 0.0), &t.ccl) {
-            let pesos = (meta * ccl.v / 1000.0).round() * 1000.0;
-            ventana.set_plan_monto(plano(pesos).into());
-        }
+    if sugerir
+        && ventana.get_plan_monto().trim().is_empty()
+        && let (Some(meta), Some(ccl)) = (meta_de(&c.metas, &mes).filter(|v| *v > 0.0), &t.ccl)
+    {
+        let pesos = (meta * ccl.v / 1000.0).round() * 1000.0;
+        ventana.set_plan_monto(plano(pesos).into());
     }
 
     let btc_directo = c.via_btc == ViaBtc::Btc;

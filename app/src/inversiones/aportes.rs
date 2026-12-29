@@ -2,6 +2,7 @@
 //! con la meta, metas cargadas y detalle por mes.
 
 use gestion_core::fechas::NaiveDate;
+use gestion_core::gastos::{Mes, Periodos};
 use gestion_core::inversiones::aportes::{Aportes, aportes, meta_de};
 use gestion_core::inversiones::total::Colores;
 use gestion_core::inversiones::{Cartera, IBIT, Mercado};
@@ -33,10 +34,16 @@ fn plural_meses(n: usize) -> String {
     format!("{n} {}", if n == 1 { "mes" } else { "meses" })
 }
 
-pub fn pintar(c: &Cartera, m: &Mercado, hoy: NaiveDate, f: Montos) -> AportesUi {
-    let a = aportes(c, m, hoy);
+pub fn pintar(
+    c: &Cartera,
+    m: &Mercado,
+    periodos: &Periodos,
+    hoy: NaiveDate,
+    f: Montos,
+) -> AportesUi {
+    let a = aportes(c, m, periodos, hoy);
     let hay = !a.meses.is_empty();
-    let cur = hoy.format("%Y-%m").to_string();
+    let cur = periodos.mes_de(hoy);
     let colores = Colores::de(c);
     let color_de = |k: &str| color(colores.de_activo(k));
 
@@ -46,7 +53,7 @@ pub fn pintar(c: &Cartera, m: &Mercado, hoy: NaiveDate, f: Montos) -> AportesUi 
         .iter()
         .find(|r| r.mes == cur)
         .map_or(0.0, |r| r.total);
-    let meta_este = meta_de(&c.metas, &cur);
+    let meta_este = meta_de(&c.metas, &cur.to_string());
     let mut stats = vec![stat(
         "Este mes",
         if hay { f.usd0(este) } else { "—".into() },
@@ -64,9 +71,12 @@ pub fn pintar(c: &Cartera, m: &Mercado, hoy: NaiveDate, f: Montos) -> AportesUi 
         .metas
         .first()
         .map(|g| g.desde.clone())
-        .or_else(|| a.meses.first().map(|r| r.mes.clone()));
+        .or_else(|| a.meses.first().map(|r| r.mes.to_string()));
     let tramo: Vec<_> = match &desde {
-        Some(d) => cerrados.iter().filter(|r| r.mes >= *d).collect(),
+        Some(d) => cerrados
+            .iter()
+            .filter(|r| r.mes.to_string() >= *d)
+            .collect(),
         None => vec![],
     };
     let n = tramo.len();
@@ -134,7 +144,7 @@ pub fn pintar(c: &Cartera, m: &Mercado, hoy: NaiveDate, f: Montos) -> AportesUi 
         if hay { f.usd0(total) } else { "—".into() },
         a.meses
             .first()
-            .map_or(String::new(), |r| format!("Desde {}", mes(&r.mes, true))),
+            .map_or(String::new(), |r| format!("Desde {}", r.mes.etiqueta(true))),
         0,
     ));
 
@@ -170,7 +180,9 @@ pub fn pintar(c: &Cartera, m: &Mercado, hoy: NaiveDate, f: Montos) -> AportesUi 
         leyenda: modelo(leyenda),
         barras: modelo(barras),
         eje: modelo(eje.into_iter().map(Into::into).collect()),
-        nota: if hay {
+        nota: if hay && !periodos.inicios().is_empty() {
+            "BTC pasado a dólares al CCL de cada compra. Cada mes va desde que cobrás el sueldo hasta el cobro siguiente."
+        } else if hay {
             "BTC pasado a dólares al CCL de cada compra."
         } else {
             "Cargá compras para ver tus aportes."
@@ -197,7 +209,7 @@ pub fn pintar(c: &Cartera, m: &Mercado, hoy: NaiveDate, f: Montos) -> AportesUi 
             apretada: false,
             en_vivo: false,
         },
-        detalle: detalle(&a, &cur, f),
+        detalle: detalle(&a, cur, f),
     }
 }
 
@@ -261,13 +273,13 @@ fn barras(a: &Aportes, f: Montos, color_de: &dyn Fn(&str) -> i32) -> (Vec<BarraA
             BarraApUi {
                 tramos: modelo(tramos),
                 etiqueta: if i % paso == 0 || i == n - 1 {
-                    mes(&r.mes, false)
+                    r.mes.etiqueta(false)
                 } else {
                     String::new()
                 }
                 .into(),
                 meta: r.meta.map_or(-1.0, |g| (g / hi) as f32),
-                tip_titulo: mes(&r.mes, true).into(),
+                tip_titulo: r.mes.etiqueta(true).into(),
                 tip: tip.into(),
                 partes: modelo(partes),
             }
@@ -286,7 +298,7 @@ fn barras(a: &Aportes, f: Montos, color_de: &dyn Fn(&str) -> i32) -> (Vec<BarraA
 }
 
 /// "Detalle por mes": un mes por fila, del más reciente al más viejo.
-fn detalle(a: &Aportes, cur: &str, f: Montos) -> TablaUi {
+fn detalle(a: &Aportes, cur: Mes, f: Montos) -> TablaUi {
     let mut cols = vec![col_flex("Mes", 90.0, true)];
     cols.extend(a.activos.iter().map(|k| col(nombre(k), 90.0)));
     cols.push(col("Total", 100.0));
@@ -296,7 +308,7 @@ fn detalle(a: &Aportes, cur: &str, f: Montos) -> TablaUi {
         .iter()
         .rev()
         .map(|r| {
-            let mut celdas = vec![celda(mes(&r.mes, true))];
+            let mut celdas = vec![celda(r.mes.etiqueta(true))];
             celdas.extend(a.activos.iter().map(|k| {
                 let v = valor(&r.por, k);
                 if v >= 0.5 {
@@ -320,7 +332,7 @@ fn detalle(a: &Aportes, cur: &str, f: Montos) -> TablaUi {
                 }
             });
             FilaUi {
-                id: r.mes.as_str().into(),
+                id: r.mes.to_string().into(),
                 celdas: modelo(celdas),
             }
         })

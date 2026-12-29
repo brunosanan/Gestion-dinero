@@ -39,6 +39,7 @@ export struct CatMejUi {
 
 export struct EsteMesUi {
     ok: bool,
+    titulo: string,
     sub: string,
     stats: [Stat],
     // La barra, de 0 a 1 del máximo: lo gastado, lo que suele faltar y la marca de un mes normal.
@@ -155,7 +156,7 @@ component EsteMes inherits Panel {
     in property <EsteMesUi> e;
     property <int> sobre: -1;
     Encabezado {
-        titulo: "Este mes: cuánto necesitás para llegar al sueldo";
+        titulo: root.e.titulo;
         sub: root.e.sub;
     }
     VerticalLayout {

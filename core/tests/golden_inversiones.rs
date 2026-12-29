@@ -15,6 +15,7 @@ use std::path::{Path, PathBuf};
 
 use gestion_core::db::Base;
 use gestion_core::fechas::NaiveDate;
+use gestion_core::gastos::Periodos;
 use gestion_core::importar::{Preparado, preparar_cartera};
 use gestion_core::inversiones::aportes::aportes;
 use gestion_core::inversiones::bitcoin::{datos_ibit, entrada_ibit, flujos_btc, libro_btc};
@@ -292,10 +293,10 @@ fn calcular_todo(esc: &Value) -> Value {
         }
     });
 
-    let ap = aportes(&c, &m, hoy);
+    let ap = aportes(&c, &m, &Periodos::default(), hoy); // la web usa meses de calendario
     let aportes = json!({
         "months": ap.meses.iter().map(|r| json!({
-            "m": r.mes, "by": objeto(&r.por), "total": r.total, "goal": r.meta
+            "m": r.mes.to_string(), "by": objeto(&r.por), "total": r.total, "goal": r.meta
         })).collect::<Vec<_>>(),
         "assets": ap.activos,
         "totals": if ap.meses.is_empty() { Value::Null } else { objeto(&ap.totales) },

@@ -22,6 +22,8 @@ export global Config {
     in-out property <bool> cal-abierto;
     in property <string> cal-titulo;
     in property <[DiaCal]> cal-dias;
+    // Cómo se cuentan los meses: 0 de cobro a cobro, 1 de calendario.
+    in-out property <int> meses;
     // 0 por software, 1 con la placa de video.
     in-out property <int> dibujo;
     in property <string> dibujo-nota;
@@ -37,6 +39,7 @@ export global Config {
     callback cal-mover(int);
     callback cal-elegir(string);
     callback dibujo-elegido(int);
+    callback meses-elegido(int);
 }
 
 // El contenido de un panel, con sus márgenes.
@@ -140,6 +143,32 @@ export component Configuracion inherits Rectangle {
                         text: Config.formato == 0
                             ? "Los mismos archivos que usa la versión web (gastos.json y cartera.json). Se pueden volver a importar desde el menú Archivo."
                             : "Movimientos, CEDEARs y Bitcoin, cada uno en su archivo. Los movimientos incluyen los que vienen de Inversiones, marcados en la columna \"Origen\".";
+                    }
+                }
+            }
+
+            Panel {
+                EncabezadoPanel {
+                    titulo: "Cómo se cuentan los meses";
+                }
+                Cuerpo {
+                    HorizontalLayout {
+                        alignment: start;
+                        ComboBox {
+                            width: 240px;
+                            enabled: Config.base-ok;
+                            model: ["De cobro a cobro", "Mes calendario"];
+                            current-index <=> Config.meses;
+                            selected => {
+                                Config.meses-elegido(self.current-index);
+                            }
+                        }
+                    }
+                    Explicacion {
+                        text: (Config.meses == 0
+                            ? "Cada mes empieza el día que cobrás el sueldo y termina el día antes del cobro siguiente. Si cobrás el 29/12, lo que gastes o inviertas desde ese día ya cuenta para enero."
+                            : "Cada mes va del 1 al último día, sin importar cuándo cobrás. Un sueldo cobrado el 29/12 cuenta en diciembre.")
+                            + " Vale para Gastos e Inversiones. Tus datos no cambian: podés volver cuando quieras.";
                     }
                 }
             }
