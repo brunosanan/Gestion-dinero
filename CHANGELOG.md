@@ -5,6 +5,8 @@ y MAYOR cuando cambia mucho. Las notas de cada versión son las que muestra el a
 
 ## [Sin publicar]
 
+## [0.2.0] - 2026-12-29
+
 ### Agregado
 - Configuración → "Cómo se cuentan los meses": de cobro a cobro (como hasta ahora) o mes calendario. Vale para Gastos e Inversiones, y se puede cambiar en cualquier momento.
 - Un ojo en el botón "Ocultar importes": abierto si se ven, tachado si están ocultos.
