@@ -1,9 +1,10 @@
-// Gastos → Ingresos y Egresos: la lista con filtros, búsqueda (Ctrl+F) y total, y los pendientes
+// Gastos → Ingresos y Egresos: los balances, los pendientes (desplegables) y la lista con filtros,
+// búsqueda (Ctrl+F) y total. La pestaña se desplaza entera y el encabezado de la lista se fija arriba
 // (paintList() y paintPending() de web-legacy/js/views/gastos.js). Los textos vienen armados desde Rust.
 
-import { ListView, ComboBox, LineEdit, CheckBox } from "std-widgets.slint";
+import { ScrollView, ComboBox, LineEdit, CheckBox } from "std-widgets.slint";
 import { Tema } from "../tema.slint";
-import { Panel, EncabezadoPanel, Etiqueta, Boton, BotonIcono, Iconos, Guia } from "../componentes.slint";
+import { Panel, EncabezadoPanel, Stat, Stats, Etiqueta, Boton, BotonIcono, Iconos, Guia } from "../componentes.slint";
 
 // Un movimiento como se muestra.
 export struct MovUi {
@@ -42,6 +43,8 @@ global Columnas {
     out property <length> tipo: 190px;
     out property <length> monto: 150px;
     out property <length> acciones: 60px;
+    // El alto de una fila: fijo, para saber cuáles se ven sin crearlas todas.
+    out property <length> alto-fila: 52px;
 }
 
 component Titulos inherits Rectangle {
@@ -95,7 +98,7 @@ component Titulos inherits Rectangle {
     }
 }
 
-// Una fila (de alto fijo, así la lista puede tener miles sin consumir de más).
+// Una fila.
 // A la derecha, editar y borrar; lo que viene de Inversiones tiene "Ver en Inversiones".
 export component FilaMov inherits Rectangle {
     in property <MovUi> m;
@@ -107,7 +110,7 @@ export component FilaMov inherits Rectangle {
     callback borrar();
     callback no-borrar();
     callback inversiones();
-    height: 52px;
+    height: Columnas.alto-fila;
     background: root.elegida ? Tema.accent-soft : ta.has-hover ? Tema.bg : transparent;
     // Va primero, así los botones de la fila quedan encima y reciben sus clics.
     ta := TouchArea {
@@ -275,14 +278,25 @@ export component FilaMov inherits Rectangle {
 
 // Las filas con selección: un clic o ↑/↓ eligen una; Enter la edita y Supr la borra (con
 // confirmación: Enter confirma y Esc cancela). Decisiones F3b-2 y F3b-3.
+//
+// No se desplaza sola: ocupa el alto de todas sus filas y la que se desplaza es la pestaña. Solo existen
+// las filas que se ven (de `vista-desde` a `vista-desde + vista-alto`), que se reusan al desplazar.
 component TablaMovs inherits FocusScope {
     in property <[MovUi]> filas;
     in-out property <int> elegido: -1;
     in-out property <string> confirmar;
+    // La parte de esta tabla que se ve en la pantalla.
+    in property <length> vista-desde;
+    in property <length> vista-alto;
+    property <int> cuantas: min(root.filas.length, max(0, ceil(root.vista-alto / Columnas.alto-fila) + 1));
+    property <int> primera: max(0, min(floor(root.vista-desde / Columnas.alto-fila), root.filas.length - root.cuantas));
     callback editar(string);
     callback borrar(string);
     callback inversiones();
     callback solo-inversiones();
+    // Hay que desplazar la pestaña para que se vea lo que va de `y` a `y + alto-fila` de esta tabla.
+    callback mostrar-desde(length);
+    height: root.filas.length * Columnas.alto-fila;
 
     // Si cambian las filas (filtro, carga, borrado), la selección ya no apunta a la misma.
     changed filas => {
@@ -290,13 +304,8 @@ component TablaMovs inherits FocusScope {
         self.confirmar = "";
     }
 
-    // Desplaza la lista para que se vea la fila elegida.
     function mostrar() {
-        if root.elegido * 52px < -lv.content-y {
-            lv.content-y = -root.elegido * 52px;
-        } else if (root.elegido + 1) * 52px > -lv.content-y + lv.visible-height {
-            lv.content-y = -((root.elegido + 1) * 52px - lv.visible-height);
-        }
+        root.mostrar-desde(root.elegido * Columnas.alto-fila);
     }
 
     function editar-o-avisar(i: int) {
@@ -351,40 +360,39 @@ component TablaMovs inherits FocusScope {
         reject
     }
 
-    lv := ListView {
-        width: parent.width;
-        height: parent.height;
-        for m[i] in root.filas: FilaMov {
-            m: m;
-            elegida: i == root.elegido;
-            confirmando: root.confirmar == m.id;
-            clic => {
-                root.elegido = i;
-                if root.confirmar != m.id {
-                    root.confirmar = "";
-                }
-                root.focus();
-            }
-            editar => {
-                root.elegido = i;
-                root.editar(m.id);
-            }
-            pedir-borrar => {
-                root.elegido = i;
-                root.confirmar = m.id;
-                root.focus();
-            }
-            borrar => {
-                root.borrar(m.id);
+    for k in root.cuantas: FilaMov {
+        property <int> i: root.primera + k;
+        y: self.i * Columnas.alto-fila;
+        width: root.width;
+        m: root.filas[self.i];
+        elegida: self.i == root.elegido;
+        confirmando: root.confirmar != "" && root.confirmar == self.m.id;
+        clic => {
+            root.elegido = self.i;
+            if root.confirmar != self.m.id {
                 root.confirmar = "";
             }
-            no-borrar => {
-                root.confirmar = "";
-                root.focus();
-            }
-            inversiones => {
-                root.inversiones();
-            }
+            root.focus();
+        }
+        editar => {
+            root.elegido = self.i;
+            root.editar(self.m.id);
+        }
+        pedir-borrar => {
+            root.elegido = self.i;
+            root.confirmar = self.m.id;
+            root.focus();
+        }
+        borrar => {
+            root.borrar(self.m.id);
+            root.confirmar = "";
+        }
+        no-borrar => {
+            root.confirmar = "";
+            root.focus();
+        }
+        inversiones => {
+            root.inversiones();
         }
     }
 }
@@ -448,12 +456,110 @@ component Filtro inherits HorizontalLayout {
     }
 }
 
-// Ingresos o Egresos.
-export component Lista inherits Panel {
+// Egresos con fecha posterior a hoy, el más próximo primero. Cerrado es un solo renglón (decisión L-1).
+component Pendientes inherits Panel {
+    in property <string> cuenta;
+    in property <[MovUi]> filas;
+    in property <string> total;
+    in property <bool> abierto;
+    callback abrir-cerrar();
+    callback editar(string);
+    callback borrar(string);
+    callback mostrar-desde(length);
+    // Dónde empieza la primera fila.
+    out property <length> y-filas: cabeza.height + (root.abierto ? titulos-alto : 0px);
+    property <length> titulos-alto: 36px;
+    cabeza := Rectangle {
+        height: 54px;
+        TouchArea {
+            mouse-cursor: pointer;
+            clicked => {
+                root.abrir-cerrar();
+            }
+        }
+        HorizontalLayout {
+            padding-left: 18px;
+            padding-right: 18px;
+            spacing: 16px;
+            Text {
+                text: "Pendientes";
+                font-size: 15px;
+                font-weight: 600;
+                color: Tema.ink;
+                vertical-alignment: center;
+            }
+            Text {
+                text: root.cuenta;
+                font-size: 12.5px;
+                color: Tema.muted;
+                horizontal-stretch: 1;
+                vertical-alignment: center;
+            }
+            Text {
+                text: root.total;
+                font-family: Tema.letra-num;
+                font-weight: 500;
+                color: Tema.ink;
+                vertical-alignment: center;
+            }
+            VerticalLayout {
+                alignment: center;
+                Boton {
+                    texto: root.abierto ? "Cerrar" : "Abrir";
+                    icono: root.abierto ? Iconos.arriba : Iconos.abajo;
+                    clic => {
+                        root.abrir-cerrar();
+                    }
+                }
+            }
+        }
+    }
+    if root.abierto: Titulos { }
+    if root.abierto: TablaMovs {
+        filas: root.filas;
+        vista-alto: root.filas.length * Columnas.alto-fila;
+        editar(id) => {
+            root.editar(id);
+        }
+        borrar(id) => {
+            root.borrar(id);
+        }
+        mostrar-desde(y) => {
+            root.mostrar-desde(root.y-filas + y);
+        }
+    }
+    if root.abierto: Rectangle {
+        height: 1px;
+        background: Tema.line;
+    }
+    if root.abierto: HorizontalLayout {
+        padding-left: 18px;
+        padding-right: 18px;
+        padding-top: 10px;
+        padding-bottom: 14px;
+        Text {
+            text: "Egresos con fecha posterior a hoy. En los balances y en los gastos del mes ya cuentan como gastados, porque ese dinero queda reservado. El día de su fecha pasan solos a la lista de egresos.";
+            font-size: 12.5px;
+            color: Tema.muted;
+            wrap: word-wrap;
+        }
+    }
+}
+
+// La pestaña Ingresos o Egresos. Todo se desplaza junto (balances, pendientes y movimientos) hasta que
+// el encabezado de la lista llega arriba: ahí queda fijo y los movimientos pasan por debajo (L-2 y L-3).
+export component Lista inherits Rectangle {
+    in property <[Stat]> stats;
     in property <string> titulo;
     in property <string> texto-vacio;
     in property <bool> con-categorias;
     in property <ListaUi> datos;
+    // Pendientes (solo en Egresos).
+    in property <string> pendientes-cuenta;
+    in property <[MovUi]> pendientes;
+    in property <string> pendientes-total;
+    in property <bool> pendientes-abierto;
+    callback pendientes-abrir-cerrar();
     // Filtros elegidos (posición en cada lista de opciones) y búsqueda.
     in-out property <int> mes;
     in-out property <int> tipo;
@@ -469,193 +575,283 @@ export component Lista inherits Panel {
     callback inversiones();
     callback solo-inversiones();
 
+    property <bool> hay-filas: !root.datos.vacia && root.datos.filas.length > 0;
+    // En una ventana angosta, los tres desplegables de Egresos se achican para entrar (670px entre los tres,
+    // más 200px de nombres y márgenes).
+    property <float> angostar: root.con-categorias ? clamp((root.width - 200px) / 670px, 0.4, 1) : 1;
+    // Cuánto se bajó, y dónde empieza cada parte si no se bajó nada.
+    property <length> bajado: -sv.content-y;
+    property <length> y-cabeza: arriba.height + 20px;
+    // 1px menos: la raya de abajo del encabezado tapa la de la primera fila.
+    property <length> y-filas: root.y-cabeza + cabeza.height - 1px;
+    property <length> y-pie: root.y-filas + (root.hay-filas ? root.datos.filas.length * Columnas.alto-fila : aviso.height);
+    property <length> y-fin: root.y-pie + pie.height;
+    property <bool> fijo: root.bajado >= root.y-cabeza - 0.5px;
+    // Se filtró con el encabezado fijo: aunque queden pocas filas, la página no se achica tanto como para
+    // que el encabezado se mueva mientras se escribe. Es una marca y no una cuenta con `bajado`, porque el
+    // alto de la página no puede depender de cuánto se bajó: Slint corta la app ("Recursion detected").
+    property <bool> retener;
+    changed fijo => {
+        if !root.fijo {
+            root.retener = false;
+        }
+    }
+
     public function enfocar-busqueda() {
+        // Con muchos pendientes abiertos, la búsqueda puede estar más abajo de lo que se ve.
+        if root.y-cabeza + cabeza.height > root.bajado + sv.visible-height {
+            sv.content-y = -root.y-cabeza;
+        }
         campo.focus();
         campo.select-all();
     }
 
-    EncabezadoPanel {
-        titulo: root.titulo;
-        nota: root.datos.cuenta;
-        Boton {
-            texto: root.texto-nuevo;
-            primario: true;
-            clic => {
-                root.nuevo();
-            }
+    // Con el encabezado fijo, un filtro nuevo se ve desde el primer resultado.
+    function filtrar-y-subir() {
+        if root.fijo {
+            root.retener = true;
+            sv.content-y = -root.y-cabeza;
+        }
+        root.filtrar();
+    }
+
+    // Desplaza lo justo para que se vea una fila que empieza en `y`, con `tapado` ocupado arriba.
+    function mostrar(y: length, tapado: length) {
+        if y - tapado < root.bajado {
+            sv.content-y = -max(0px, y - tapado);
+        } else if y + Columnas.alto-fila > root.bajado + sv.visible-height {
+            sv.content-y = -(y + Columnas.alto-fila - sv.visible-height);
         }
     }
-    // Los filtros se esconden (alto 0) si la lista está vacía, como en la web.
-    // Dos renglones: los desplegables arriba y la búsqueda abajo (en uno solo no entran).
-    Rectangle {
-        height: root.datos.vacia ? 0px : 92px;
-        clip: true;
-        VerticalLayout {
+
+    sv := ScrollView {
+        content-width: self.visible-width;
+        content-height: max(root.y-fin + 24px, root.retener ? root.y-cabeza + self.visible-height : 0px);
+
+        arriba := VerticalLayout {
+            x: 0;
+            y: 0;
+            width: sv.visible-width;
+            height: self.preferred-height;
+            spacing: 20px;
+            Stats {
+                stats: root.stats;
+            }
+            if root.pendientes.length > 0: pend := Pendientes {
+                cuenta: root.pendientes-cuenta;
+                filas: root.pendientes;
+                total: root.pendientes-total;
+                abierto: root.pendientes-abierto;
+                abrir-cerrar => {
+                    root.pendientes-abrir-cerrar();
+                }
+                editar(id) => {
+                    root.editar(id);
+                }
+                borrar(id) => {
+                    root.borrar(id);
+                }
+                mostrar-desde(y) => {
+                    root.mostrar(pend.y + y, 0px);
+                }
+            }
+        }
+
+        // El fondo del panel de la lista.
+        Rectangle {
+            x: 0;
+            y: root.y-cabeza;
+            width: sv.visible-width;
+            height: root.y-fin - root.y-cabeza;
+            background: Tema.surface;
+            border-color: Tema.line;
+            border-width: 1px;
+            border-radius: 10px;
+        }
+
+        aviso := HorizontalLayout {
+            x: 0;
+            y: root.y-filas;
+            width: sv.visible-width;
+            height: 56px;
+            visible: !root.hay-filas;
             padding-left: 18px;
             padding-right: 18px;
-            padding-bottom: 10px;
-            spacing: 10px;
-            HorizontalLayout {
-                alignment: start;
-                spacing: 16px;
-                Filtro {
-                    nombre: "Mes";
-                    ancho: 250px;
-                    opciones: root.datos.meses;
-                    elegido <=> root.mes;
-                    cambio => {
-                        root.filtrar();
-                    }
-                }
-                Filtro {
-                    nombre: "Tipo";
-                    ancho: 190px;
-                    opciones: root.datos.tipos;
-                    elegido <=> root.tipo;
-                    cambio => {
-                        root.filtrar();
-                    }
-                }
-                if root.con-categorias: Filtro {
-                    nombre: "Categoría";
-                    ancho: 230px;
-                    opciones: root.datos.cats;
-                    elegido <=> root.cat;
-                    cambio => {
-                        root.filtrar();
-                    }
-                }
-            }
-            HorizontalLayout {
-                spacing: 16px;
-                // Esc borra la búsqueda.
-                FocusScope {
-                    horizontal-stretch: 1;
-                    focus-on-click: false;
-                    focus-on-tab-navigation: false;
-                    key-pressed(e) => {
-                        if e.text == Key.Escape && root.buscar != "" {
-                            root.buscar = "";
-                            root.filtrar();
-                            return accept;
-                        }
-                        reject
-                    }
-                    campo := LineEdit {
-                        width: parent.width;
-                        height: parent.height;
-                        text <=> root.buscar;
-                        edited => {
-                            root.filtrar();
-                        }
-                    }
-                    Guia {
-                        text: "Buscar por descripción o importe (Ctrl+F)";
-                        height: parent.height;
-                        vacio: root.buscar == "";
-                    }
-                }
-                CheckBox {
-                    text: "Aproximado (±15%)";
-                    checked <=> root.aproximado;
-                    toggled => {
-                        root.filtrar();
-                    }
-                }
+            Text {
+                text: root.datos.vacia ? root.texto-vacio : "No hay " + root.titulo.to-lowercase() + " con esos filtros.";
+                color: Tema.muted;
+                vertical-alignment: center;
+                overflow: elide;
             }
         }
-    }
-    if root.datos.vacia: HorizontalLayout {
-        padding-left: 18px;
-        padding-right: 18px;
-        padding-top: 20px;
-        padding-bottom: 24px;
-        Text {
-            text: root.texto-vacio;
-            color: Tema.muted;
-        }
-    }
-    if !root.datos.vacia: Titulos { }
-    if !root.datos.vacia && root.datos.filas.length == 0: HorizontalLayout {
-        padding-left: 18px;
-        padding-top: 14px;
-        padding-bottom: 14px;
-        vertical-stretch: 1;
-        Text {
-            text: "No hay " + root.titulo.to-lowercase() + " con esos filtros.";
-            color: Tema.muted;
-        }
-    }
-    if !root.datos.vacia && root.datos.filas.length > 0: TablaMovs {
-        vertical-stretch: 1;
-        min-height: 52px;
-        filas: root.datos.filas;
-        editar(id) => {
-            root.editar(id);
-        }
-        borrar(id) => {
-            root.borrar(id);
-        }
-        inversiones => {
-            root.inversiones();
-        }
-        solo-inversiones => {
-            root.solo-inversiones();
-        }
-    }
-    if !root.datos.vacia && root.datos.filas.length > 0: FilaTotal {
-        total: root.datos.total;
-    }
-    if root.datos.nota != "": HorizontalLayout {
-        padding-left: 18px;
-        padding-right: 18px;
-        padding-top: 10px;
-        padding-bottom: 14px;
-        Text {
-            text: root.datos.nota;
-            font-size: 12.5px;
-            color: Tema.muted;
-            wrap: word-wrap;
-        }
-    }
-}
 
-// Egresos con fecha posterior a hoy, el más próximo primero.
-export component Pendientes inherits Panel {
-    in property <string> cuenta;
-    in property <[MovUi]> filas;
-    in property <string> total;
-    callback editar(string);
-    callback borrar(string);
-    EncabezadoPanel {
-        titulo: "Pendientes";
-        nota: root.cuenta;
-    }
-    Titulos { }
-    // Hasta 3 filas a la vista; si hay más, se desplaza.
-    TablaMovs {
-        height: min(3, root.filas.length) * 52px;
-        filas: root.filas;
-        editar(id) => {
-            root.editar(id);
+        if root.hay-filas: TablaMovs {
+            x: 0;
+            y: root.y-filas;
+            width: sv.visible-width;
+            filas: root.datos.filas;
+            vista-desde: max(0px, root.bajado + cabeza.height - root.y-filas);
+            vista-alto: sv.visible-height;
+            editar(id) => {
+                root.editar(id);
+            }
+            borrar(id) => {
+                root.borrar(id);
+            }
+            inversiones => {
+                root.inversiones();
+            }
+            solo-inversiones => {
+                root.solo-inversiones();
+            }
+            mostrar-desde(y) => {
+                root.mostrar(root.y-filas + y, cabeza.height - 1px);
+            }
         }
-        borrar(id) => {
-            root.borrar(id);
+
+        // Al final de todo: el total y la nota (L-4).
+        pie := VerticalLayout {
+            x: 0;
+            y: root.y-pie;
+            width: sv.visible-width;
+            height: self.preferred-height;
+            if root.hay-filas: FilaTotal {
+                total: root.datos.total;
+            }
+            if root.datos.nota != "": HorizontalLayout {
+                padding-left: 18px;
+                padding-right: 18px;
+                padding-top: 10px;
+                padding-bottom: 14px;
+                Text {
+                    text: root.datos.nota;
+                    font-size: 12.5px;
+                    color: Tema.muted;
+                    wrap: word-wrap;
+                }
+            }
         }
-    }
-    FilaTotal {
-        total: root.total;
-    }
-    HorizontalLayout {
-        padding-left: 18px;
-        padding-right: 18px;
-        padding-top: 10px;
-        padding-bottom: 14px;
-        Text {
-            text: "Egresos con fecha posterior a hoy. En los balances y en los gastos del mes ya cuentan como gastados, porque ese dinero queda reservado. El día de su fecha pasan solos a la lista de egresos.";
-            font-size: 12.5px;
-            color: Tema.muted;
-            wrap: word-wrap;
+
+        // El encabezado: va último para quedar encima de las filas.
+        cabeza := Rectangle {
+            x: 0;
+            y: max(root.y-cabeza, root.bajado);
+            width: sv.visible-width;
+            height: contenido.preferred-height;
+            background: Tema.bg;
+            clip: true;
+            // Frena los clics, para que no lleguen a las filas que pasan por debajo.
+            TouchArea { }
+            // Más alto que el encabezado, así solo se redondean las puntas de arriba.
+            Rectangle {
+                y: 0;
+                height: parent.height + 12px;
+                background: Tema.surface;
+                border-color: Tema.line;
+                border-width: 1px;
+                border-radius: 10px;
+            }
+            contenido := VerticalLayout {
+                EncabezadoPanel {
+                    titulo: root.titulo;
+                    nota: root.datos.cuenta;
+                    Boton {
+                        texto: root.texto-nuevo;
+                        primario: true;
+                        clic => {
+                            root.nuevo();
+                        }
+                    }
+                }
+            // Los filtros se esconden (alto 0) si la lista está vacía, como en la web.
+            // Dos renglones: los desplegables arriba y la búsqueda abajo (en uno solo no entran).
+            Rectangle {
+                height: root.datos.vacia ? 0px : 92px;
+                clip: true;
+                VerticalLayout {
+                    padding-left: 18px;
+                    padding-right: 18px;
+                    padding-bottom: 10px;
+                    spacing: 10px;
+                    HorizontalLayout {
+                        alignment: start;
+                        spacing: 16px;
+                        Filtro {
+                            nombre: "Mes";
+                            ancho: 250px * root.angostar;
+                            opciones: root.datos.meses;
+                            elegido <=> root.mes;
+                            cambio => {
+                                root.filtrar-y-subir();
+                            }
+                        }
+                        Filtro {
+                            nombre: "Tipo";
+                            ancho: 190px * root.angostar;
+                            opciones: root.datos.tipos;
+                            elegido <=> root.tipo;
+                            cambio => {
+                                root.filtrar-y-subir();
+                            }
+                        }
+                        if root.con-categorias: Filtro {
+                            nombre: "Categoría";
+                            ancho: 230px * root.angostar;
+                            opciones: root.datos.cats;
+                            elegido <=> root.cat;
+                            cambio => {
+                                root.filtrar-y-subir();
+                            }
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: 16px;
+                        // Esc borra la búsqueda.
+                        FocusScope {
+                            horizontal-stretch: 1;
+                            focus-on-click: false;
+                            focus-on-tab-navigation: false;
+                            key-pressed(e) => {
+                                if e.text == Key.Escape && root.buscar != "" {
+                                    root.buscar = "";
+                                    root.filtrar-y-subir();
+                                    return accept;
+                                }
+                                reject
+                            }
+                            campo := LineEdit {
+                                width: parent.width;
+                                height: parent.height;
+                                text <=> root.buscar;
+                                edited => {
+                                    root.filtrar-y-subir();
+                                }
+                            }
+                            Guia {
+                                text: "Buscar por descripción o importe (Ctrl+F)";
+                                height: parent.height;
+                                vacio: root.buscar == "";
+                            }
+                        }
+                        CheckBox {
+                            text: "Aproximado (±15%)";
+                            checked <=> root.aproximado;
+                            toggled => {
+                                root.filtrar-y-subir();
+                            }
+                        }
+                    }
+                }
+            }
+                if !root.datos.vacia: Titulos { }
+            }
+            Rectangle {
+                x: 1px;
+                y: parent.height - 1px;
+                width: parent.width - 2px;
+                height: 1px;
+                background: Tema.line;
+            }
         }
     }
 }

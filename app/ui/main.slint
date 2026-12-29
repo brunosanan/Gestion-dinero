@@ -5,7 +5,7 @@ import { ScrollView } from "std-widgets.slint";
 import { Tema } from "tema.slint";
 import { Linea, Stat, Panel, EncabezadoPanel, Boton, Iconos, Pestania, BotonModulo, Dialogo } from "componentes.slint";
 import { ResumenGastos, BarraUi, FilaMesUi } from "gastos/resumen.slint";
-import { Lista, Pendientes, ListaUi, MovUi } from "gastos/lista.slint";
+import { Lista, ListaUi, MovUi } from "gastos/lista.slint";
 import { VentanaFormulario, Form, DiaCal } from "gastos/formulario.slint";
 import { DetalleMesUi, CatMesUi, KpiUi, GastoGrandeUi } from "gastos/detalle.slint";
 import { MejorasGastos, MejorasUi, EsteMesUi, ConsejoUi, CatMejUi, SparkUi } from "gastos/mejoras.slint";
@@ -88,6 +88,8 @@ export component VentanaPrincipal inherits Window {
     in property <string> pendientes-cuenta;
     in property <[MovUi]> pendientes;
     in property <string> pendientes-total;
+    // Si se ven los pendientes o solo su renglón (se recuerda, decisión L-1).
+    in property <bool> pendientes-abierto;
 
     // Inversiones. inv-pestania: 0 Total, 1 CEDEARs, 2 Bitcoin, 3 Aportes, 4 Plan (abre en Total, F4-8).
     in-out property <int> inv-pestania: 0;
@@ -120,6 +122,7 @@ export component VentanaPrincipal inherits Window {
     callback abrir-carpeta();
     callback salir();
     callback cambiar-ocultar();
+    callback pendientes-abrir-cerrar();
     callback filtrar(int);
     // Gastos: 0 = ingreso, 1 = egreso.
     callback nuevo(int);
@@ -598,94 +601,74 @@ export component VentanaPrincipal inherits Window {
                         }
                     }
 
-                    Rectangle {
+                    lista-i := Lista {
                         visible: parent.en-gastos && root.pestania == 1;
-                        VerticalLayout {
-                            padding-bottom: 24px;
-                            lista-i := Lista {
-                                titulo: "Ingresos";
-                                texto-vacio: "Aquí van a aparecer los ingresos.";
-                                datos: root.ingresos;
-                                mes <=> root.ingresos-mes;
-                                tipo <=> root.ingresos-tipo;
-                                buscar <=> root.ingresos-buscar;
-                                aproximado <=> root.ingresos-aproximado;
-                                texto-nuevo: "+ Nuevo ingreso";
-                                filtrar => {
-                                    root.filtrar(0);
-                                }
-                                nuevo => {
-                                    root.nuevo(0);
-                                }
-                                editar(id) => {
-                                    root.editar(id);
-                                }
-                                borrar(id) => {
-                                    root.borrar(id);
-                                }
-                                inversiones => {
-                                    root.modulo = Modulo.inversiones;
-                                }
-                                solo-inversiones => {
-                                    root.solo-inversiones();
-                                }
-                            }
+                        stats: root.stats;
+                        titulo: "Ingresos";
+                        texto-vacio: "Aquí van a aparecer los ingresos.";
+                        datos: root.ingresos;
+                        mes <=> root.ingresos-mes;
+                        tipo <=> root.ingresos-tipo;
+                        buscar <=> root.ingresos-buscar;
+                        aproximado <=> root.ingresos-aproximado;
+                        texto-nuevo: "+ Nuevo ingreso";
+                        filtrar => {
+                            root.filtrar(0);
+                        }
+                        nuevo => {
+                            root.nuevo(0);
+                        }
+                        editar(id) => {
+                            root.editar(id);
+                        }
+                        borrar(id) => {
+                            root.borrar(id);
+                        }
+                        inversiones => {
+                            root.modulo = Modulo.inversiones;
+                        }
+                        solo-inversiones => {
+                            root.solo-inversiones();
                         }
                     }
 
-                    Rectangle {
+                    lista-e := Lista {
                         visible: parent.en-gastos && root.pestania == 2;
-                        // La pestaña se desplaza entera si no entra (por ejemplo, con varios pendientes).
-                        sv-e := ScrollView {
-                            VerticalLayout {
-                                width: sv-e.visible-width;
-                                min-height: sv-e.visible-height;
-                                padding-bottom: 24px;
-                                spacing: 20px;
-                            if root.pendientes.length > 0: Pendientes {
-                                cuenta: root.pendientes-cuenta;
-                                filas: root.pendientes;
-                                total: root.pendientes-total;
-                                editar(id) => {
-                                    root.editar(id);
-                                }
-                                borrar(id) => {
-                                    root.borrar(id);
-                                }
-                            }
-                            lista-e := Lista {
-                                // Con pendientes, la lista no queda aplastada: la pestaña se desplaza.
-                                min-height: 440px;
-                                titulo: "Egresos";
-                                texto-vacio: "Aquí van a aparecer los egresos.";
-                                con-categorias: true;
-                                datos: root.egresos;
-                                mes <=> root.egresos-mes;
-                                tipo <=> root.egresos-tipo;
-                                cat <=> root.egresos-cat;
-                                buscar <=> root.egresos-buscar;
-                                aproximado <=> root.egresos-aproximado;
-                                texto-nuevo: "+ Nuevo egreso";
-                                filtrar => {
-                                    root.filtrar(1);
-                                }
-                                nuevo => {
-                                    root.nuevo(1);
-                                }
-                                editar(id) => {
-                                    root.editar(id);
-                                }
-                                borrar(id) => {
-                                    root.borrar(id);
-                                }
-                                inversiones => {
-                                    root.modulo = Modulo.inversiones;
-                                }
-                                solo-inversiones => {
-                                    root.solo-inversiones();
-                                }
-                            }
+                        stats: root.stats;
+                        pendientes-cuenta: root.pendientes-cuenta;
+                        pendientes: root.pendientes;
+                        pendientes-total: root.pendientes-total;
+                        pendientes-abierto: root.pendientes-abierto;
+                        pendientes-abrir-cerrar => {
+                            root.pendientes-abrir-cerrar();
                         }
+                        titulo: "Egresos";
+                        texto-vacio: "Aquí van a aparecer los egresos.";
+                        con-categorias: true;
+                        datos: root.egresos;
+                        mes <=> root.egresos-mes;
+                        tipo <=> root.egresos-tipo;
+                        cat <=> root.egresos-cat;
+                        buscar <=> root.egresos-buscar;
+                        aproximado <=> root.egresos-aproximado;
+                        texto-nuevo: "+ Nuevo egreso";
+                        filtrar => {
+                            root.filtrar(1);
+                        }
+                        nuevo => {
+                            root.nuevo(1);
+                        }
+                        editar(id) => {
+                            root.editar(id);
+                        }
+                        borrar(id) => {
+                            root.borrar(id);
+                        }
+                        inversiones => {
+                            root.modulo = Modulo.inversiones;
+                        }
+                        solo-inversiones => {
+                            root.solo-inversiones();
                         }
                     }
 

@@ -1,6 +1,6 @@
 # Plan: Gestión de dinero como app de escritorio
 
-> **Revisión 19 (29/12/2026).** Los meses de cobro a cobro valen también para Aportes y Plan, y en Configuración se puede elegir mes calendario (decisiones M-1 a M-5). Textos neutros en toda la app y un ojo en "Ocultar importes" (U-1 a U-3).
+> **Revisión 19 (29/12/2026).** Los meses de cobro a cobro valen también para Aportes y Plan, y en Configuración se puede elegir mes calendario (decisiones M-1 a M-5). Textos neutros en toda la app y un ojo en "Ocultar importes" (U-1 a U-3). Ingresos y Egresos con los balances arriba, pendientes desplegables y un solo desplazamiento (L-1 a L-4).
 >
 > **Revisión 18 (26/12/2026).** Todo decidido. F0 a F6 terminadas. F6: instalador y actualizaciones con Velopack, desinstalar y una sola ventana a la vez (decisiones F6-1 a F6-7). Sigue F7.
 
@@ -104,6 +104,10 @@
 | U-1 | Textos de la app | **Neutros: sin coloquialismos ni voseo**, en forma impersonal (ni "vos", ni "tú", ni "usted"): infinitivo para lo que hay que hacer ("Cargar una meta") y sustantivos para los datos ("Gastado", "Disponible"). "Importe" y no "monto", "dinero" y no "plata" |
 | U-2 | "Backup" o "respaldo" | **"Copia de seguridad"** en toda la app. Los archivos y la carpeta `backups` no cambian de nombre |
 | U-3 | Ocultar importes | **Ojo y texto** en el botón de arriba: ojo abierto si los importes se ven, tachado si están ocultos |
+| L-1 | Pendientes | **Desplegables**, arriba de la lista de Egresos. Cerrados ocupan un renglón con la cantidad y el total. **Se recuerda cómo quedaron** (`config.pendientesAbiertos`, preferencia de la PC); la primera vez, cerrados |
+| L-2 | Balances en Ingresos y Egresos | **Las cuatro tarjetas de Resumen, arriba de la lista.** Se desplazan con el resto |
+| L-3 | Desplazamiento de las listas | **Se desplaza la pestaña entera** hasta que el encabezado llega arriba y queda fijo: título, "+ Nuevo…", filtros, búsqueda y títulos de las columnas |
+| L-4 | Total de la lista | **Al final de todo**, después del último movimiento |
 
 ## 2. Arquitectura
 

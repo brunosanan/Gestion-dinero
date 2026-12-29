@@ -31,6 +31,7 @@ const PREFIJO_MANUAL: &str = "manual-";
 /// Lo de la tabla `config` que es de esta PC y no de los datos: al restaurar no cambia (F5-3).
 const PREFERENCIAS: &[&str] = &[
     "ocultarMontos",
+    "pendientesAbiertos",
     "dibujo",
     crate::gastos::CLAVE_MODO,
     "actualizacionBuscada",

@@ -92,6 +92,9 @@ captura con PrintWindow. El uso está al principio del script. Reglas:
 - Un componente se declara antes de usarse. `col` y `row` son nombres reservados.
 - Un elemento dentro de un `if` no se puede nombrar desde afuera.
 - `viewport-y` está obsoleto: usar `content-y`.
+- En un `ScrollView`, `content-height` no puede depender de `content-y` (ni a través de otra propiedad): compila,
+  pero al usar la rueda la app se cierra con "Recursion detected". Ver `retener` en `app/ui/gastos/lista.slint`.
+- Un `Text` con `x` o `y` propios deja de pasarle su tamaño y estiramiento al componente que lo contiene (ver `Boton`).
 - Para usar un `global` desde Rust hay que exportarlo en `main.slint`.
 - Una tabla (`for`) vuelve a crear sus filas cuando recibe un modelo nuevo, y un recuadro donde se
   está escribiendo pierde el foco. Para actualizar mientras se escribe, reusar el mismo modelo y cambiar

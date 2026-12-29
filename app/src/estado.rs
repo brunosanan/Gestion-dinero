@@ -23,6 +23,9 @@ use crate::{VentanaPrincipal, cambios_ui, config_ui, detalle_ui, importar_ui, re
 /// Clave de la tabla `config` donde se recuerda "Ocultar importes" (decisión F3-6).
 const CLAVE_OCULTAR: &str = "ocultarMontos";
 
+/// Clave de `config` donde se recuerda si los pendientes están abiertos (decisión L-1).
+const CLAVE_PENDIENTES: &str = "pendientesAbiertos";
+
 /// Cuánto queda a la vista el cartel de abajo.
 const DURACION_AVISO: Duration = Duration::from_secs(6);
 
@@ -246,6 +249,26 @@ pub fn conectar(ventana: &VentanaPrincipal, app: Rc<RefCell<App>>) {
             let _ = base.guardar_config(CLAVE_OCULTAR, if app.ocultar { "1" } else { "0" });
         }
         pintar(&ventana, &mut app);
+    });
+
+    // Cerrados mientras no se hayan abierto nunca.
+    let abiertos = app
+        .borrow()
+        .base
+        .as_ref()
+        .and_then(|b| b.config(CLAVE_PENDIENTES).ok().flatten())
+        .is_some_and(|v| v == "1");
+    ventana.set_pendientes_abierto(abiertos);
+    let v = ventana.as_weak();
+    let a = app.clone();
+    ventana.on_pendientes_abrir_cerrar(move || {
+        let ventana = v.unwrap();
+        let abiertos = !ventana.get_pendientes_abierto();
+        ventana.set_pendientes_abierto(abiertos);
+        if let Some(base) = &a.borrow().base {
+            // Si no se puede guardar, solo no se recuerda para la próxima vez.
+            let _ = base.guardar_config(CLAVE_PENDIENTES, if abiertos { "1" } else { "0" });
+        }
     });
 
     let v = ventana.as_weak();
