@@ -5,12 +5,17 @@ y MAYOR cuando cambia mucho. Las notas de cada versión son las que muestra el a
 
 ## [Sin publicar]
 
+## [0.3.0] - 2026-12-29
+
 ### Agregado
 - Los balances se ven también en Ingresos y Egresos, arriba de la lista.
 
 ### Cambiado
 - Los pendientes se abren y se cierran con un botón. Cerrados ocupan un solo renglón, y la app recuerda cómo quedaron.
 - Ingresos y Egresos se desplazan enteros: al bajar, los filtros quedan fijos arriba y la lista ocupa toda la pantalla. El total pasa al final.
+
+### Corregido
+- En una ventana angosta, el filtro de categoría de Egresos quedaba cortado.
 
 ## [0.2.0] - 2026-12-29
 
