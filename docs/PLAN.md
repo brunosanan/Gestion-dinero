@@ -1,5 +1,7 @@
 # Plan: Gestión de dinero como app de escritorio
 
+> **Revisión 20 (01/01/2027).** F7 terminada. Sus decisiones (F7-1 a F7-8): lista de atajos con F1, menú Ayuda, la web queda congelada y el tag publica la versión solo. `desktop` se une a `main` cuando la 0.4.0 esté estable.
+>
 > **Revisión 19 (29/12/2026).** Los meses de cobro a cobro valen también para Aportes y Plan, y en Configuración se puede elegir mes calendario (decisiones M-1 a M-5). Textos neutros en toda la app y un ojo en "Ocultar importes" (U-1 a U-3). Ingresos y Egresos con los balances arriba, pendientes desplegables y un solo desplazamiento (L-1 a L-4).
 >
 > **Revisión 18 (26/12/2026).** Todo decidido. F0 a F6 terminadas. F6: instalador y actualizaciones con Velopack, desinstalar y una sola ventana a la vez (decisiones F6-1 a F6-7). Sigue F7.
@@ -89,7 +91,7 @@
 | F5-9 | Una sola ventana, `logs\` y editar categorías | **Al backlog**, no se hacen por ahora |
 | F5-10 | Entregas de F5 | **Una sola** |
 | F6-1 | Dónde se publica | **En este mismo repo, que pasa a ser público** (lo hace el usuario). La app busca las versiones en sus releases de GitHub, sin claves |
-| F6-2 | Cómo se publica | **Con un tag `v…`**: GitHub Actions corre los tests, arma el instalador y deja un release **en borrador**, que el usuario publica con un clic |
+| F6-2 | Cómo se publica | **Con un tag `v…`**: GitHub Actions corre los tests, arma el instalador y deja un release **en borrador**, que el usuario publica con un clic. *Cambiado en F7-6: se publica solo* |
 | F6-3 | Desinstalar | **Desde Windows se conservan siempre los datos.** En Configuración, "Desinstalar…" deja elegir entre conservarlos o borrar todo (también los backups), con una segunda confirmación para borrar |
 | F6-4 | Ícono | **Sin ícono por ahora**; lo arma el usuario y se suma después |
 | F6-5 | Primera versión | **0.1.0**, "beta". La 1.0.0, cuando la app se saque de verdad |
@@ -108,6 +110,14 @@
 | L-2 | Balances en Ingresos y Egresos | **Las cuatro tarjetas de Resumen, arriba de la lista.** Se desplazan con el resto |
 | L-3 | Desplazamiento de las listas | **Se desplaza la pestaña entera** hasta que el encabezado llega arriba y queda fijo: título, "+ Nuevo…", filtros, búsqueda y títulos de las columnas |
 | L-4 | Total de la lista | **Al final de todo**, después del último movimiento |
+| F7-1 | Lista de atajos (`F1`) | **Ventana emergente** dentro de la app, agrupada por tema. Se cierra con Esc |
+| F7-2 | Menú Ayuda | "Atajos de teclado", "Buscar actualizaciones" y "Acerca de". Las dos últimas llevan a **Configuración → Acerca de**, sin una ventana aparte |
+| F7-3 | `←`/`→` sobre las pestañas | **No se hacen**: ya está `Ctrl+Tab` |
+| F7-4 | `web-legacy/` | **Queda congelada**, con un aviso en su README. Los golden se siguen regenerando con su código |
+| F7-5 | Importar los JSON | **Se queda**, sin "de la web" en el nombre: también sirve para lo que exporta la app |
+| F7-6 | Publicar y ramas | **El tag publica el release solo**, sin borrador (cambia F6-2). La 0.4.0 sale desde `desktop`; cuando esté estable, se une a `main` y se arma el CI de los tags siguientes al unir a `main` |
+| F7-7 | Versión de F7 | **0.4.0** |
+| F7-8 | Datos en la web | **Ya no se usa**: no queda nada para pasar |
 
 ## 2. Arquitectura
 
@@ -268,8 +278,8 @@ flowchart TD
 1. Subir `version` en `Cargo.toml` y, en el CHANGELOG, pasar "Sin publicar" a `## [1.2.3] - AAAA-MM-DD`.
    Esas notas son las que muestra el aviso.
 2. Commit y push, y después el tag: `git tag v1.2.3` y `git push origin v1.2.3`.
-3. Cuando termina el workflow Release, revisar el borrador en GitHub → Releases y tocar "Publish release".
-   **Sin marcar "pre-release"**: la app no mira esas.
+3. El workflow Release corre los tests, arma el instalador y **publica solo** (F7-6): apenas termina, la app instalada
+   ya ofrece la versión. Si algo falla antes, no se publica nada.
 
 Para probar el instalador sin publicar nada, `tools/empaquetar.ps1 -Prueba <carpeta>`: instala una app aparte, con
 otro nombre y otros datos, que busca las versiones nuevas en esa carpeta.
@@ -354,7 +364,7 @@ navegador. Cada pedido espera 10 s como máximo; los de cada fuente van en paral
 | Atajo | Qué hace |
 |---|---|
 | `Ctrl+1` / `Ctrl+2` | Ir a Inversiones / Gastos (el orden del menú lateral) |
-| `Ctrl+Tab` / `Ctrl+Shift+Tab` | Pestaña siguiente / anterior (siguen andando ←/→ sobre las pestañas) |
+| `Ctrl+Tab` / `Ctrl+Shift+Tab` | Pestaña siguiente / anterior |
 | `Ctrl+I` | Nuevo ingreso: abre la ventana de carga sin cambiar de pantalla |
 | `Ctrl+E` | Nuevo egreso: abre la ventana de carga sin cambiar de pantalla |
 | `Ctrl+N` | Nueva operación de CEDEAR o de BTC, según la pestaña |
@@ -523,7 +533,7 @@ Gestion-dinero/
 ├── docs/                      este plan + HU del proyecto Maven
 ├── .github/workflows/
 │   ├── ci.yml                 en cada push: cargo fmt, clippy y test
-│   └── release.yml            con un tag v1.2.3: tests + instalador, en un release en borrador
+│   └── release.yml            con un tag v1.2.3: tests + instalador, y publica el release
 ├── CHANGELOG.md
 └── README.md
 ```
@@ -593,17 +603,17 @@ flowchart LR
 | F0 ✅ | `cargo run -p gestion-dinero` abre una ventana Slint vacía; CI en verde en GitHub; HU en `docs/`; Maven archivado (lo hace el usuario) |
 | F1 ✅ | Se crea `gestion.db` y se importan tus JSON (cada módulo por separado, con backup previo y popup de resultado); conteos y balances coinciden con un cálculo independiente y con la web |
 | F2 ✅ | Balances, listas y pendientes, meses de sueldo a sueldo, detalle, gráfico, Mejoras y "Este mes" dan igual que en JS (con los cambios acordados) sobre la muestra y sobre tus datos |
-| F3 | **Ya podés usar Gastos en la app nueva:** cargar, editar, borrar, deshacer, buscar, pendientes, resumen, detalle, Mejoras. F3a ✅ (ventana, Resumen, listas con filtros y búsqueda, pendientes) · F3b ✅ (cargar, editar, borrar, deshacer) · F3c ✅ (detalle del mes, Mejoras, "Este mes"; con la ventana angosta las tablas se corren de costado y el detalle va en una columna, como la web) |
-| F4 | Inversiones completo: precios con F5, valores a mano que vencen solos, CEDEARs, BTC, splits, total, aportes, plan. F4a ✅ (precios, `cache.db` y todos los cálculos y gráficos, iguales a la web sobre la muestra y sobre tus datos; sin pantallas) · F4b ✅ (pestañas Total, CEDEARs, Bitcoin y Aportes con sus gráficos y tablas, línea de estado de los precios, valores de hoy escritos a mano) · F4c ✅, en una entrega (cargar, editar y borrar operaciones con Ctrl+Z, splits, metas, objetivos, mínimos y la pestaña Plan) |
+| F3 ✅ | **Ya podés usar Gastos en la app nueva:** cargar, editar, borrar, deshacer, buscar, pendientes, resumen, detalle, Mejoras. F3a ✅ (ventana, Resumen, listas con filtros y búsqueda, pendientes) · F3b ✅ (cargar, editar, borrar, deshacer) · F3c ✅ (detalle del mes, Mejoras, "Este mes"; con la ventana angosta las tablas se corren de costado y el detalle va en una columna, como la web) |
+| F4 ✅ | Inversiones completo: precios con F5, valores a mano que vencen solos, CEDEARs, BTC, splits, total, aportes, plan. F4a ✅ (precios, `cache.db` y todos los cálculos y gráficos, iguales a la web sobre la muestra y sobre tus datos; sin pantallas) · F4b ✅ (pestañas Total, CEDEARs, Bitcoin y Aportes con sus gráficos y tablas, línea de estado de los precios, valores de hoy escritos a mano) · F4c ✅, en una entrega (cargar, editar y borrar operaciones con Ctrl+Z, splits, metas, objetivos, mínimos y la pestaña Plan) |
 | F5 ✅ | Backups solo los días con cambios y con retención; restaurar (también una base dañada); exportar JSON (verificado: tus datos exportados son iguales a los importados) y CSV; pantalla Configuración |
 | F6 ✅ | `Setup.exe` que instala, avisa y aplica actualizaciones (probadas desde una carpeta local); desinstalar desde la app preguntando por los datos; una sola ventana; tag → release en borrador |
-| F7 | Todos los atajos, Acerca de en Ayuda (lo mínimo, con la mención de Slint, ya está en Configuración desde F6), se deja de usar la web |
+| F7 ✅ | Todos los atajos, con su lista en `F1`; menú Ayuda; se deja de usar la web; el tag publica la versión solo. Unir `desktop` a `main` espera a la 0.4.0 estable (F7-6) |
 
 Gastos va primero porque es lo que más usás, tiene la mayor parte de los datos y no depende de la red.
 
 **Ramas y carpetas durante el desarrollo:** la app nueva se hace en la rama `desktop`, abierta con
 `git worktree` en la carpeta `Gestion-dinero-desktop/`. La carpeta `cartera/` sigue en `main`, con la
-versión web intacta (misma ruta, misma carpeta de datos). En F7 se une `desktop` a `main`.
+versión web intacta (misma ruta, misma carpeta de datos). `desktop` se une a `main` cuando la 0.4.0 esté estable (F7-6).
 
 **Crates previstos:** `slint`, `rusqlite` (con la opción `bundled`), `ureq`, `serde` + `serde_json`, `chrono`,
 `dirs`, `velopack`, `thiserror`/`anyhow`, `log`.
@@ -633,6 +643,7 @@ desde `main`). Bajar todos los precios de una cartera real tarda menos de medio 
 - **Registro de errores** en `logs\` y aviso ante un error grave (§8).
 - **Editar las categorías** desde la app (§8). Hoy son fijas en el código; la web descarta las que no conoce.
 - Ícono de la app (F6-4).
+- Elegir el período de los gráficos: 6M, 1A, Todo (F4-6).
 - **Guía inicial** (onboarding) para quien abre la app por primera vez: qué es cada parte y cómo se cuentan los meses (M-4).
 - Firma de código: sin ella, Windows avisa "protegió su PC" al instalar.
 - macOS y Linux.

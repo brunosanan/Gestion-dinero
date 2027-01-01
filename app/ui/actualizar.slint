@@ -31,9 +31,10 @@ export global Actualizacion {
 }
 
 // Fondo oscuro que tapa la ventana, con una tarjeta en el medio. Esc llama a `escape`.
-component Tarjeta inherits Rectangle {
+export component Tarjeta inherits Rectangle {
     in property <string> titulo;
     in property <length> alto;
+    in property <length> ancho: 620px;
     in property <bool> bloqueado;
     callback escape();
     background: #00000088;
@@ -51,7 +52,7 @@ component Tarjeta inherits Rectangle {
         }
     }
     Rectangle {
-        width: min(620px, root.width - 48px);
+        width: min(root.ancho, root.width - 48px);
         height: min(root.alto, root.height - 48px);
         background: Tema.surface;
         border-radius: 10px;

@@ -31,6 +31,8 @@ export global Config {
 
     // Se entró a la pantalla.
     callback abierta();
+    // Ayuda → Acerca de: al abrir la pantalla, baja hasta el final (decisión F7-2).
+    in-out property <bool> ir-a-acerca;
     callback backup-ahora();
     callback exportar();
     callback desde-guardar();
@@ -59,6 +61,16 @@ component Explicacion inherits Text {
 export component Configuracion inherits Rectangle {
     in property <string> version;
     callback abrir-carpeta();
+
+    // Espera un momento: recién abierta, la pantalla todavía no sabe cuánto mide.
+    Timer {
+        interval: 50ms;
+        running: Config.ir-a-acerca;
+        triggered => {
+            Config.ir-a-acerca = false;
+            sv.content-y = min(0px, sv.visible-height - sv.content-height);
+        }
+    }
 
     sv := ScrollView {
         VerticalLayout {
@@ -141,7 +153,7 @@ export component Configuracion inherits Rectangle {
                     }
                     Explicacion {
                         text: Config.formato == 0
-                            ? "Los mismos archivos que usa la versión web (gastos.json y cartera.json). Se pueden volver a importar desde el menú Archivo."
+                            ? "Dos archivos: gastos.json y cartera.json. Se pueden volver a importar desde el menú Archivo."
                             : "Movimientos, CEDEARs y Bitcoin, cada uno en su archivo. Los movimientos incluyen los que vienen de Inversiones, marcados en la columna \"Origen\".";
                     }
                 }

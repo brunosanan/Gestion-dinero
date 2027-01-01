@@ -1,4 +1,7 @@
-# Gestión de dinero
+# Gestión de dinero (versión web, sin uso)
+
+> **Esta versión ya no se usa ni se actualiza:** la reemplazó la app de escritorio (ver el [README](../README.md)).
+> Se conserva porque los tests golden comparan los cálculos con los de `js/`: no borrarla ni cambiarla.
 
 Dos módulos, en el menú lateral:
 

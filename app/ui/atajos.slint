@@ -1,0 +1,119 @@
+// La lista de atajos de teclado (F1 o Ayuda → Atajos de teclado, decisión F7-1). Los atajos de la ventana
+// están en el menú de main.slint: si cambia uno, cambiarlo también acá.
+
+import { Tema } from "tema.slint";
+import { Boton } from "componentes.slint";
+import { Tarjeta } from "actualizar.slint";
+
+export global Atajos {
+    in-out property <bool> abierto;
+}
+
+struct Atajo {
+    teclas: string,
+    hace: string,
+}
+
+component Grupo inherits VerticalLayout {
+    in property <string> titulo;
+    in property <[Atajo]> atajos;
+    spacing: 6px;
+    Text {
+        text: root.titulo;
+        font-weight: 600;
+        color: Tema.ink;
+    }
+    for a in root.atajos: HorizontalLayout {
+        spacing: 12px;
+        Text {
+            width: 140px;
+            text: a.teclas;
+            font-size: 13px;
+            font-weight: 500;
+            color: Tema.ink;
+        }
+        Text {
+            horizontal-stretch: 1;
+            text: a.hace;
+            font-size: 13px;
+            color: Tema.muted;
+            overflow: elide;
+        }
+    }
+}
+
+export component VentanaAtajos inherits Tarjeta {
+    titulo: "Atajos de teclado";
+    ancho: 800px;
+    alto: 440px;
+    escape => {
+        Atajos.abierto = false;
+    }
+
+    HorizontalLayout {
+        spacing: 24px;
+        VerticalLayout {
+            width: 364px;
+            alignment: start;
+            spacing: 16px;
+            Grupo {
+                titulo: "Moverse por la app";
+                atajos: [
+                    { teclas: "Ctrl + 1", hace: "Ir a Inversiones" },
+                    { teclas: "Ctrl + 2", hace: "Ir a Gastos" },
+                    { teclas: "Ctrl + Tab", hace: "Pestaña siguiente" },
+                    { teclas: "Ctrl + Mayús + Tab", hace: "Pestaña anterior" },
+                    { teclas: "Ctrl + F", hace: "Buscar en la lista" },
+                ];
+            }
+            Grupo {
+                titulo: "General";
+                atajos: [
+                    { teclas: "Ctrl + Z", hace: "Deshacer" },
+                    { teclas: "Ctrl + Y", hace: "Rehacer" },
+                    { teclas: "Ctrl + H", hace: "Ocultar o mostrar los importes" },
+                    { teclas: "F5", hace: "Actualizar los precios" },
+                    { teclas: "F1", hace: "Abrir esta lista" },
+                ];
+            }
+        }
+        VerticalLayout {
+            width: 364px;
+            alignment: start;
+            spacing: 16px;
+            Grupo {
+                titulo: "Cargar movimientos";
+                atajos: [
+                    { teclas: "Ctrl + I", hace: "Nuevo ingreso" },
+                    { teclas: "Ctrl + E", hace: "Nuevo egreso" },
+                    { teclas: "Ctrl + N", hace: "Nueva operación de Inversiones" },
+                    { teclas: "Enter", hace: "Pasar a «Para cargar»" },
+                    { teclas: "Ctrl + Enter", hace: "Cargar todo" },
+                    { teclas: "+ / − / H", hace: "Fecha: siguiente, anterior, hoy" },
+                    { teclas: "Esc", hace: "Cerrar la ventana" },
+                ];
+            }
+            Grupo {
+                titulo: "En las listas de Gastos";
+                atajos: [
+                    { teclas: "↑ / ↓", hace: "Elegir un movimiento" },
+                    { teclas: "Enter", hace: "Editar el elegido" },
+                    { teclas: "Supr", hace: "Borrar el elegido" },
+                ];
+            }
+        }
+    }
+    Rectangle {
+        vertical-stretch: 1;
+    }
+    HorizontalLayout {
+        alignment: end;
+        Boton {
+            texto: "Cerrar";
+            primario: true;
+            clic => {
+                Atajos.abierto = false;
+            }
+        }
+    }
+}

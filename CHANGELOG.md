@@ -5,6 +5,14 @@ y MAYOR cuando cambia mucho. Las notas de cada versión son las que muestra el a
 
 ## [Sin publicar]
 
+## [0.4.0] - 2027-01-01
+
+### Agregado
+- Menú Ayuda, con la lista de atajos de teclado (F1), "Buscar actualizaciones" y "Acerca de".
+
+### Cambiado
+- En el menú Archivo, las opciones para importar ya no dicen "de la web": también sirven para los archivos que exporta la app.
+
 ## [0.3.0] - 2026-12-29
 
 ### Agregado

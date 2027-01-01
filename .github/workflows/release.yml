@@ -1,5 +1,6 @@
-# Con un tag v1.2.3 (decisión F6-2): tests, versión final e instalador de Velopack.
-# Deja un release EN BORRADOR con las notas del CHANGELOG: nadie lo ve hasta que se publica a mano.
+# Con un tag v1.2.3 (decisiones F6-2 y F7-6): tests, versión final e instalador de Velopack.
+# El release se publica solo, con las notas del CHANGELOG: apenas termina, la app instalada ya lo ofrece.
+# Si algo falla antes (los tests, la versión, las notas), no se publica nada.
 name: Release
 
 on:
@@ -35,5 +36,5 @@ jobs:
         run: vpk download github --repoUrl $env:REPO --token $env:TOKEN
       - name: Armar el instalador
         run: ./tools/empaquetar.ps1
-      - name: Subir el borrador
-        run: vpk upload github --repoUrl $env:REPO --token $env:TOKEN --tag $env:GITHUB_REF_NAME --releaseName "Gestión de dinero $env:GITHUB_REF_NAME"
+      - name: Publicar
+        run: vpk upload github --publish --repoUrl $env:REPO --token $env:TOKEN --tag $env:GITHUB_REF_NAME --releaseName "Gestión de dinero $env:GITHUB_REF_NAME"

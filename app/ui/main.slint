@@ -28,6 +28,7 @@ export { PlanUi, FormOp, OpCargadaUi, SplitsInv, SugerenciaUi }
 import { Config, Configuracion } from "configuracion.slint";
 import { Restaurar, VentanaRestaurar, BackupUi } from "restaurar.slint";
 import { Actualizacion, VentanaActualizar, VentanaDesinstalar } from "actualizar.slint";
+import { Atajos, VentanaAtajos } from "atajos.slint";
 export { Config, Restaurar, BackupUi, Actualizacion }
 
 export enum Modulo { inversiones, gastos, configuracion }
@@ -169,7 +170,7 @@ export component VentanaPrincipal inherits Window {
     // Con una ventana emergente abierta, los atajos de la ventana no hacen nada.
     property <bool> libre: !root.ocupada && !Actualizacion.abierta;
     // El aviso de una versión nueva espera a que se cierre lo que haya abierto.
-    property <bool> ocupada: Form.abierto || FormOp.abierto || SplitsInv.abierto || Restaurar.abierto || Actualizacion.desinstalar-abierta || root.dialogo-visible;
+    property <bool> ocupada: Form.abierto || FormOp.abierto || SplitsInv.abierto || Restaurar.abierto || Actualizacion.desinstalar-abierta || Atajos.abierto || root.dialogo-visible;
     // En Configuración no hay nada para deshacer: Ctrl+Z es de la sección que se está viendo (F4c-2).
     property <bool> en-configuracion: root.modulo == Modulo.configuracion;
     changed en-configuracion => {
@@ -193,6 +194,12 @@ export component VentanaPrincipal inherits Window {
         }
     }
 
+    // "Acerca de" es lo último de Configuración.
+    function ver-acerca() {
+        root.modulo = Modulo.configuracion;
+        Config.ir-a-acerca = true;
+    }
+
     function pestania-siguiente(paso: int) {
         if root.modulo == Modulo.gastos {
             root.pestania = Math.mod(root.pestania + paso + 4, 4);
@@ -205,14 +212,14 @@ export component VentanaPrincipal inherits Window {
         Menu {
             title: "Archivo";
             MenuItem {
-                title: "Importar gastos.json de la web…";
+                title: "Importar gastos.json…";
                 enabled: root.base-ok;
                 activated => {
                     root.importar(0);
                 }
             }
             MenuItem {
-                title: "Importar cartera.json de la web…";
+                title: "Importar cartera.json…";
                 enabled: root.base-ok;
                 activated => {
                     root.importar(1);
@@ -356,6 +363,33 @@ export component VentanaPrincipal inherits Window {
                 enabled: root.libre;
                 activated => {
                     root.cambiar-ocultar();
+                }
+            }
+        }
+        Menu {
+            title: "Ayuda";
+            MenuItem {
+                title: "Atajos de teclado";
+                shortcut: @keys(F1);
+                enabled: root.libre;
+                activated => {
+                    Atajos.abierto = true;
+                }
+            }
+            MenuSeparator { }
+            MenuItem {
+                title: "Buscar actualizaciones";
+                enabled: root.libre && Actualizacion.instalada;
+                activated => {
+                    root.ver-acerca();
+                    Actualizacion.buscar();
+                }
+            }
+            MenuItem {
+                title: "Acerca de Gestión de dinero";
+                enabled: root.libre;
+                activated => {
+                    root.ver-acerca();
                 }
             }
         }
@@ -836,6 +870,13 @@ export component VentanaPrincipal inherits Window {
         width: root.width;
         height: root.height;
         bloqueado: root.dialogo-visible;
+    }
+
+    if Atajos.abierto: VentanaAtajos {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
     }
 
     if root.dialogo-visible: Dialogo {

@@ -27,9 +27,10 @@ antes de proponer o cambiar algo. Lo que ya se hizo está en [`CHANGELOG.md`](CH
 
 ## Estado
 
-F0 a F6 terminadas (Gastos e Inversiones completos, backups, exportar, Configuración, instalador y
-actualizaciones con Velopack, una sola ventana). **Sigue F7** (atajos, Acerca de, dejar la web),
-empezando por sus decisiones. Ver "Fases" en el PLAN.
+F0 a F7 terminadas (Gastos e Inversiones completos, backups, exportar, Configuración, instalador y
+actualizaciones con Velopack, una sola ventana, atajos y Ayuda). `web-legacy/` está congelada: solo la usan los
+golden. **Sigue ordenar el backlog** (PLAN, §11) y, con la 0.4.0 estable, unir `desktop` a `main` y armar el CI
+de los tags (F7-6). Ojo: subir un tag `v…` **publica la versión solo**, sin borrador.
 
 ## Comandos
 

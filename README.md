@@ -8,7 +8,7 @@ App de escritorio para Windows con dos módulos:
 Está hecha en **Rust + [Slint](https://slint.dev)**, guarda los datos en **SQLite** y se instala con **Velopack**.
 
 > **Estado:** beta. Gastos e Inversiones están completos, con backups, exportar, instalador y actualizaciones
-> (fases F0 a F6); faltan las terminaciones (F7). La versión web anterior está en
+> (fases F0 a F7). La versión web anterior, ya sin uso, está en
 > [`web-legacy/`](web-legacy/README.md). El plan
 > completo, con decisiones y diagramas, está en [`docs/PLAN.md`](docs/PLAN.md). Si trabajás con un
 > agente (Claude Code), sus instrucciones están en [`CLAUDE.md`](CLAUDE.md).
@@ -49,7 +49,7 @@ Cómo publicar una versión y cómo probar el instalador: "Publicar una versión
 ```
 core/        lógica en Rust puro, sin interfaz: datos, cálculos, base, APIs. Con tests.
 app/         la ventana: pantallas en app/ui/*.slint y el código que las conecta con core.
-web-legacy/  la versión web actual, sin cambios hasta que la app nueva la reemplace.
+web-legacy/  la versión web anterior, sin uso: se conserva para los tests golden.
 docs/        plan (PLAN.md) e historias de usuario (hu/).
 tools/       golden/ (cálculos de la web para comparar), captura.ps1 (probar la app en pantalla)
              y empaquetar.ps1 (armar el instalador).
